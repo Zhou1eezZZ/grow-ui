@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-grow-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="grow-ui 是一套轻量、跨框架的 Web Components，内置自然的物理动效与明暗主题。在线体验组件，查阅设计指南与分期研究笔记。">
+  <meta name="theme-color" content="#080b0e">
+  <meta name="color-scheme" content="dark light">
+  <title>grow-ui · 会生长的 UI 组件库</title>
+  <script>
+    try {
+      const v = localStorage.getItem('grow-ui:theme')
+      if (['dark', 'light', 'system'].includes(v)) document.documentElement.dataset.growTheme = v
+    } catch {}
+  </script>
+  <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="./assets/sprout.svg" type="image/svg+xml">
+  <link id="grow-ui-tokens" rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./grow-ui.js">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-version="0.1.0">
+  <grow-button id="skip" href="#main">跳到正文</grow-button>
+  <header>
+    <grow-stack row spread id="bar" gap="20">
+      <grow-button variant="link" href="#home" data-logo aria-label="grow-ui 首页"><img src="./assets/sprout.svg" width="36" height="36" alt="">grow-ui</grow-button>
+      <nav aria-label="主导航">
+        <grow-button variant="link" href="#home">首页</grow-button>
+        <grow-button variant="link" href="#start">文档</grow-button>
+        <grow-button variant="link" href="#components">组件</grow-button>
+        <grow-button variant="link" href="#guide">设计指南</grow-button>
+        <grow-button variant="link" href="#motion">动效实验室</grow-button>
+      </nav>
+      <grow-stack row gap="5" id="utilities">
+        <grow-button id="search" size="sm" variant="ghost" aria-label="搜索文档">
+          <grow-icon name="search" size="16"></grow-icon><span>搜索文档</span><kbd>⌘ K</kbd>
+        </grow-button>
+        <grow-button id="theme" variant="ghost" shape="circle" aria-label="切换浅色模式" title="切换浅色模式">
+          <grow-icon name="sun" size="20"></grow-icon>
+        </grow-button>
+        <grow-button data-git variant="ghost" shape="circle" title="GitHub 仓库" aria-label="GitHub 仓库" href="https://github.com/Zhou1eezZZ/grow-ui" target="_blank">
+          <span data-github aria-hidden="true"></span>
+        </grow-button>
+        <grow-button id="menu" variant="ghost" shape="circle" aria-label="打开导航"><grow-icon name="menu" size="21"></grow-icon></grow-button>
+      </grow-stack>
+    </grow-stack>
+  </header>
+  <main tabindex="-1" id="main"></main>
+  <footer>
+    <grow-stack row wrap spread>
+      <grow-stack row gap="10"><img width="25" height="25" src="./assets/sprout.svg" alt="">grow-ui <span>v0.1.0</span></grow-stack>
+      <grow-stack row wrap gap="22">
+        <grow-button variant="link" href="#platforms">跨端接入</grow-button>
+        <grow-button variant="link" href="#research">研究笔记</grow-button>
+        <grow-button variant="link" href="#update">更新记录</grow-button>
+        <grow-button variant="link" href="https://github.com/Zhou1eezZZ/grow-ui" target="_blank">GitHub <grow-icon name="diagonal" size="14"></grow-icon></grow-button>
+      </grow-stack>
+    </grow-stack>
+  </footer>
+  <grow-dialog heading="搜索文档与组件" id="finder">
+    <grow-input aria-label="搜索关键词" type="search" placeholder="搜索按钮、动效、期号…" autocomplete="off" autofocus>
+      <grow-icon slot="prefix" name="search" size="18"></grow-icon>
+    </grow-input>
+    <span data-sr id="selectedMatch" role="status" aria-live="polite" aria-atomic="true"></span>
+    <grow-stack id="results" gap="4"></grow-stack>
+  </grow-dialog>
+  <grow-dialog id="mobileNav" heading="导航"></grow-dialog>
+  <grow-dialog id="example" heading="创建歌单">
+    <grow-input id="playlist" label="歌单名称" placeholder="夜行电台" maxlength="36" hint="最多 36 个字符"></grow-input>
+    <grow-switch id="shareList">公开歌单</grow-switch>
+    <grow-stack row gap="10" slot="footer">
+      <grow-button id="cancelList" variant="secondary">取消</grow-button>
+      <grow-button id="createList">创建歌单</grow-button>
+    </grow-stack>
+  </grow-dialog>
+  <noscript>在线体验需要 JavaScript。你也可以直接阅读 <a href="https://github.com/Zhou1eezZZ/grow-ui">GitHub 仓库中的设计指南与源码</a>。</noscript>
+</body>
+</html>

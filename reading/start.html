@@ -1,0 +1,60 @@
+<h1>快速开始</h1>
+<p>grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，加载一个 ES 模块就有主题、样式和交互。业务代码用属性、插槽与标准事件组合组件。</p>
+<h2 id="s1">直接写 HTML</h2>
+<p>把下面这个页面保存成 HTML，通过本地静态服务器打开。官方示例模块由本项目的 GitHub Pages 提供。这个无版本路径会跟随官网更新，生产项目建议下载固定版本并自托管。</p>
+<pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;第一次使用 grow-ui&lt;/title&gt;
+  &lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/grow-ui.js&quot;&gt;&lt;/script&gt;
+  &lt;grow-stack gap=&quot;16&quot;&gt;
+    &lt;grow-checkbox id=&quot;weekly&quot; checked&gt;订阅周报&lt;/grow-checkbox&gt;
+    &lt;grow-button id=&quot;save&quot;&gt;保存设置&lt;/grow-button&gt;
+  &lt;/grow-stack&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="s2">安装固定版本</h2>
+<p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载单文件模块</a>，放进静态资源目录。</p>
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.1.0.tgz
+</code></pre>
+<pre><code class="language-js">import { notify } from &#39;grow-ui&#39;
+document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+  try {
+    localStorage.setItem(&#39;weekly&#39;, String(document.querySelector(&#39;#weekly&#39;).checked))
+    notify(&#39;已保存到此设备&#39;, { tone: &#39;success&#39; })
+  } catch {
+    notify(&#39;无法保存，请检查浏览器的存储权限&#39;, { tone: &#39;error&#39; })
+  }
+})
+</code></pre>
+<p>真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。React、Vue、Svelte 的完整示例见<a href="#platforms">跨端接入</a>。</p>
+<h2 id="s3">只加载需要的组件</h2>
+<p>每组入口都能独立运行，不需要再装 UI 框架、图标包、物理引擎或原子化样式。若整体引入过基础包，通常只需按需补充生长动画。</p>
+<pre><code class="language-js">import &#39;grow-ui/button&#39;
+import &#39;grow-ui/fields&#39;
+</code></pre>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/bloom.js&quot;&gt;&lt;/script&gt;
+&lt;grow-bloom speed=&quot;0.85&quot;&gt;&lt;/grow-bloom&gt;
+</code></pre>
+<h2 id="s4">主题与个性化</h2>
+<p>组件默认使用系统配色，局部可用包裹层的 <code>data-grow-theme</code> 固定主题。应用可调用 <code>setTheme</code> 切换整个页面。是否保存用户偏好由产品决定。官网首次选择深色，顶部图标可以直接明暗切换。</p>
+<pre><code class="language-js">import { setTheme } from &#39;grow-ui&#39;
+
+await setTheme(&#39;dark&#39;, { origin: { x: 80, y: 42 } })
+await setTheme(&#39;light&#39;)
+await setTheme(&#39;system&#39;)
+</code></pre>
+<pre><code class="language-html">&lt;grow-card data-grow-theme=&quot;light&quot;
+  style=&quot;--grow-accent:#9df6c3;--grow-on-accent:#082d1c&quot;&gt;
+  &lt;grow-button&gt;继续&lt;/grow-button&gt;
+&lt;/grow-card&gt;
+</code></pre>
+<p>每个组件的内部样式隔离在 Shadow DOM。设计值从 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/tokens.json">tokens.json</a> 同源构建。局部改变强调色后请复查前景文字、可见边界和焦点。主要动作、手势与辅助功能的取舍可查<a href="#guide">设计指南</a>。</p>
+<h2 id="s5">运行仓库</h2>
+<pre><code class="language-sh">git clone https://github.com/Zhou1eezZZ/grow-ui.git
+cd grow-ui
+npm ci
+npm run dev
+</code></pre>
+<p>开发需要 Node.js 22。预览地址以终端输出为准。构建时会将仓库里的 Markdown 直接生成官网章节，设计笔记只维护一份。</p>

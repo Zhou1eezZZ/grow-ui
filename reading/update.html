@@ -1,0 +1,29 @@
+<h1>怎样更新设计来源</h1>
+<p><a href="./reading/sources.json">来源清单</a> 分开记录<a href="https://www.douyin.com/user/MS4wLjABAAAAY6n-fNMbIQlTQAyFIpcANJ0foSc5OD1jkw63JGsXSfk" target="_blank" rel="noopener noreferrer">枯白啃设计的抖音作品</a>与<a href="https://vibedesign.tips/zh/" target="_blank" rel="noopener noreferrer">作者站的演示</a>。官网更新速度、剪辑长度和抖音不同。用期号确认主题关联，用抖音作品 ID 计算主页覆盖率。登记来源只代表已核对元数据。审看进度应以逐条笔记为准。</p>
+<h2 id="s1">在仓库根目录使用 Node.js 22 运行</h2>
+<pre><code class="language-sh">node scripts/check-sources.mjs
+node scripts/check-sources.mjs --online
+node scripts/check-sources.mjs --douyin links.json
+node --test tests/check-sources.test.mjs
+</code></pre>
+<ul>
+<li>默认离线检查字段、ID、期号、链接和交叉引用，显示已登记数量和缺口。</li>
+<li><code>--online</code> 只读取<a href="https://vibedesign.tips/api/search?list=1&amp;lang=zh" target="_blank" rel="noopener noreferrer">作者站中文索引</a>，列出新增、未再出现、改题及改址的期次。标题不变时，正文或视频仍可能更新。</li>
+<li><code>--douyin</code> 只比对本地整理的作品长链接。重复链接按作品 ID 合并，忽略分享参数。短链接请先在浏览器打开，复制对应作品页地址。清单可以只列新发现的几件。</li>
+<li>两个选项可同时使用。工具不下载视频、不改写文件。退出码 <code>0</code> 表示检查通过且未发现新增差异，<code>1</code> 表示输入、网络或校验异常，<code>2</code> 表示发现待核对的变化。已知缺口不触发失败。</li>
+</ul>
+<p><code>links.json</code> 可直接写成 URL 数组，也可带当次主页作品数。以下用两条已登记的作品示范。</p>
+<pre><code class="language-json">{
+  &quot;reportedCount&quot;: 36,
+  &quot;items&quot;: [
+    &quot;https://www.douyin.com/video/7721496066662599999&quot;,
+    &quot;https://www.douyin.com/video/7721709783346138419&quot;
+  ]
+}
+</code></pre>
+<h2 id="s2">发现变化后</h2>
+<ol>
+<li>打开作品页核对作者、标题、发布时间、时长和期号。记录首尾及关键转折的时间点，区分作者给出的参数、画面观察与 grow-ui 的设计取舍。遇到缺页先核实可见范围，保留历史依据。</li>
+<li>更新 <code>sources.json</code>。抖音 <code>id</code> 使用字符串，<code>issue</code> 保留三位期号，独立作品写 <code>null</code>。抖音 <code>durationSeconds</code> 用详情页毫秒数除以 1000。作者站 <code>publishedAt</code> 取页面的 <code>VideoObject.uploadDate</code>，时长取该页演示视频容器的秒数。只保留公开页面地址。</li>
+<li>按实际核对日期修改 <code>checkedOn</code> 和主页统计 <code>douyin.reportedCount</code>。补齐笔记、相关指南和组件示例，重新运行离线检查与测试，再一并提交。未确认的候选链接不计入覆盖率。</li>
+</ol>
