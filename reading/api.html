@@ -1,4 +1,4 @@
-<h1>grow-ui 接口手册 · v0.1.0</h1>
+<h1>grow-ui 接口手册 · v0.1.1</h1>
 <p>主入口注册 15 个自定义元素。生长动画 <code>grow-bloom</code> 需要单独导入。下文的 HTML 片段默认已加载主入口，脚本使用浏览器 ES 模块。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
 <h2 id="s1">模块与导出</h2>
 <p>从 <code>dist/</code> 复制文件时，以下路径相对于使用它们的页面。一个页面选用主入口或所需的分组入口。同一个功能混用两套入口会加载重复代码，类引用也可能不同。</p>
@@ -274,7 +274,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </code></pre>
 <p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用焦点色绘制第二条路径，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
 <p><code>animated</code> 在指针移入或焦点进入时描画图标。图标位于 <code>grow-button</code> 或 <code>grow-option</code> 内时由最近的控件触发。<code>.play()</code> 手动播放一次，减少动态时跳过。</p>
-<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.1.0 内置以下 36 个名称。</p>
+<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.1.1 内置以下 36 个名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
