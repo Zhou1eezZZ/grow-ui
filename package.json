@@ -1,0 +1,38 @@
+{
+  "name": "grow-ui",
+  "version": "0.1.0",
+  "description": "会生长的 UI · 轻量、自然的 Web Components",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git"
+  },
+  "homepage": "https://zhou1eezzz.github.io/grow-ui/",
+  "main": "./dist/grow-ui.js",
+  "module": "./dist/grow-ui.js",
+  "types": "./dist/grow-ui.d.ts",
+  "exports": {
+    ".": { "types": "./dist/grow-ui.d.ts", "default": "./dist/grow-ui.js" },
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./dist/tokens.css",
+    "./*": "./dist/*.js"
+  },
+  "files": ["dist", "tokens.json", "README.md"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs && node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "docs:check": "node scripts/check-sources.mjs",
+    "size": "node scripts/size.mjs",
+    "prepack": "node scripts/build.mjs --library",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "marked": "18.4.4",
+    "playwright": "1.66.1"
+  }
+}

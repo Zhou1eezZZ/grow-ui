@@ -1,0 +1,16 @@
+{
+  "name": "grow-ui-framework-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test smoke.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "svelte": "5.63.0",
+    "vue": "3.5.48"
+  }
+}
