@@ -20,5 +20,5 @@
 1. 在干净工作区运行 `npm ci`、`npm test`、`npm run size`。发布前在 Chrome、Firefox、WebKit 分别跑浏览器用例，选择需要的框架与原生样例复测。发布归档只包含 README、包信息、原始参数和分发目录。
 2. 版本更新时同步 `package.json`、锁文件、安装命令和变更记录。在全新目录安装生成的归档，验证 ESM、分组路径、TS 声明与无运行时依赖。
 3. 提交源码并推送 `main`。首次使用在 GitHub Pages 设置中选取 `gh-pages` 根目录作为[分支发布来源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。首次分支可先运行下一步创建。
-4. 明确执行 `npm run deploy` 时，脚本重新构建，检查体积，从 `public/` 取许可列表中的成品，并将新提交追加到 `origin/gh-pages`。同一棵文件树会跳过，分支推进冲突时不会强推。GitHub Pages 收到分支更新后发布。
+4. 明确执行 `npm run deploy` 时，脚本重新构建，检查体积，从 `public/` 取许可列表中的成品，并将新提交追加到 `origin/gh-pages`。已发布的带版本号归档从原分支原样保留，项目使用的锁文件继续有效。同一版本的公开模块有变化时脚本会提示升级版本，只有文档变化时保留原归档。文件树没有变化就跳过，分支推进冲突时不会强推。GitHub Pages 收到分支更新后发布。
 5. 核对线上静态资源、示例、单文件模块、归档和指南，等待部署状态成功。若需要回退，从已验证的源码版本重新发布，保留分支历史。

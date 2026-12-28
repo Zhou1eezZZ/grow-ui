@@ -3,7 +3,7 @@ import { define, emit, mount } from './core.js'
 // One scroll lock and one active announcement per document, even with nested dialogs.
 const stateKey = Symbol.for('grow-ui/overlays/v1')
 function context(doc) {
-  return doc[stateKey] ??= { dialogs: [] }
+  return (doc[stateKey] ??= { dialogs: [] })
 }
 
 function enter(dialog) {
@@ -15,9 +15,15 @@ function enter(dialog) {
   while (opener?.shadowRoot?.activeElement) opener = opener.shadowRoot.activeElement
   if (!dialogs.length) {
     const { style } = root
-    const saved = ['overflow-x', 'overflow-y', 'scrollbar-gutter'].map(name =>
-      [name, style.getPropertyValue(name), style.getPropertyPriority(name)])
-    if (root.clientWidth < doc.defaultView.innerWidth && !getComputedStyle(root).scrollbarGutter?.includes('stable'))
+    const saved = ['overflow-x', 'overflow-y', 'scrollbar-gutter'].map((name) => [
+      name,
+      style.getPropertyValue(name),
+      style.getPropertyPriority(name)
+    ])
+    if (
+      root.clientWidth < doc.defaultView.innerWidth &&
+      !getComputedStyle(root).scrollbarGutter?.includes('stable')
+    )
       style.scrollbarGutter = 'stable'
     style.setProperty('overflow', 'hidden', 'important')
     state.restore = () => {
@@ -50,10 +56,11 @@ function lastControl(node) {
     const control = lastControl(children[i])
     if (control) return control
   }
-  if (node.tabIndex >= 0 && node.getClientRects().length && getComputedStyle(node).visibility === 'visible') return node
+  if (node.tabIndex >= 0 && node.getClientRects().length && getComputedStyle(node).visibility === 'visible')
+    return node
 }
 
-const dismiss = label => `<button type="button" part="close" aria-label="${label}">
+const dismiss = (label) => `<button type="button" part="close" aria-label="${label}">
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
     <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
   </svg>
@@ -100,13 +107,17 @@ export class GrowDialog extends HTMLElement {
 
   constructor() {
     super()
-    const root = mount(this, `
+    const root = mount(
+      this,
+      `
       <dialog part="panel" aria-labelledby="heading">
         <header role="presentation"><h2 id="heading" part="heading"></h2>${dismiss('关闭')}</header>
         <section part="body"><slot></slot></section>
         <slot name="footer" part="footer"></slot>
       </dialog>
-    `, surface + `
+    `,
+      surface +
+        `
       dialog[part=panel]{
         inline-size:27rem;flex-direction:column;padding:24px;
         border-radius:var(--grow-radius-large);overflow-wrap:anywhere
@@ -132,8 +143,9 @@ export class GrowDialog extends HTMLElement {
         inline-size:100%;max-inline-size:100%;background:var(--grow-soft);border-radius:var(--grow-radius-control)
       }
       @media(max-height:360px){dialog[part=panel][open]{display:block}section{overflow:visible}}
-    `)
-    const d = this.#dialog = root.querySelector('dialog')
+    `
+    )
+    const d = (this.#dialog = root.querySelector('dialog'))
     this.#title = root.querySelector('h2')
     const cancel = () => {
       const event = new Event('cancel', { cancelable: true, bubbles: true, composed: true })
@@ -141,8 +153,9 @@ export class GrowDialog extends HTMLElement {
     }
     const first = root.querySelector('button')
     first.addEventListener('click', cancel)
-    d.addEventListener('keydown', event => {
-      if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+    d.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey)
+        return
       const body = d.querySelector('section')
       body.tabIndex = body.scrollHeight > body.clientHeight ? 0 : -1
       const last = lastControl(d) ?? first
@@ -151,51 +164,79 @@ export class GrowDialog extends HTMLElement {
       const destination = event.shiftKey ? last : first
       destination.focus()
     })
-    d.addEventListener('cancel', event => {
+    d.addEventListener('cancel', (event) => {
       event.preventDefault()
       cancel()
     })
     // A drag from inside to outside should never count as a backdrop click.
-    const outside = event => {
+    const outside = (event) => {
       if (event.target !== d) return false
       const r = d.getBoundingClientRect()
-      return event.clientX < r.left || event.clientX >= r.right ||
-        event.clientY < r.top || event.clientY >= r.bottom
+      return (
+        event.clientX < r.left ||
+        event.clientX >= r.right ||
+        event.clientY < r.top ||
+        event.clientY >= r.bottom
+      )
     }
     let backdrop = false
-    d.addEventListener('pointerdown', event => { backdrop = event.button === 0 && outside(event) })
-    d.addEventListener('pointercancel', () => { backdrop = false })
-    d.addEventListener('click', event => {
+    d.addEventListener('pointerdown', (event) => {
+      backdrop = event.button === 0 && outside(event)
+    })
+    d.addEventListener('pointercancel', () => {
+      backdrop = false
+    })
+    d.addEventListener('click', (event) => {
       if (backdrop && outside(event)) cancel()
       backdrop = false
     })
     // Slotted forms are not DOM descendants of the internal native dialog.
-    this.addEventListener('submit', event => {
+    this.addEventListener('submit', (event) => {
       const method = event.submitter?.getAttribute('formmethod') ?? event.target.method
       if (method?.toLowerCase() !== 'dialog' || event.target.closest('grow-dialog') !== this) return
-      queueMicrotask(() => { if (!event.defaultPrevented) this.close(event.submitter?.value) })
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) this.close(event.submitter?.value)
+      })
     })
     d.addEventListener('close', () => {
       if (this.isConnected && !d.open) this.open = false
     })
   }
 
-  get heading() { return this.getAttribute('heading') ?? '' }
-  set heading(value) { this.setAttribute('heading', value ?? '') }
-  get open() { return this.hasAttribute('open') }
-  set open(value) { this.toggleAttribute('open', !!value) }
-  get returnValue() { return this.#dialog.returnValue }
+  get heading() {
+    return this.getAttribute('heading') ?? ''
+  }
+  set heading(value) {
+    this.setAttribute('heading', value ?? '')
+  }
+  get open() {
+    return this.hasAttribute('open')
+  }
+  set open(value) {
+    this.toggleAttribute('open', !!value)
+  }
+  get returnValue() {
+    return this.#dialog.returnValue
+  }
 
-  showModal() { this.open = true }
+  showModal() {
+    this.open = true
+  }
   close(returnValue = '') {
     if (!this.open) return
     this.#dialog.returnValue = String(returnValue)
     this.open = false
   }
 
-  connectedCallback() { this.#sync() }
-  attributeChangedCallback() { if (this.isConnected) this.#sync() }
-  disconnectedCallback() { this.#finish(false) }
+  connectedCallback() {
+    this.#sync()
+  }
+  attributeChangedCallback() {
+    if (this.isConnected) this.#sync()
+  }
+  disconnectedCallback() {
+    this.#finish(false)
+  }
 
   #sync() {
     this.#title.textContent = this.heading || this.getAttribute('aria-label') || '对话框'
@@ -243,7 +284,9 @@ export class GrowToast extends HTMLElement {
 
   constructor() {
     super()
-    const root = mount(this, `
+    const root = mount(
+      this,
+      `
       <div part="panel">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10" fill="currentColor"/>
@@ -251,7 +294,9 @@ export class GrowToast extends HTMLElement {
         </svg>
         <span part="message" role="status" aria-atomic="true"></span>${dismiss('关闭提示')}
       </div>
-    `, surface + `
+    `,
+      surface +
+        `
       div[part=panel]{
         inset-block-start:auto;inset-block-end:calc(24px + env(safe-area-inset-bottom,0px));
         max-block-size:calc(100dvh - 48px - env(safe-area-inset-bottom,0px));
@@ -263,30 +308,41 @@ export class GrowToast extends HTMLElement {
       div>svg circle{stroke:none}
       [data-tone=error]>svg{color:var(--grow-danger);stroke:var(--grow-surface)}
       @media(forced-colors:active){div>svg circle{fill:Canvas;stroke:CanvasText}div>svg path{stroke:CanvasText}}
-    `)
-    const p = this.#panel = root.querySelector('div')
+    `
+    )
+    const p = (this.#panel = root.querySelector('div'))
     this.#message = root.querySelector('span')
     this.#icon = root.querySelector('path')
     root.querySelector('button').addEventListener('click', () => this.hide())
-    p.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') { this.#hover = true; this.#clock() }
+    p.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') {
+        this.#hover = true
+        this.#clock()
+      }
     })
-    p.addEventListener('pointerleave', () => { this.#hover = false; this.#clock() })
-    p.addEventListener('focusin', event => {
+    p.addEventListener('pointerleave', () => {
+      this.#hover = false
+      this.#clock()
+    })
+    p.addEventListener('focusin', (event) => {
       if (!p.contains(event.relatedTarget)) this.#previous = event.relatedTarget
       this.#clock()
     })
     p.addEventListener('focusout', this.#clock)
   }
 
-  get open() { return this.#panel.hasAttribute('open') }
+  get open() {
+    return this.#panel.hasAttribute('open')
+  }
 
   show(message, { tone = 'info', duration = tone === 'error' ? 0 : 3200 } = {}) {
     this.#stop()
     this.#remaining = Number.isFinite(duration) && duration > 0 ? duration : Infinity
     this.#panel.dataset.tone = tone
-    this.#icon.setAttribute('d', tone === 'success' ? 'M7.5 12l3 3 6-6' :
-      tone === 'error' ? 'M12 7.5v5m0 3v.3' : 'M12 11v5m0-8.5v.3')
+    this.#icon.setAttribute(
+      'd',
+      tone === 'success' ? 'M7.5 12l3 3 6-6' : tone === 'error' ? 'M12 7.5v5m0 3v.3' : 'M12 11v5m0-8.5v.3'
+    )
     this.#panel.inert = false
     this.#panel.setAttribute('open', '')
     if (this.isConnected) this.#activate()
@@ -308,8 +364,12 @@ export class GrowToast extends HTMLElement {
     if (previous?.isConnected) previous.focus({ preventScroll: true })
   }
 
-  connectedCallback() { if (this.open) this.#activate() }
-  disconnectedCallback() { this.hide() }
+  connectedCallback() {
+    if (this.open) this.#activate()
+  }
+  disconnectedCallback() {
+    this.hide()
+  }
 
   #activate() {
     const state = context(this.ownerDocument)
@@ -335,8 +395,14 @@ export class GrowToast extends HTMLElement {
 
   #clock = () => {
     this.#stop()
-    if (!this.open || this.#hover || this.ownerDocument.hidden ||
-        this.#panel.matches(':focus-within') || this.#remaining === Infinity) return
+    if (
+      !this.open ||
+      this.#hover ||
+      this.ownerDocument.hidden ||
+      this.#panel.matches(':focus-within') ||
+      this.#remaining === Infinity
+    )
+      return
     this.#start = performance.now()
     this.#timer = setTimeout(() => this.hide(), this.#remaining)
   }
@@ -346,9 +412,10 @@ export function notify(message, options) {
   const state = context(document)
   const modal = state.dialogs.at(-1)?.dialog
   const parent = modal ?? document.body
-  const toast = state.toast ??= document.createElement('grow-toast')
+  const toast = (state.toast ??= document.createElement('grow-toast'))
   // Keep a modal's action buttons usable even when its content fills the viewport.
-  if (toast.parentNode !== parent) parent.insertBefore(toast, modal?.querySelector('slot[name=footer]') ?? null)
+  if (toast.parentNode !== parent)
+    parent.insertBefore(toast, modal?.querySelector('slot[name=footer]') ?? null)
   toast.show(message, options)
   return toast
 }

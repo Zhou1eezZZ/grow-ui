@@ -1,15 +1,15 @@
 import { define, mount } from './core.js'
 
 class Layout extends HTMLElement {
-  static observedAttributes = ['gap','columns','pad']
+  static observedAttributes = ['gap', 'columns', 'pad']
   constructor(css) {
     super()
     mount(this, '<slot></slot>', css)
   }
   attributeChangedCallback(key, _, value) {
-    const prop = '--grow-'+key
+    const prop = '--grow-' + key
     if (value !== null && /^\d+(\.\d+)?$/.test(value)) {
-      this.style.setProperty(prop, key === 'columns' ? Math.max(1, Math.floor(+value)) : value+'px')
+      this.style.setProperty(prop, key === 'columns' ? Math.max(1, Math.floor(+value)) : value + 'px')
     } else this.style.removeProperty(prop)
   }
 }
@@ -49,14 +49,18 @@ export class GrowCard extends Layout {
 export class GrowBadge extends HTMLElement {
   constructor() {
     super()
-    mount(this, '<slot></slot>', `
+    mount(
+      this,
+      '<slot></slot>',
+      `
       :host{display:inline-flex;vertical-align:middle;width:fit-content;gap:6px;white-space:nowrap;
         font-size:12px;line-height:1.5;font-weight:550;align-items:center;letter-spacing:.01em;
         padding:3px 9px;border-radius:99px;color:var(--grow-muted);background:var(--grow-soft)}
       :host([tone="accent"]){color:var(--grow-focus);background:color-mix(in srgb,var(--grow-active) 10%,transparent)}
       :host([tone="danger"]){color:var(--grow-danger);background:color-mix(in srgb,var(--grow-danger) 10%,transparent)}
       :host([dot])::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-    `)
+    `
+    )
   }
 }
 

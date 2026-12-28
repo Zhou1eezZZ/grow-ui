@@ -1,7 +1,7 @@
 import { solve, describe } from './spring.js'
 import { icon, link } from './catalog.js'
 
-const presets = {quick:[1,1024,48],bounce:[1,420,19],calm:[1.4,350,45]}
+const presets = { quick: [1, 1024, 48], bounce: [1, 420, 19], calm: [1.4, 350, 45] }
 export function motionView() {
   return `<section data-page id="lab">
     <h1>动效实验室</h1>
@@ -36,8 +36,8 @@ export function motionView() {
         </figure>
         <div id="runway" aria-hidden="true"><span id="orb"></span></div>
         <grow-stack row spread wrap id="playActions">
-          <grow-button id="replay" size="sm">${icon('replay',15)}重播</grow-button>
-          <grow-button id="reverse" size="sm" variant="secondary">${icon('motion',16)}反向</grow-button>
+          <grow-button id="replay" size="sm">${icon('replay', 15)}重播</grow-button>
+          <grow-button id="reverse" size="sm" variant="secondary">${icon('motion', 16)}反向</grow-button>
         </grow-stack>
       </grow-card>
       <grow-card>
@@ -58,77 +58,100 @@ export function motionView() {
     </grow-grid>
     <p id="explain">试着在光点到达终点前按「反向」，它会保留当时的速度，再减速折返。</p>
     <grow-stack row wrap spread data-sectionhead>
-      <h2>带回你的项目</h2>${link('motion-guide','动效与可访问性 '+icon('arrow',16))}
+      <h2>带回你的项目</h2>${link('motion-guide', '动效与可访问性 ' + icon('arrow', 16))}
     </grow-stack>
     <grow-code id="snippet" language="CSS"></grow-code>
     <p data-help>在引入组件后使用这两个变量，控制开关滑块的完整行程。时长为采样值，最后一点校正到终点。开启减少动态时直接切换状态。</p>
   </section>`
 }
 
-export function connectMotion(root,signal) {
-  const $ = selector => root.querySelector('#'+selector)
-  const media=matchMedia('(prefers-reduced-motion: reduce)')
-  const sliders=['mass','stiffness','damping']
-  let params, config, frame, start, initial, speed, goal=1
-  function draw(x,offset) {
-    const progress = solve(params,offset*config.duration/1000).x
-    $('marker').setAttribute('cx',12+536*offset)
-    $('marker').setAttribute('cy',212-195*progress/(1.08+config.peak))
-    $('orb').style.left = (30+40*x)+'%'
+export function connectMotion(root, signal) {
+  const $ = (selector) => root.querySelector('#' + selector)
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  const sliders = ['mass', 'stiffness', 'damping']
+  let params,
+    config,
+    frame,
+    start,
+    initial,
+    speed,
+    goal = 1
+  function draw(x, offset) {
+    const progress = solve(params, (offset * config.duration) / 1000).x
+    $('marker').setAttribute('cx', 12 + 536 * offset)
+    $('marker').setAttribute('cy', 212 - (195 * progress) / (1.08 + config.peak))
+    $('orb').style.left = 30 + 40 * x + '%'
   }
-  function stop() { cancelAnimationFrame(frame);frame=0;draw(goal,1) }
-  function tick(now) {
-    const s=Math.max(0,(now-start)/1000)
-    if(media.matches || document.hidden || s>=config.duration/1000) return stop()
-    draw(solve(params,s,initial,speed,goal).x,s*1000/config.duration)
-    frame=requestAnimationFrame(tick)
-  }
-  function run(reverse=false) {
-    const now=performance.now()
-    const state=reverse && frame ? solve(params,(now-start)/1000,initial,speed,goal) : {x:goal,v:0}
+  function stop() {
     cancelAnimationFrame(frame)
-    initial=reverse?state.x:0;speed=reverse?state.v:0
-    goal=reverse?1-goal:1
-    start=now
+    frame = 0
+    draw(goal, 1)
+  }
+  function tick(now) {
+    const s = Math.max(0, (now - start) / 1000)
+    if (media.matches || document.hidden || s >= config.duration / 1000) return stop()
+    draw(solve(params, s, initial, speed, goal).x, (s * 1000) / config.duration)
+    frame = requestAnimationFrame(tick)
+  }
+  function run(reverse = false) {
+    const now = performance.now()
+    const state =
+      reverse && frame ? solve(params, (now - start) / 1000, initial, speed, goal) : { x: goal, v: 0 }
+    cancelAnimationFrame(frame)
+    initial = reverse ? state.x : 0
+    speed = reverse ? state.v : 0
+    goal = reverse ? 1 - goal : 1
+    start = now
     tick(now)
   }
   function update() {
-    params=Object.fromEntries(sliders.map(n=>[n,$(n).valueAsNumber]))
-    config=describe(params)
-    const {duration,ratio,peak,css}=config
-    const h=195/(1.08+peak)
-    const path=Array.from({length:241},(_,i)=>{
-      const x=12+536*i/240, y=212-h*solve(params,duration*i/240000).x
-      return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
+    params = Object.fromEntries(sliders.map((n) => [n, $(n).valueAsNumber]))
+    config = describe(params)
+    const { duration, ratio, peak, css } = config
+    const h = 195 / (1.08 + peak)
+    const path = Array.from({ length: 241 }, (_, i) => {
+      const x = 12 + (536 * i) / 240,
+        y = 212 - h * solve(params, (duration * i) / 240000).x
+      return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)
     }).join('')
-    $('goal').setAttribute('d','M12 '+(212-h)+'H548')
-    $('shade').setAttribute('d',path+'V212H12Z')
-    $('trace').setAttribute('d',path)
-    $('ratio').textContent=ratio.toFixed(2)
-    $('peak').textContent=(peak*100).toFixed(1)+'%'
-    $('duration').textContent=duration+' ms'
-    $('spanTime').textContent=duration+' ms'
-    $('snippet').code=css
+    $('goal').setAttribute('d', 'M12 ' + (212 - h) + 'H548')
+    $('shade').setAttribute('d', path + 'V212H12Z')
+    $('trace').setAttribute('d', path)
+    $('ratio').textContent = ratio.toFixed(2)
+    $('peak').textContent = (peak * 100).toFixed(1) + '%'
+    $('duration').textContent = duration + ' ms'
+    $('spanTime').textContent = duration + ' ms'
+    $('snippet').code = css
     run()
   }
   function apply(key) {
-    $('presets').value=key
-    presets[key].forEach((v,i)=>{$(sliders[i]).value=v})
+    $('presets').value = key
+    presets[key].forEach((v, i) => {
+      $(sliders[i]).value = v
+    })
     update()
   }
-  const respectMotion=()=>{
-    $('playActions').hidden=media.matches
-    $('explain').textContent=media.matches?'系统已开启减少动态，曲线和数值仍会随参数更新。':'试着在光点到达终点前按「反向」，它会保留当时的速度，再减速折返。'
-    if(media.matches) stop()
+  const respectMotion = () => {
+    $('playActions').hidden = media.matches
+    $('explain').textContent = media.matches
+      ? '系统已开启减少动态，曲线和数值仍会随参数更新。'
+      : '试着在光点到达终点前按「反向」，它会保留当时的速度，再减速折返。'
+    if (media.matches) stop()
   }
-  $('presets').addEventListener('change',e=>apply(e.target.value))
-  sliders.forEach(n=>$(n).addEventListener('input',update))
-  $('restore').addEventListener('click',()=>apply('quick'))
-  $('replay').addEventListener('click',()=>run())
-  $('reverse').addEventListener('click',()=>run(true))
-  signal.addEventListener('abort',()=>cancelAnimationFrame(frame))
-  media.addEventListener('change',respectMotion,{signal})
-  document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()},{signal})
+  $('presets').addEventListener('change', (e) => apply(e.target.value))
+  sliders.forEach((n) => $(n).addEventListener('input', update))
+  $('restore').addEventListener('click', () => apply('quick'))
+  $('replay').addEventListener('click', () => run())
+  $('reverse').addEventListener('click', () => run(true))
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame))
+  media.addEventListener('change', respectMotion, { signal })
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) stop()
+    },
+    { signal }
+  )
   update()
   respectMotion()
 }

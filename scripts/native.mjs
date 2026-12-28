@@ -59,7 +59,7 @@ function constants({ version, color, space, radius, size, type, motion }) {
   }
   for (const [key, value] of entries(motion.durationMs)) add('duration' + suffix(key) + 'Ms', value, 'int')
   for (const [key, points] of entries(motion.curve)) {
-    if (!Array.isArray(points) || points.length !== 4 || [points[0], points[2]].some(x => x < 0 || x > 1)) {
+    if (!Array.isArray(points) || points.length !== 4 || [points[0], points[2]].some((x) => x < 0 || x > 1)) {
       throw new TypeError(`Invalid cubic Bézier: ${key}`)
     }
     points.forEach((value, i) => add('curve' + suffix(key) + ['X1', 'Y1', 'X2', 'Y2'][i], value))
@@ -78,19 +78,31 @@ export async function exportNative(destination) {
     throw new TypeError('Native token output must be an absolute directory path')
   }
   const data = constants(JSON.parse(await readFile(source, 'utf8')))
-  const header = '// Generated from grow-ui/tokens.json. Edit the source and rebuild.\n' +
+  const header =
+    '// Generated from grow-ui/tokens.json. Edit the source and rebuild.\n' +
     '// Colors are sRGB 0xAARRGGBB. Times are milliseconds. Dimensions are logical units.\n\n'
   const files = {
-    'GrowTokens.swift': ['public enum GrowTokens', { color: 'UInt32', int: 'Int', double: 'Double' },
-      (name, type, value) => `    public static let ${name}: ${type} = ${value}`],
-    'GrowTokens.kt': ['package grow.ui\n\nobject GrowTokens', { color: 'Long', int: 'Int', double: 'Double' },
-      (name, type, value) => `    const val ${name}: ${type} = ${value}${type === 'Long' ? 'L' : ''}`],
-    'grow_tokens.dart': ['abstract final class GrowTokens', { color: 'int', int: 'int', double: 'double' },
-      (name, type, value) => `  static const ${type} ${name} = ${value};`]
+    'GrowTokens.swift': [
+      'public enum GrowTokens',
+      { color: 'UInt32', int: 'Int', double: 'Double' },
+      (name, type, value) => `    public static let ${name}: ${type} = ${value}`
+    ],
+    'GrowTokens.kt': [
+      'package grow.ui\n\nobject GrowTokens',
+      { color: 'Long', int: 'Int', double: 'Double' },
+      (name, type, value) => `    const val ${name}: ${type} = ${value}${type === 'Long' ? 'L' : ''}`
+    ],
+    'grow_tokens.dart': [
+      'abstract final class GrowTokens',
+      { color: 'int', int: 'int', double: 'double' },
+      (name, type, value) => `  static const ${type} ${name} = ${value};`
+    ]
   }
   await mkdir(destination, { recursive: true })
-  await Promise.all(Object.entries(files).map(([file, [declaration, types, member]]) => {
-    const body = data.map(({ name, kind, literal }) => member(name, types[kind], literal)).join('\n')
-    return writeFile(join(destination, file), `${header}${declaration} {\n${body}\n}\n`)
-  }))
+  await Promise.all(
+    Object.entries(files).map(([file, [declaration, types, member]]) => {
+      const body = data.map(({ name, kind, literal }) => member(name, types[kind], literal)).join('\n')
+      return writeFile(join(destination, file), `${header}${declaration} {\n${body}\n}\n`)
+    })
+  )
 }

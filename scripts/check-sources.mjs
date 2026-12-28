@@ -6,19 +6,26 @@ import { parseArgs } from 'node:util'
 
 const sources = new URL('../docs/research/sources.json', import.meta.url)
 const index = 'https://vibedesign.tips/api/search?list=1&lang=zh'
-const readJson = async file => JSON.parse(await readFile(file, 'utf8'))
-const titleOk = value => typeof value === 'string' && value.trim() && !/[\u0000-\u001f\u007f]/u.test(value)
-const dayOk = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) &&
-  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value)
-const countOk = value => Number.isSafeInteger(value) && value >= 0
+const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'))
+const titleOk = (value) => typeof value === 'string' && value.trim() && !/[\u0000-\u001f\u007f]/u.test(value)
+const dayOk = (value) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d\d-\d\d$/.test(value) &&
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().startsWith(value)
+const countOk = (value) => Number.isSafeInteger(value) && value >= 0
 
 function checkMedia(item, name) {
   assert(titleOk(item.title), `${name} 标题为空或包含控制字符`)
   assert(Number.isFinite(item.durationSeconds) && item.durationSeconds > 0, `${name} 时长无效`)
   const date = item.publishedAt
-  assert(typeof date === 'string' && dayOk(date.slice(0, 10)) &&
-    /T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(date) && Number.isFinite(Date.parse(date)),
-    `${name} 发布时间应为带时区的 ISO 8601 时间`)
+  assert(
+    typeof date === 'string' &&
+      dayOk(date.slice(0, 10)) &&
+      /T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(date) &&
+      Number.isFinite(Date.parse(date)),
+    `${name} 发布时间应为带时区的 ISO 8601 时间`
+  )
 }
 
 function tipMap(items) {
@@ -26,7 +33,10 @@ function tipMap(items) {
   const map = new Map()
   for (const item of items) {
     const { issue, title, url } = item
-    assert(typeof issue === 'string' && /^\d{3,}$/.test(issue) && Number(issue) > 0, '期号应为带前导零的字符串')
+    assert(
+      typeof issue === 'string' && /^\d{3,}$/.test(issue) && Number(issue) > 0,
+      '期号应为带前导零的字符串'
+    )
     assert(!map.has(issue), `作者站期号 ${issue} 重复`)
     assert(titleOk(title), `作者站 ${issue} 标题无效`)
     const match = /^https:\/\/vibedesign\.tips\/zh\/(\d+)-[a-z0-9-]+\/$/.exec(url)
@@ -40,12 +50,16 @@ export function validate(data) {
   const { author, checkedOn, douyin, tips } = data
   assert(data.schemaVersion === 1 && dayOk(checkedOn), '清单版本或核对日期无效')
   assert(titleOk(author?.name) && titleOk(author?.handle), '作者信息缺失')
-  assert(typeof douyin.profile === 'string' && /^https:\/\/www\.douyin\.com\/user\/[\w-]+$/.test(douyin.profile), '抖音作者主页链接无效')
+  assert(
+    typeof douyin.profile === 'string' && /^https:\/\/www\.douyin\.com\/user\/[\w-]+$/.test(douyin.profile),
+    '抖音作者主页链接无效'
+  )
   assert(tips.home === 'https://vibedesign.tips/zh/' && tips.index === index, '作者站来源地址无效')
   assert(Array.isArray(douyin.items) && countOk(douyin.reportedCount), '抖音目录或主页作品数无效')
   const site = tipMap(tips.items)
   for (const [issue, item] of site) checkMedia(item, issue)
-  const ids = new Set(), linked = new Set()
+  const ids = new Set(),
+    linked = new Set()
   let standalone = 0
   for (const item of douyin.items) {
     const { id, issue, url } = item
@@ -60,12 +74,19 @@ export function validate(data) {
     } else standalone++
   }
   assert(ids.size <= douyin.reportedCount, '登记数量超过主页作品数，需核查时间与可见范围')
-  return { known: ids.size, gap: douyin.reportedCount - ids.size, site: site.size, linked: linked.size, standalone }
+  return {
+    known: ids.size,
+    gap: douyin.reportedCount - ids.size,
+    site: site.size,
+    linked: linked.size,
+    standalone
+  }
 }
 
 export function compareTips(saved, response) {
   assert(response?.lang === 'zh', '作者站未返回中文索引')
-  const before = tipMap(saved), after = tipMap(response.tips)
+  const before = tipMap(saved),
+    after = tipMap(response.tips)
   const changes = []
   for (const [issue, item] of after) {
     const old = before.get(issue)
@@ -102,33 +123,53 @@ function publicId(value, position) {
 export function compareDouyin(saved, input) {
   const rows = Array.isArray(input) ? input : input?.items
   const reported = input?.reportedCount ?? saved.reportedCount
-  assert(Array.isArray(rows) && countOk(reported), '手工清单应为链接数组，或含 items 数组和可选 reportedCount 的对象')
-  const known = new Set(saved.items.map(item => item.id))
+  assert(
+    Array.isArray(rows) && countOk(reported),
+    '手工清单应为链接数组，或含 items 数组和可选 reportedCount 的对象'
+  )
+  const known = new Set(saved.items.map((item) => item.id))
   const seen = new Set(rows.map((item, i) => publicId(item, i + 1)))
-  const fresh = [...seen].filter(id => !known.has(id))
+  const fresh = [...seen].filter((id) => !known.has(id))
   return {
-    reported, fresh, duplicates: rows.length - seen.size,
-    absent: [...known].filter(id => !seen.has(id)).length,
-    gap: reported - known.size, unidentified: reported - known.size - fresh.length
+    reported,
+    fresh,
+    duplicates: rows.length - seen.size,
+    absent: [...known].filter((id) => !seen.has(id)).length,
+    gap: reported - known.size,
+    unidentified: reported - known.size - fresh.length
   }
 }
 
 async function main() {
-  const { values } = parseArgs({ options: {
-    online: { type: 'boolean' }, douyin: { type: 'string' }, help: { type: 'boolean', short: 'h' }
-  } })
-  if (values.help) return console.log('node scripts/check-sources.mjs [--online] [--douyin links.json]\n默认离线核对。--online 只读作者站中文目录。--douyin 只比对本地长链接。')
+  const { values } = parseArgs({
+    options: {
+      online: { type: 'boolean' },
+      douyin: { type: 'string' },
+      help: { type: 'boolean', short: 'h' }
+    }
+  })
+  if (values.help)
+    return console.log(
+      'node scripts/check-sources.mjs [--online] [--douyin links.json]\n默认离线核对。--online 只读作者站中文目录。--douyin 只比对本地长链接。'
+    )
   const data = await readJson(sources)
   const { known, gap, site, linked, standalone } = validate(data)
   console.log(`${data.checkedOn} · ${data.author.name} @${data.author.handle}`)
-  console.log(`抖音已登记 ${known}/${data.douyin.reportedCount} 件，缺口 ${gap} 件。作者站 ${site} 期，关联 ${linked} 期，独立抖音作品 ${standalone} 件。`)
+  console.log(
+    `抖音已登记 ${known}/${data.douyin.reportedCount} 件，缺口 ${gap} 件。作者站 ${site} 期，关联 ${linked} 期，独立抖音作品 ${standalone} 件。`
+  )
   let changed = false
   if (values.douyin !== undefined) {
     const diff = compareDouyin(data.douyin, await readJson(values.douyin))
-    console.log(`手工清单重复 ${diff.duplicates} 条，新增待核 ${diff.fresh.length} 条，未列出已登记作品 ${diff.absent} 条。`)
+    console.log(
+      `手工清单重复 ${diff.duplicates} 条，新增待核 ${diff.fresh.length} 条，未列出已登记作品 ${diff.absent} 条。`
+    )
     for (const id of diff.fresh) console.log(`待核 https://www.douyin.com/video/${id}`)
     if (diff.unidentified < 0) console.log('合并后的链接数超过主页作品数，请核对作者、日期及可见范围。')
-    else console.log(`按主页 ${diff.reported} 件计算，仍需核对 ${diff.gap} 件，其中尚缺链接 ${diff.unidentified} 件。`)
+    else
+      console.log(
+        `按主页 ${diff.reported} 件计算，仍需核对 ${diff.gap} 件，其中尚缺链接 ${diff.unidentified} 件。`
+      )
     changed = diff.fresh.length > 0 || diff.reported !== data.douyin.reportedCount
   }
   if (values.online) {
@@ -143,7 +184,7 @@ async function main() {
 }
 
 if (import.meta.main ?? (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)) {
-  main().catch(error => {
+  main().catch((error) => {
     console.error(`来源检查失败 · ${error.message}`)
     process.exitCode = 1
   })

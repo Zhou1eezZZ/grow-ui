@@ -5,47 +5,94 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
-const git = (...args)=>execFileSync('git',args,{ encoding:'utf8' }).trim()
-const source = git('rev-parse','HEAD')
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const source = git('rev-parse', 'HEAD')
 const branch = 'refs/heads/gh-pages'
-const version = JSON.parse(readFileSync('package.json','utf8')).version
-const origin = git('remote','get-url','origin')
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version
+const origin = git('remote', 'get-url', 'origin')
 assert.match(origin, /^(git@github\.com:|https:\/\/github\.com\/)[a-zA-Z0-9_.-]+\/grow-ui(?:\.git)?$/)
-assert.equal(git('status','--porcelain'),'','Commit changes before deploying the release.')
-execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'inherit'})
-execFileSync(process.execPath,['scripts/size.mjs'],{stdio:'inherit'})
+assert.equal(git('status', '--porcelain'), '', 'Commit changes before deploying the release.')
+execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit' })
+execFileSync(process.execPath, ['scripts/size.mjs'], { stdio: 'inherit' })
 
 const allowed = [
-  /^\.nojekyll$/, /^index\.html$/, /^(?:style|tokens)\.css$/, /^tokens\.json$/,
+  /^\.nojekyll$/,
+  /^index\.html$/,
+  /^(?:style|tokens)\.css$/,
+  /^tokens\.json$/,
   /^(?:app|catalog|grow-ui|motion|spring|sources|theme|button|overlays|icon|segmented|layout|fields|code|bloom)\.js$/,
-  /^[a-z-]+\.d\.ts$/, /^reading\/(?:[a-z-]+\d*\.html|index\.json|sources\.json|search\.json)$/,
+  /^[a-z-]+\.d\.ts$/,
+  /^reading\/(?:[a-z-]+\d*\.html|index\.json|sources\.json|search\.json)$/,
   /^assets\/(?:manrope-OFL\.txt|manrope\.woff2|github\.svg|sprout\.svg)$/,
   /^native\/(?:GrowTokens\.(?:kt|swift)|grow_tokens\.dart)$/
 ]
-function makeTree(dir='') {
-  const lines=[]
-  for (const entry of readdirSync(join('public',dir),{withFileTypes:true})) {
-    const file=dir+entry.name
-    if (entry.isDirectory() && ['assets','native','reading'].includes(file)) {
-      lines.push('040000 tree '+makeTree(file+'/')+'\t'+entry.name)
-    } else if (entry.isFile() && (file==='grow-ui-'+version+'.tgz'||allowed.some(re=>re.test(file)))) {
-      const id=git('hash-object','-w','--','public/'+file)
-      lines.push('100644 blob '+id+'\t'+entry.name)
-    } else if (entry.name!=='.DS_Store') throw Error('Unexpected build artifact '+file)
+// Retain historical archives so projects pinned to a previous version keep
+// installing with their original lockfile integrity, even after docs-only pushes.
+const head = git('ls-remote', 'origin', branch).split(/\s+/)[0]
+const history = new Map()
+const archive = /^grow-ui-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.tgz$/i
+if (head) {
+  git('fetch', '--quiet', '--no-tags', 'origin', branch)
+  for (const row of git('ls-tree', '-r', head).split('\n')) {
+    const [entry, path] = row.split('\t')
+    if (entry.startsWith('100644 blob ')) history.set(path, entry.split(' ')[2])
   }
-  return execFileSync('git',['mktree'],{input:lines.join('\n')+'\n',encoding:'utf8'}).trim()
 }
-for (const file of ['index.html','grow-ui.js','grow-ui-'+version+'.tgz','reading/guide.html','bloom.js'])
-  assert.ok(statSync(join('public',file)).size>0)
-const tree=makeTree()
-const head=git('ls-remote','origin',branch).split(/\s+/)[0]
-if(head) {
-  git('fetch','--quiet','--no-tags','origin',branch)
-  if (git('rev-parse',head+'^{tree}')===tree) {
-    console.log('Already published',head)
+const current = 'grow-ui-' + version + '.tgz'
+const frozen = history.has(current)
+function makeTree(dir = '') {
+  const lines = []
+  if (!dir)
+    for (const [file, id] of history) {
+      if (archive.test(file)) lines.push('100644 blob ' + id + '\t' + file)
+    }
+  for (const entry of readdirSync(join('public', dir), { withFileTypes: true })) {
+    const file = dir + entry.name
+    if (archive.test(file) && (file !== current || frozen)) continue
+    if (entry.isDirectory() && ['assets', 'native', 'reading'].includes(file)) {
+      lines.push('040000 tree ' + makeTree(file + '/') + '\t' + entry.name)
+    } else if (
+      entry.isFile() &&
+      (file === 'grow-ui-' + version + '.tgz' || allowed.some((re) => re.test(file)))
+    ) {
+      const id = git('hash-object', '-w', '--', 'public/' + file)
+      if (
+        frozen &&
+        (file === 'tokens.json' ||
+          file.startsWith('native/') ||
+          /^(grow-ui|bloom|button|fields|icon|layout|overlays|code|segmented|theme)\.(?:d\.ts|js)$/.test(
+            file
+          ) ||
+          file === 'tokens.css')
+      ) {
+        assert.equal(id, history.get(file), 'A published module changed. Bump the version for ' + file)
+      }
+      lines.push('100644 blob ' + id + '\t' + entry.name)
+    } else if (entry.name !== '.DS_Store') throw Error('Unexpected build artifact ' + file)
+  }
+  return execFileSync('git', ['mktree'], { input: lines.join('\n') + '\n', encoding: 'utf8' }).trim()
+}
+for (const file of [
+  'index.html',
+  'grow-ui.js',
+  'grow-ui-' + version + '.tgz',
+  'reading/guide.html',
+  'bloom.js'
+])
+  assert.ok(statSync(join('public', file)).size > 0)
+const tree = makeTree()
+if (head) {
+  if (git('rev-parse', head + '^{tree}') === tree) {
+    console.log('Already published', head)
     process.exit(0)
   }
 }
-const commit=git('commit-tree',tree,...(head?['-p',head]:[]),'-m','Publish grow-ui '+version+' from '+source.slice(0,10))
-git('push','origin',commit+':'+branch)
-console.log('Published',commit)
+const commit = git(
+  'commit-tree',
+  tree,
+  ...(head ? ['-p', head] : []),
+  '-m',
+  'Publish grow-ui ' + version + ' from ' + source.slice(0, 10)
+)
+git('push', 'origin', commit + ':' + branch)
+console.log('Published', commit)

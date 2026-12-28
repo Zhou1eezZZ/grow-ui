@@ -1,6 +1,6 @@
 {
   "name": "grow-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "会生长的 UI · 轻量、自然的 Web Components",
   "type": "module",
   "license": "UNLICENSED",
@@ -13,12 +13,19 @@
   "module": "./dist/grow-ui.js",
   "types": "./dist/grow-ui.d.ts",
   "exports": {
-    ".": { "types": "./dist/grow-ui.d.ts", "default": "./dist/grow-ui.js" },
+    ".": {
+      "types": "./dist/grow-ui.d.ts",
+      "default": "./dist/grow-ui.js"
+    },
     "./tokens.json": "./tokens.json",
     "./tokens.css": "./dist/tokens.css",
     "./*": "./dist/*.js"
   },
-  "files": ["dist", "tokens.json", "README.md"],
+  "files": [
+    "dist",
+    "tokens.json",
+    "README.md"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",

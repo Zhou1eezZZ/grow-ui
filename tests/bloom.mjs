@@ -17,18 +17,23 @@ export async function testBloom(page, baseURL) {
       const plant = document.createElement('grow-bloom')
       const canvas = plant.shadowRoot.querySelector('canvas')
       const ctx = canvas.getContext('2d')
-      const test = window.bloomCase = { stage, root, plant, canvas, count: 0 }
+      const test = (window.bloomCase = { stage, root, plant, canvas, count: 0 })
       // Count clears on this canvas only, without patching rAF or other components.
       const clear = ctx.clearRect.bind(ctx)
-      ctx.clearRect = (...args) => { test.count++; clear(...args) }
+      ctx.clearRect = (...args) => {
+        test.count++
+        clear(...args)
+      }
       test.sample = () => {
         const { width: w, height: h } = canvas
         const pixels = ctx.getImageData(0, 0, w, h).data
-        let ink = 0, leaves = 0, light = 0
+        let ink = 0,
+          leaves = 0,
+          light = 0
         for (let i = 0; i < pixels.length; i += 16) {
           const a = pixels[i + 3]
           ink += a
-          if (i < pixels.length * .45) leaves += a
+          if (i < pixels.length * 0.45) leaves += a
           light += (pixels[i] + pixels[i + 1] + pixels[i + 2]) * a
         }
         return { w, h, ink, leaves, brightness: light / ink }
@@ -40,20 +45,29 @@ export async function testBloom(page, baseURL) {
       }
       plant.paused = true
       root.append(plant)
-      return [plant instanceof GrowBloom, canvas.getAttribute('aria-hidden'), speeds, plant.hasAttribute('paused')]
+      return [
+        plant instanceof GrowBloom,
+        canvas.getAttribute('aria-hidden'),
+        speeds,
+        plant.hasAttribute('paused')
+      ]
     })
-    assert.deepEqual(config, [true, 'true', [1, .1, 3, 1], true])
+    assert.deepEqual(config, [true, 'true', [1, 0.1, 3, 1], true])
 
     const count = () => page.evaluate(() => window.bloomCase.count)
     const sample = () => page.evaluate(() => window.bloomCase.sample())
     const active = async () => {
       const before = await count()
-      await page.waitForFunction(n => window.bloomCase.count >= n + 3, before, { timeout: 5000 })
+      await page.waitForFunction((n) => window.bloomCase.count >= n + 3, before, { timeout: 5000 })
     }
-    const idle = async reason => {
+    const idle = async (reason) => {
       // The initial draw and resize/intersection observations may still be pending.
-      await page.evaluate(() => new Promise(resolve =>
-        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))))
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+          )
+      )
       const before = await count()
       await page.waitForTimeout(180)
       assert.equal(await count(), before, reason)
@@ -61,9 +75,11 @@ export async function testBloom(page, baseURL) {
 
     await idle('A paused element must not loop')
     const dark = await sample()
-    assert.ok(dark.w > 0 && dark.h > 0 && Math.abs(dark.w / dark.h - 600 / 448) < .02)
+    assert.ok(dark.w > 0 && dark.h > 0 && Math.abs(dark.w / dark.h - 600 / 448) < 0.02)
     assert.ok(dark.ink > 0 && dark.leaves > 0, 'Initially paused bloom shows developed leaves')
-    await page.evaluate(() => { window.bloomCase.stage.dataset.growTheme = 'light' })
+    await page.evaluate(() => {
+      window.bloomCase.stage.dataset.growTheme = 'light'
+    })
     await idle('Changing an ancestor theme only repaints the paused frame')
     const light = await sample()
     assert.ok(dark.brightness > light.brightness + 20, 'Theme crosses the host shadow root')
@@ -74,22 +90,33 @@ export async function testBloom(page, baseURL) {
     await page.evaluate(() => {
       const { plant } = window.bloomCase
       plant.removeAttribute('tone')
-      plant.speed = .1
+      plant.speed = 0.1
       plant.replay()
     })
     await active()
     assert.equal(await page.evaluate(() => window.bloomCase.plant.paused), false)
-    await page.evaluate(() => { window.bloomCase.plant.paused = true })
+    await page.evaluate(() => {
+      window.bloomCase.plant.paused = true
+    })
     await idle('Pausing during growth cancels the pending redraw')
-    assert.ok((await sample()).leaves < light.leaves * .3, 'Replay returns to the sprout')
-    await page.evaluate(() => { window.bloomCase.stage.dataset.growTheme = 'dark' })
+    assert.ok((await sample()).leaves < light.leaves * 0.3, 'Replay returns to the sprout')
+    await page.evaluate(() => {
+      window.bloomCase.stage.dataset.growTheme = 'dark'
+    })
     await idle('A paused sprout stays paused across theme changes')
-    assert.ok((await sample()).leaves < dark.leaves * .3, 'Changing theme must not finish a paused animation')
-    await page.evaluate(() => { window.bloomCase.stage.style.width = '180px' })
+    assert.ok(
+      (await sample()).leaves < dark.leaves * 0.3,
+      'Changing theme must not finish a paused animation'
+    )
+    await page.evaluate(() => {
+      window.bloomCase.stage.style.width = '180px'
+    })
     await idle('Resize while paused')
     assert.ok((await sample()).w < dark.w)
 
-    await page.evaluate(() => { window.bloomCase.plant.paused = false })
+    await page.evaluate(() => {
+      window.bloomCase.plant.paused = false
+    })
     await active()
     await page.evaluate(() => scrollTo(0, innerHeight * 2))
     await page.waitForFunction(() => window.bloomCase.plant.getBoundingClientRect().bottom < 0)
@@ -125,7 +152,9 @@ export async function testBloom(page, baseURL) {
 
     await page.evaluate(() => window.bloomCase.plant.remove())
     const removed = await count()
-    await page.evaluate(() => { window.bloomCase.stage.dataset.growTheme = 'light' })
+    await page.evaluate(() => {
+      window.bloomCase.stage.dataset.growTheme = 'light'
+    })
     await idle('Removing the host releases observers and animation callbacks')
     assert.equal(await count(), removed)
     await page.evaluate(() => {

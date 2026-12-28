@@ -4,6 +4,10 @@
 
 [官网](https://zhou1eezzz.github.io/grow-ui/) · [组件预览](https://zhou1eezzz.github.io/grow-ui/#components) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
 
+[![grow-ui 深色首页，带有实时生长的线框叶片和三组可交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
+
+[浅色移动版预览](./docs/assets/mobile.png) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
+
 ## 直接用
 
 加载一次 ES 模块，样式和系统主题跟随已包含。无需运行时依赖，不要求页面写工具类。
@@ -20,7 +24,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.1.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.1.1.tgz
 ```
 
 ```js
@@ -34,7 +38,7 @@ await setTheme('system')
 
 只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。
 
-## v0.1.0 包含什么
+## v0.1.1 包含什么
 
 | 分组 | 标签或能力 |
 | --- | --- |
@@ -48,7 +52,7 @@ await setTheme('system')
 
 主入口 15 个自定义元素，独立入口再提供 1 个。官网把 `grow-option` 与分段控件放在一页，合计 15 个可操作示例。组件默认跟随系统，官网初次访问选择深色，可在顶栏或[快速开始](https://zhou1eezzz.github.io/grow-ui/#start)切换。
 
-**体积**　全量主入口约 15.2 KiB gzip，按钮组约 3.4 KiB，生长动效另约 4.8 KiB。以上为独立加载单个入口的体积，包含其主题和内部样式。官网使用的字体、文档、构建与测试工具不进入组件运行时。运行 `npm run size` 查看准确字节和预算。
+**体积**　全量主入口约 15.3 KiB gzip，按钮组约 3.4 KiB，生长动效另约 4.8 KiB。以上为独立加载单个入口的体积，包含其主题和内部样式。官网使用的字体、文档、构建与测试工具不进入组件运行时。运行 `npm run size` 查看准确字节和预算。
 
 ## 跨框架与平台
 

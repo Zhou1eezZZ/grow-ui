@@ -2,54 +2,57 @@ import { define, mount, reduced } from './core.js'
 
 const { sin, cos, PI, max, min, hypot } = Math
 const tau = 2 * PI
-const clamp = x => min(1, max(0, x))
-function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x) }
+const clamp = (x) => min(1, max(0, x))
+function smooth(x) {
+  x = clamp(x)
+  return x * x * (3 - 2 * x)
+}
 
 // Grow two twisted surfaces from a common root. Each point is evaluated in
 // object space before perspective projection. No textures, assets or WebGL.
 function leaf(side, t, s, phase, open) {
   const right = side > 0
   const u = 1 - t
-  const curve = (a,b,c,d) => u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d
-  const derivative = (a,b,c,d) => 3*u*u*(b-a) + 6*t*u*(c-b) + 3*t*t*(d-c)
+  const curve = (a, b, c, d) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d
+  const derivative = (a, b, c, d) => 3 * u * u * (b - a) + 6 * t * u * (c - b) + 3 * t * t * (d - c)
   const rootY = right ? 258 : 274
-  const tx = right ? derivative(4,32,116,208) : derivative(-2,-38,-147,-216)
-  const ty = right ? derivative(rootY,112,96,40) : derivative(rootY,136,167,119)
-  const len = hypot(tx,ty)
-  const width = (right ? 86 : 70) * (1.18 - .42*t) * sin(PI*t)**.89 * open
-  const twist = (right ? -1.25 + 2.5*t : .8 - 2.08*t) + .38*sin(phase*.72 + t*4 + side)
-  const crest = .48*(1-s*s) + .1*sin(4*t+phase*.5)*s
-  const lateral = width*(s*cos(twist) + crest*sin(twist))
-  const bend = t*t*(sin(phase*.67+side)*5 + 3*sin(phase*.29+2*t))
-  const x = (right ? curve(4,32,116,208) : curve(-2,-38,-147,-216)) - lateral*ty/len
-  const y = (right ? curve(rootY,112,96,40) : curve(rootY,136,167,119)) + lateral*tx/len + bend
-  const z = width*(s*sin(twist) - crest*cos(twist)) + side*t*26 + 18*sin(t*5+phase*.6)*t
-  return [x,y,z]
+  const tx = right ? derivative(4, 32, 116, 208) : derivative(-2, -38, -147, -216)
+  const ty = right ? derivative(rootY, 112, 96, 40) : derivative(rootY, 136, 167, 119)
+  const len = hypot(tx, ty)
+  const width = (right ? 86 : 70) * (1.18 - 0.42 * t) * sin(PI * t) ** 0.89 * open
+  const twist = (right ? -1.25 + 2.5 * t : 0.8 - 2.08 * t) + 0.38 * sin(phase * 0.72 + t * 4 + side)
+  const crest = 0.48 * (1 - s * s) + 0.1 * sin(4 * t + phase * 0.5) * s
+  const lateral = width * (s * cos(twist) + crest * sin(twist))
+  const bend = t * t * (sin(phase * 0.67 + side) * 5 + 3 * sin(phase * 0.29 + 2 * t))
+  const x = (right ? curve(4, 32, 116, 208) : curve(-2, -38, -147, -216)) - (lateral * ty) / len
+  const y = (right ? curve(rootY, 112, 96, 40) : curve(rootY, 136, 167, 119)) + (lateral * tx) / len + bend
+  const z = width * (s * sin(twist) - crest * cos(twist)) + side * t * 26 + 18 * sin(t * 5 + phase * 0.6) * t
+  return [x, y, z]
 }
 
 function stalk(t, s, a, phase) {
-  const r = (2.8+7.2*sin(t*PI)**2+6*(1-t)**4)*s
-  return [-9*sin(PI*t)+4*t+cos(a+t*4+phase)*r, 382-124*t, r*sin(a+t*4+phase)]
+  const r = (2.8 + 7.2 * sin(t * PI) ** 2 + 6 * (1 - t) ** 4) * s
+  return [-9 * sin(PI * t) + 4 * t + cos(a + t * 4 + phase) * r, 382 - 124 * t, r * sin(a + t * 4 + phase)]
 }
 
 function randomSeq() {
   let seed = 48761
-  return () => ((seed = Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296
+  return () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
 export class GrowBloom extends HTMLElement {
-  static observedAttributes = ['paused','speed','tone']
+  static observedAttributes = ['paused', 'speed', 'tone']
   #canvas
   #ctx
   #time = 0
-  #age = .82
+  #age = 0.82
   #last = 0
   #frame = 0
   #visible = false
   #started = false
-  #pointer = [0,0]
-  #rotation = [0,0]
-  #velocity = [0,0]
+  #pointer = [0, 0]
+  #rotation = [0, 0]
+  #velocity = [0, 0]
   #dark = false
   #motion = matchMedia('(prefers-reduced-motion:reduce)')
   #scheme = matchMedia('(prefers-color-scheme:dark)')
@@ -63,24 +66,38 @@ export class GrowBloom extends HTMLElement {
 
   constructor() {
     super()
-    this.#canvas = mount(this,'<canvas part="canvas" aria-hidden="true"></canvas>',`
+    this.#canvas = mount(
+      this,
+      '<canvas part="canvas" aria-hidden="true"></canvas>',
+      `
       :host{display:block;aspect-ratio:600/448;position:relative;contain:layout paint}
       canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-    `).querySelector('canvas')
+    `
+    ).querySelector('canvas')
     this.#ctx = this.#canvas.getContext('2d')
     const rnd = randomSeq()
-    this.#dust = Array.from({length:240}, () => [rnd(),rnd(),rnd(),rnd(),rnd()])
-    this.addEventListener('pointermove', e => {
+    this.#dust = Array.from({ length: 240 }, () => [rnd(), rnd(), rnd(), rnd(), rnd()])
+    this.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || reduced()) return
       const r = this.getBoundingClientRect()
-      this.#pointer = [(e.clientX-r.left)/r.width-.5, (e.clientY-r.top)/r.height-.5]
+      this.#pointer = [(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5]
     })
-    this.addEventListener('pointerleave', () => { this.#pointer = [0,0] })
+    this.addEventListener('pointerleave', () => {
+      this.#pointer = [0, 0]
+    })
   }
-  get paused() { return this.hasAttribute('paused') }
-  set paused(v) { this.toggleAttribute('paused', Boolean(v)) }
-  get speed() { return max(.1,min(3,Number(this.getAttribute('speed')) || 1)) }
-  set speed(v) { this.setAttribute('speed', String(v)) }
+  get paused() {
+    return this.hasAttribute('paused')
+  }
+  set paused(v) {
+    this.toggleAttribute('paused', Boolean(v))
+  }
+  get speed() {
+    return max(0.1, min(3, Number(this.getAttribute('speed')) || 1))
+  }
+  set speed(v) {
+    this.setAttribute('speed', String(v))
+  }
 
   connectedCallback() {
     if (!this.#started && this.paused) this.#age = 3
@@ -88,23 +105,25 @@ export class GrowBloom extends HTMLElement {
     this.#size.observe(this)
     this.#watch.observe(this)
     for (let node = this; node; node = node.parentElement || node.getRootNode().host)
-      this.#theme.observe(node, {attributes:true, attributeFilter:['data-grow-theme']})
+      this.#theme.observe(node, { attributes: true, attributeFilter: ['data-grow-theme'] })
     this.#scheme.addEventListener('change', this.#refresh)
     this.#motion.addEventListener('change', this.#refresh)
-    document.addEventListener('visibilitychange',this.#refresh)
+    document.addEventListener('visibilitychange', this.#refresh)
     this.#refresh()
   }
   disconnectedCallback() {
     this.#size.disconnect()
     this.#watch.disconnect()
     this.#theme.disconnect()
-    this.#motion.removeEventListener('change',this.#refresh)
-    this.#scheme.removeEventListener('change',this.#refresh)
-    document.removeEventListener('visibilitychange',this.#refresh)
+    this.#motion.removeEventListener('change', this.#refresh)
+    this.#scheme.removeEventListener('change', this.#refresh)
+    document.removeEventListener('visibilitychange', this.#refresh)
     cancelAnimationFrame(this.#frame)
     this.#visible = false
   }
-  attributeChangedCallback() { if (this.isConnected) this.#refresh() }
+  attributeChangedCallback() {
+    if (this.isConnected) this.#refresh()
+  }
   replay() {
     if (this.#motion.matches) return
     this.#age = 0
@@ -117,9 +136,11 @@ export class GrowBloom extends HTMLElement {
     const box = this.getBoundingClientRect()
     if (!box.width || !box.height) return
     const ratio = min(2, devicePixelRatio, 1600 / box.width)
-    const w = Math.round(box.width*ratio), h = Math.round(box.height*ratio)
+    const w = Math.round(box.width * ratio),
+      h = Math.round(box.height * ratio)
     if (this.#canvas.width !== w || this.#canvas.height !== h) {
-      this.#canvas.width = w; this.#canvas.height = h
+      this.#canvas.width = w
+      this.#canvas.height = h
     }
     let mode = this.getAttribute('tone')
     for (let el = this; el && !mode; el = el.parentElement || el.getRootNode().host)
@@ -131,143 +152,187 @@ export class GrowBloom extends HTMLElement {
     if (this.#visible && !this.paused && !document.hidden && !this.#motion.matches)
       this.#frame = requestAnimationFrame(this.#tick)
   }
-  #tick = now => {
+  #tick = (now) => {
     if (!this.isConnected || this.paused || !this.#visible || this.#motion.matches || document.hidden) return
     this.#frame = requestAnimationFrame(this.#tick)
     if (this.#last && now - this.#last < 31) return
-    const dt = this.#last ? min(.05, (now-this.#last)/1000) : 0
+    const dt = this.#last ? min(0.05, (now - this.#last) / 1000) : 0
     this.#last = now
-    this.#time += dt*this.speed
-    this.#age += dt*this.speed
+    this.#time += dt * this.speed
+    this.#age += dt * this.speed
     // Semi-implicit spring, substeps limit numerical drift on slow devices.
-    for(let i=0;i<2;i++) for(let j=0;j<3;j++){
-      this.#velocity[i] += ((this.#pointer[i]-this.#rotation[i])*125 - this.#velocity[i]*18)*dt/3
-      this.#rotation[i] += this.#velocity[i]*dt/3
-    }
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 3; j++) {
+        this.#velocity[i] +=
+          (((this.#pointer[i] - this.#rotation[i]) * 125 - this.#velocity[i] * 18) * dt) / 3
+        this.#rotation[i] += (this.#velocity[i] * dt) / 3
+      }
     this.#paint()
   }
 
   #paint() {
-    const ctx = this.#ctx, {width, height} = this.#canvas
+    const ctx = this.#ctx,
+      { width, height } = this.#canvas
     ctx.resetTransform()
-    ctx.clearRect(0,0,width,height)
-    const scale = min(width/600, height/448)
-    ctx.setTransform(scale,0,0,scale,width/2,(height-448*scale)/2)
-    const t = this.#time, dark = this.#dark
-    const yaw = sin(t*.37)*.089 + this.#rotation[0]*.65
-    const pitch = this.#rotation[1]*.32
-    const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
-    const project = ([x,y,z]) => {
-      const d = z*cy+x*sy
-      const p = 900/(900+d*cp+(y-250)*sp)
-      return [(x*cy-z*sy)*p,250+((y-250)*cp-d*sp)*p]
+    ctx.clearRect(0, 0, width, height)
+    const scale = min(width / 600, height / 448)
+    ctx.setTransform(scale, 0, 0, scale, width / 2, (height - 448 * scale) / 2)
+    const t = this.#time,
+      dark = this.#dark
+    const yaw = sin(t * 0.37) * 0.089 + this.#rotation[0] * 0.65
+    const pitch = this.#rotation[1] * 0.32
+    const cy = cos(yaw),
+      sy = sin(yaw),
+      cp = cos(pitch),
+      sp = sin(pitch)
+    const project = ([x, y, z]) => {
+      const d = z * cy + x * sy
+      const p = 900 / (900 + d * cp + (y - 250) * sp)
+      return [(x * cy - z * sy) * p, 250 + ((y - 250) * cp - d * sp) * p]
     }
     const aqua = dark ? '#56efd9' : '#008b7d'
     const cyan = dark ? '#36bafa' : '#0080cc'
     const mint = dark ? '#81ffd0' : '#00a576'
     const blue = dark ? '#8284ff' : '#5453ee'
     const light = dark ? '#c9ffff' : '#006d83'
-    const point = (x,y,r,color,alpha) => {
+    const point = (x, y, r, color, alpha) => {
       ctx.globalAlpha = alpha
       ctx.fillStyle = color
-      ctx.beginPath(); ctx.arc(x,y,r,0,tau); ctx.fill()
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, tau)
+      ctx.fill()
     }
-    function glow(x,y,r,color,power) {
-      const aura = ctx.createRadialGradient(x,y,0,x,y,r)
-      aura.addColorStop(0,color); aura.addColorStop(1,color+'00')
-      ctx.globalAlpha = power; ctx.fillStyle = aura; ctx.fillRect(x-r,y-r,r*2,r*2)
+    function glow(x, y, r, color, power) {
+      const aura = ctx.createRadialGradient(x, y, 0, x, y, r)
+      aura.addColorStop(0, color)
+      aura.addColorStop(1, color + '00')
+      ctx.globalAlpha = power
+      ctx.fillStyle = aura
+      ctx.fillRect(x - r, y - r, r * 2, r * 2)
     }
-    const gradient = (x0,y0,x1,y1,list) => {
-      const g=ctx.createLinearGradient(x0,y0,x1,y1)
-      list.forEach((color,i)=>g.addColorStop(i/(list.length-1),color))
+    const gradient = (x0, y0, x1, y1, list) => {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1)
+      list.forEach((color, i) => g.addColorStop(i / (list.length - 1), color))
       return g
     }
-    const trace = (pts,stroke,weight,alpha) => {
+    const trace = (pts, stroke, weight, alpha) => {
       ctx.globalAlpha = alpha
-      ctx.strokeStyle = stroke; ctx.lineWidth = weight; ctx.beginPath()
-      pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
+      ctx.strokeStyle = stroke
+      ctx.lineWidth = weight
+      ctx.beginPath()
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
       ctx.stroke()
     }
     const stage = this.#age
-    const sprout = smooth(stage/.72)
-    const lush = smooth((stage-.38)/1.28)
+    const sprout = smooth(stage / 0.72)
+    const lush = smooth((stage - 0.38) / 1.28)
     ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over'
-    glow(80,178,178,aqua,(dark?.06:.046)*lush)
-    glow(-100,210,140,cyan,(dark?.055:.044)*lush)
+    glow(80, 178, 178, aqua, (dark ? 0.06 : 0.046) * lush)
+    glow(-100, 210, 140, cyan, (dark ? 0.055 : 0.044) * lush)
     // Ground plane. Orbiting motes carry the motion past the stem into the rings.
     ctx.save()
-    ctx.translate(0,382); ctx.scale(1,.21)
-    glow(0,0,162,aqua,dark?.18:.095)
-    for (const [r,weight,alpha] of [[54,2,.5],[85,1.4,.24],[134,1.3,.34],[175,1,.14],[207,1,.09]]) {
-      ctx.lineWidth=weight; ctx.strokeStyle = aqua; ctx.globalAlpha=alpha
-      ctx.beginPath(); ctx.arc(0,0,r,0,tau);ctx.stroke()
+    ctx.translate(0, 382)
+    ctx.scale(1, 0.21)
+    glow(0, 0, 162, aqua, dark ? 0.18 : 0.095)
+    for (const [r, weight, alpha] of [
+      [54, 2, 0.5],
+      [85, 1.4, 0.24],
+      [134, 1.3, 0.34],
+      [175, 1, 0.14],
+      [207, 1, 0.09]
+    ]) {
+      ctx.lineWidth = weight
+      ctx.strokeStyle = aqua
+      ctx.globalAlpha = alpha
+      ctx.beginPath()
+      ctx.arc(0, 0, r, 0, tau)
+      ctx.stroke()
     }
     ctx.restore()
-    for (let i=0;i<82;i++) {
-      const a=t*.18+i*tau/82
-      point(cos(a)*177,382+sin(a)*37.1,i%10===0?1.35:.58,aqua, i%10===0?.85:.45)
+    for (let i = 0; i < 82; i++) {
+      const a = t * 0.18 + (i * tau) / 82
+      point(cos(a) * 177, 382 + sin(a) * 37.1, i % 10 === 0 ? 1.35 : 0.58, aqua, i % 10 === 0 ? 0.85 : 0.45)
     }
-    const orbit = t*.55
-    for(let i=0;i<4;i++){
-      const a=orbit+i*1.9, r=i%2?85:134, x=r*cos(a), y=382+.21*r*sin(a)
-      glow(x,y,7,cyan,.46);point(x,y,1.6,light,.98)
+    const orbit = t * 0.55
+    for (let i = 0; i < 4; i++) {
+      const a = orbit + i * 1.9,
+        r = i % 2 ? 85 : 134,
+        x = r * cos(a),
+        y = 382 + 0.21 * r * sin(a)
+      glow(x, y, 7, cyan, 0.46)
+      point(x, y, 1.6, light, 0.98)
     }
     // The particles are deterministic, so a pause, redraw or resize never reshuffles them.
-    for (const [u,v,r,phase,wave] of this.#dust) {
-      const k = (v+t*(.01+.018*wave))%1
-      const x=(u-.5)*(280+265*sin(k*2.9))+sin(t*.65+phase*21)*7
-      const y=394-k*359
-      const alpha=(.42+.36*sin(t*1.25+phase*40))*sin(PI*k)*(.3+.7*r)
-      point(x,y,r>.963?1.6:.4+r*.52, x<0?cyan:mint,alpha*(.3+.7*lush))
-      if (r>.963)glow(x,y,6,aqua,alpha*.43)
+    for (const [u, v, r, phase, wave] of this.#dust) {
+      const k = (v + t * (0.01 + 0.018 * wave)) % 1
+      const x = (u - 0.5) * (280 + 265 * sin(k * 2.9)) + sin(t * 0.65 + phase * 21) * 7
+      const y = 394 - k * 359
+      const alpha = (0.42 + 0.36 * sin(t * 1.25 + phase * 40)) * sin(PI * k) * (0.3 + 0.7 * r)
+      point(x, y, r > 0.963 ? 1.6 : 0.4 + r * 0.52, x < 0 ? cyan : mint, alpha * (0.3 + 0.7 * lush))
+      if (r > 0.963) glow(x, y, 6, aqua, alpha * 0.43)
     }
-    const stemGradient=gradient(0,385,0,243,[light,cyan,aqua])
-    for(let i=0;i<17;i++){
-      const a=i*tau/17
-      const pts = Array.from({length:36},(_,j)=>project(stalk(j/35*sprout,1-(i%3)*.22,a,t*.52)))
-      trace(pts,stemGradient,i%4===0?1.15:.65,.17+.21*(1+sin(a+t))*.5)
+    const stemGradient = gradient(0, 385, 0, 243, [light, cyan, aqua])
+    for (let i = 0; i < 17; i++) {
+      const a = (i * tau) / 17
+      const pts = Array.from({ length: 36 }, (_, j) =>
+        project(stalk((j / 35) * sprout, 1 - (i % 3) * 0.22, a, t * 0.52))
+      )
+      trace(pts, stemGradient, i % 4 === 0 ? 1.15 : 0.65, 0.17 + 0.21 * (1 + sin(a + t)) * 0.5)
     }
-    glow(0,381,31,aqua,dark?.48:.25)
-    point(0,381,2.4,light,1)
+    glow(0, 381, 31, aqua, dark ? 0.48 : 0.25)
+    point(0, 381, 2.4, light, 1)
 
-    for(const side of [-1,1]){
-      const amount = smooth((stage-(side===1?.44:.54))/1.45)
+    for (const side of [-1, 1]) {
+      const amount = smooth((stage - (side === 1 ? 0.44 : 0.54)) / 1.45)
       if (!amount) continue
-      const phase = t*.86 + side*.8
-      const color = side>0 ? gradient(0,263,182,47,[cyan,aqua,mint]) : gradient(0,267,-198,120,[aqua,cyan,blue])
-      const get = (p,s) => project(leaf(side,p,s,phase,amount))
+      const phase = t * 0.86 + side * 0.8
+      const color =
+        side > 0
+          ? gradient(0, 263, 182, 47, [cyan, aqua, mint])
+          : gradient(0, 267, -198, 120, [aqua, cyan, blue])
+      const get = (p, s) => project(leaf(side, p, s, phase, amount))
       // A few hundred longitudinal and cross-section samples form a twisting vein lattice.
-      const columns=58, steps=68, lattice=[]
-      for(let i=0;i<=columns;i++){
-        const a = i/columns
-        const s = -cos(PI*a)
-        const till = amount*(1-(1-amount)*.36*Math.abs(s))
+      const columns = 58,
+        steps = 68,
+        lattice = []
+      for (let i = 0; i <= columns; i++) {
+        const a = i / columns
+        const s = -cos(PI * a)
+        const till = amount * (1 - (1 - amount) * 0.36 * Math.abs(s))
         const pts = []
-        for (let j=0;j<=steps;j++) pts.push(get(till*j/steps,s))
+        for (let j = 0; j <= steps; j++) pts.push(get((till * j) / steps, s))
         lattice.push(pts)
-        const density = .082+.106*(1+sin(a*6.5*PI-t*.75+side))*.5
-        const border = i===0||i===columns
-        trace(pts,color, border ? 1.22 : i%5===1 ? 1.05 : .72, (border?.7:density)*(dark?1:1.25))
-        if(i%2===0) {
-          const front = ((t*.21+i*.068+side+2)%1)*.91+.035
-          const [x,y]=get(front*till,s)
-          point(x,y,.65+(i%5)*.17,color,.8)
-          if(i%8===0) glow(x,y,5,side>0?mint:cyan,.43)
+        const density = 0.082 + 0.106 * (1 + sin(a * 6.5 * PI - t * 0.75 + side)) * 0.5
+        const border = i === 0 || i === columns
+        trace(
+          pts,
+          color,
+          border ? 1.22 : i % 5 === 1 ? 1.05 : 0.72,
+          (border ? 0.7 : density) * (dark ? 1 : 1.25)
+        )
+        if (i % 2 === 0) {
+          const front = ((t * 0.21 + i * 0.068 + side + 2) % 1) * 0.91 + 0.035
+          const [x, y] = get(front * till, s)
+          point(x, y, 0.65 + (i % 5) * 0.17, color, 0.8)
+          if (i % 8 === 0) glow(x, y, 5, side > 0 ? mint : cyan, 0.43)
         }
       }
-      for(let j=1;j<steps;j++){
-        const row = lattice.map(line=>line[j])
-        if(j%3===0)trace(row,color,.52,.17)
-        for(let i=2;i<columns-1;i+=2){
-          const [x,y]=row[i]
-          const u = j/steps
-          const ripple = (.5+.5*cos(u*13-t*1.7+i*.037))**4
-          const amp = sin(PI*u)**.55
-          point(x,y,.38+ripple*.46,color,(.29+.55*ripple)*amp)
+      for (let j = 1; j < steps; j++) {
+        const row = lattice.map((line) => line[j])
+        if (j % 3 === 0) trace(row, color, 0.52, 0.17)
+        for (let i = 2; i < columns - 1; i += 2) {
+          const [x, y] = row[i]
+          const u = j / steps
+          const ripple = (0.5 + 0.5 * cos(u * 13 - t * 1.7 + i * 0.037)) ** 4
+          const amp = sin(PI * u) ** 0.55
+          point(x, y, 0.38 + ripple * 0.46, color, (0.29 + 0.55 * ripple) * amp)
         }
       }
-      const tip=get(amount,0)
-      if(amount<1){glow(...tip,17,mint,.6);point(...tip,2,light,1)}
+      const tip = get(amount, 0)
+      if (amount < 1) {
+        glow(...tip, 17, mint, 0.6)
+        point(...tip, 2, light, 1)
+      }
     }
     ctx.globalAlpha = 1
     ctx.globalCompositeOperation = 'source-over'

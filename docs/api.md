@@ -1,4 +1,4 @@
-# grow-ui 接口手册 · v0.1.0
+# grow-ui 接口手册 · v0.1.1
 
 主入口注册 15 个自定义元素。生长动画 `grow-bloom` 需要单独导入。下文的 HTML 片段默认已加载主入口，脚本使用浏览器 ES 模块。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
 
@@ -200,7 +200,7 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 
 `animated` 在指针移入或焦点进入时描画图标。图标位于 `grow-button` 或 `grow-option` 内时由最近的控件触发。`.play()` 手动播放一次，减少动态时跳过。
 
-从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.1.0 内置以下 36 个名称。
+从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.1.1 内置以下 36 个名称。
 
 | 用途 | 名称 |
 | --- | --- |

@@ -2,12 +2,18 @@ import { watch } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { serve } from './serve.mjs'
 const rebuild = () => {
-  try { execFileSync(process.execPath,['scripts/build.mjs','--fast'],{stdio:'inherit'}) }
-  catch { console.warn('Build failed. Edit a source file to try again.') }
+  try {
+    execFileSync(process.execPath, ['scripts/build.mjs', '--fast'], { stdio: 'inherit' })
+  } catch {
+    console.warn('Build failed. Edit a source file to try again.')
+  }
 }
 rebuild()
-console.log((await serve({ port:+(process.env.PORT||4173) })).url)
+console.log((await serve({ port: +(process.env.PORT || 4173) })).url)
 let timer
-for (const file of ['tokens.json','src','site','docs']){
-  watch(file,{recursive:true},()=>{ clearTimeout(timer); timer=setTimeout(rebuild,140) })
+for (const file of ['tokens.json', 'src', 'site', 'docs']) {
+  watch(file, { recursive: true }, () => {
+    clearTimeout(timer)
+    timer = setTimeout(rebuild, 140)
+  })
 }

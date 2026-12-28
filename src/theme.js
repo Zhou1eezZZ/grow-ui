@@ -29,8 +29,14 @@ export async function setTheme(mode, { origin, animate = true } = {}) {
     root.dataset.growTheme = mode
     emit(root, 'grow-theme-change', { mode, resolved: resolvedTheme(mode) })
   }
-  if (!animate || reduced() || document.hidden || !document.startViewTransition ||
-      resolvedTheme(mode) === resolvedTheme(previous)) return commit()
+  if (
+    !animate ||
+    reduced() ||
+    document.hidden ||
+    !document.startViewTransition ||
+    resolvedTheme(mode) === resolvedTheme(previous)
+  )
+    return commit()
 
   const x = origin?.x ?? innerWidth / 2
   const y = origin?.y ?? innerHeight / 2
@@ -44,7 +50,10 @@ export async function setTheme(mode, { origin, animate = true } = {}) {
   let transition, reveal
   const preference = matchMedia('(prefers-reduced-motion:reduce)')
   const stop = () => {
-    if (preference.matches) { reveal?.cancel(); transition?.skipTransition() }
+    if (preference.matches) {
+      reveal?.cancel()
+      transition?.skipTransition()
+    }
   }
   preference.addEventListener('change', stop)
   try {
@@ -52,11 +61,15 @@ export async function setTheme(mode, { origin, animate = true } = {}) {
     await transition.ready
     if (generation === id && !reduced()) {
       const end = `at ${x}px ${y}px)`
-      reveal = root.animate({ clipPath: ['circle(0px '+end, 'circle('+radius+'px '+end] }, {
-        pseudoElement: '::view-transition-new(root)',
-        duration: parseFloat(getComputedStyle(root).getPropertyValue('--grow-time-theme')) || 480,
-        easing: 'cubic-bezier(.25,.75,.2,1)', fill:'both'
-      })
+      reveal = root.animate(
+        { clipPath: ['circle(0px ' + end, 'circle(' + radius + 'px ' + end] },
+        {
+          pseudoElement: '::view-transition-new(root)',
+          duration: parseFloat(getComputedStyle(root).getPropertyValue('--grow-time-theme')) || 480,
+          easing: 'cubic-bezier(.25,.75,.2,1)',
+          fill: 'both'
+        }
+      )
     }
     await transition.finished
   } catch {

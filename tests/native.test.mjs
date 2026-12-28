@@ -17,32 +17,44 @@ async function fixture(t) {
 
 function expectedValues() {
   const expected = { version: tokens.version }
-  const upper = value => value.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('')
+  const upper = (value) =>
+    value
+      .split('-')
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join('')
   for (const mode of ['light', 'dark']) {
     for (const [key, hex] of Object.entries(tokens.color[mode])) {
       expected[mode + upper(key)] = 0xff000000 + parseInt(hex.slice(1), 16)
     }
   }
-  tokens.space.forEach((v, i) => { expected['space' + i] = v })
+  tokens.space.forEach((v, i) => {
+    expected['space' + i] = v
+  })
   for (const key of ['type', 'size', 'radius']) {
     for (const [name, value] of Object.entries(tokens[key])) expected[key + upper(name)] = value
   }
-  for (const [key, value] of Object.entries(tokens.motion.durationMs)) expected['duration' + upper(key) + 'Ms'] = value
+  for (const [key, value] of Object.entries(tokens.motion.durationMs))
+    expected['duration' + upper(key) + 'Ms'] = value
   for (const [key, value] of Object.entries(tokens.motion.spring)) expected['spring' + upper(key)] = value
   for (const [key, curve] of Object.entries(tokens.motion.curve)) {
-    for (const [i, axis] of ['X1', 'Y1', 'X2', 'Y2'].entries()) expected['curve' + upper(key) + axis] = curve[i]
+    for (const [i, axis] of ['X1', 'Y1', 'X2', 'Y2'].entries())
+      expected['curve' + upper(key) + axis] = curve[i]
   }
   return expected
 }
 
-test('三端常量与原始数据逐项相同，保留不透明通道、精度和毫秒单位', async t => {
+test('三端常量与原始数据逐项相同，保留不透明通道、精度和毫秒单位', async (t) => {
   const out = join(await fixture(t), 'native')
   await exportNative(out)
   assert.deepEqual((await readdir(out)).sort(), files)
   const expected = expectedValues()
-  const sources = await Promise.all(files.map(file => readFile(join(out, file), 'utf8')))
+  const sources = await Promise.all(files.map((file) => readFile(join(out, file), 'utf8')))
   for (const source of sources) {
-    const matches = [...source.matchAll(/(?:let|val|static const (?:int|double)) (\w+)(?:: \w+)? = (0x[A-F\d]{8}|[-+\d.e]+)L?;?$/gm)]
+    const matches = [
+      ...source.matchAll(
+        /(?:let|val|static const (?:int|double)) (\w+)(?:: \w+)? = (0x[A-F\d]{8}|[-+\d.e]+)L?;?$/gm
+      )
+    ]
     assert.equal(matches.length, Object.keys(expected).length)
     assert.deepEqual(Object.fromEntries(matches.map(([, key, value]) => [key, Number(value)])), expected)
     assert.doesNotMatch(source, /^import /m)
@@ -55,7 +67,7 @@ test('三端常量与原始数据逐项相同，保留不透明通道、精度�
   for (const [i, file] of files.entries()) assert.equal(await readFile(join(out, file), 'utf8'), sources[i])
 })
 
-test('导出要求绝对路径，拒绝会污染源码、造成冲突或遗漏暗色的令牌', async t => {
+test('导出要求绝对路径，拒绝会污染源码、造成冲突或遗漏暗色的令牌', async (t) => {
   await assert.rejects(exportNative('relative'), /absolute/)
   const root = await fixture(t)
   const module = join(root, 'scripts/native.mjs')
@@ -64,14 +76,54 @@ test('导出要求绝对路径，拒绝会污染源码、造成冲突或遗漏�
   await copyFile(new URL('../scripts/native.mjs', import.meta.url), module)
   const isolated = await import(pathToFileURL(module))
   for (const [mutate, message] of [
-    [data => { data.type['title\ninvalid'] = 10 }, /Invalid token key/],
-    [data => { data.color.light.accent = 'red' }, /#RRGGBB/],
-    [data => { delete data.color.dark.accent }, /Missing light or dark/],
-    [data => { data.size['switch-travel'] = 1 }, /Duplicate/],
-    [data => { data.space[0] = '1.0; end' }, /Invalid number/],
-    [data => { data.motion.curve.ease = [2, 1, 1, 0] }, /Bézier/],
-    [data => { data.motion.durationMs.theme = 0x80000000 }, /32-bit/],
-    [data => { data.motion.spring.mass = 0 }, /spring/]
+    [
+      (data) => {
+        data.type['title\ninvalid'] = 10
+      },
+      /Invalid token key/
+    ],
+    [
+      (data) => {
+        data.color.light.accent = 'red'
+      },
+      /#RRGGBB/
+    ],
+    [
+      (data) => {
+        delete data.color.dark.accent
+      },
+      /Missing light or dark/
+    ],
+    [
+      (data) => {
+        data.size['switch-travel'] = 1
+      },
+      /Duplicate/
+    ],
+    [
+      (data) => {
+        data.space[0] = '1.0; end'
+      },
+      /Invalid number/
+    ],
+    [
+      (data) => {
+        data.motion.curve.ease = [2, 1, 1, 0]
+      },
+      /Bézier/
+    ],
+    [
+      (data) => {
+        data.motion.durationMs.theme = 0x80000000
+      },
+      /32-bit/
+    ],
+    [
+      (data) => {
+        data.motion.spring.mass = 0
+      },
+      /spring/
+    ]
   ]) {
     const changed = structuredClone(tokens)
     mutate(changed)

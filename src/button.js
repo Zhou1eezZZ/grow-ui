@@ -26,7 +26,7 @@ const css = `
   :host([variant="soft"]) :is(button,a){background:var(--grow-soft);color:var(--grow-fg);border-color:transparent;box-shadow:none}
   :host(:is([variant="ghost"],[variant="link"])) :is(button,a){background:transparent;color:inherit;box-shadow:none;border-color:transparent}
   :host([variant="link"]) :is(button,a){padding-inline:0;font-weight:inherit;min-height:unset;text-align:inherit}
-  [part=content]{display:inline-flex;align-items:center;justify-content:center;gap:var(--gap);min-width:0;overflow-wrap:anywhere}
+  [part=content]{pointer-events:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--gap);min-width:0;overflow-wrap:anywhere}
   @media(hover:hover) and (pointer:fine){
     :is(button,a):not([aria-disabled]):hover{filter:brightness(1.045);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
     :host([variant="ghost"]) :is(button,a):not([aria-disabled]):hover{background:var(--grow-soft);border-color:transparent}
@@ -50,7 +50,18 @@ const css = `
 
 export class GrowButton extends HTMLElement {
   static formAssociated = true
-  static observedAttributes = ['href','target','download','disabled','loading','aria-label','aria-expanded','aria-haspopup','aria-pressed','aria-current']
+  static observedAttributes = [
+    'href',
+    'target',
+    'download',
+    'disabled',
+    'loading',
+    'aria-label',
+    'aria-expanded',
+    'aria-haspopup',
+    'aria-pressed',
+    'aria-current'
+  ]
   #control
   #internals
   #disabledByForm = false
@@ -59,25 +70,52 @@ export class GrowButton extends HTMLElement {
     super()
     this.#internals = this.attachInternals?.()
     mount(this, '', css)
-    this.addEventListener('click', event => {
-      if (this.#blocked) {
-        event.preventDefault()
-        event.stopImmediatePropagation()
-      }
-    }, true)
+    this.addEventListener(
+      'click',
+      (event) => {
+        if (this.#blocked) {
+          event.preventDefault()
+          event.stopImmediatePropagation()
+        }
+      },
+      true
+    )
   }
 
-  get #blocked() { return this.disabled || this.#disabledByForm || this.loading }
-  get disabled() { return this.hasAttribute('disabled') }
-  set disabled(value) { this.toggleAttribute('disabled', Boolean(value)) }
-  get loading() { return this.hasAttribute('loading') }
-  set loading(value) { this.toggleAttribute('loading', Boolean(value)) }
-  get form() { return this.#internals?.form ?? this.closest('form') }
-  formDisabledCallback(value) { this.#disabledByForm = value; this.#sync() }
-  connectedCallback() { this.#sync() }
-  attributeChangedCallback() { if (this.isConnected) this.#sync() }
-  focus(options) { this.#control?.focus(options) }
-  click() { this.#control?.click() }
+  get #blocked() {
+    return this.disabled || this.#disabledByForm || this.loading
+  }
+  get disabled() {
+    return this.hasAttribute('disabled')
+  }
+  set disabled(value) {
+    this.toggleAttribute('disabled', Boolean(value))
+  }
+  get loading() {
+    return this.hasAttribute('loading')
+  }
+  set loading(value) {
+    this.toggleAttribute('loading', Boolean(value))
+  }
+  get form() {
+    return this.#internals?.form ?? this.closest('form')
+  }
+  formDisabledCallback(value) {
+    this.#disabledByForm = value
+    this.#sync()
+  }
+  connectedCallback() {
+    this.#sync()
+  }
+  attributeChangedCallback() {
+    if (this.isConnected) this.#sync()
+  }
+  focus(options) {
+    this.#control?.focus(options)
+  }
+  click() {
+    this.#control?.click()
+  }
 
   #sync() {
     const tag = this.hasAttribute('href') ? 'a' : 'button'
@@ -85,7 +123,7 @@ export class GrowButton extends HTMLElement {
       const node = document.createElement(tag)
       if (tag === 'button') {
         node.type = 'button'
-        node.addEventListener('click', event => this.#activate(event))
+        node.addEventListener('click', (event) => this.#activate(event))
       }
       node.part.add('base')
       node.innerHTML = '<span part="content"><slot></slot></span>'
@@ -95,22 +133,31 @@ export class GrowButton extends HTMLElement {
     }
     const node = this.#control
     if (tag === 'button') node.disabled = this.disabled || this.#disabledByForm
-    for (const name of ['aria-label','aria-expanded','aria-haspopup','aria-pressed','aria-current','href','target','download']) {
+    for (const name of [
+      'aria-label',
+      'aria-expanded',
+      'aria-haspopup',
+      'aria-pressed',
+      'aria-current',
+      'href',
+      'target',
+      'download'
+    ]) {
       const value = this.getAttribute(name)
       if (value === null || (name === 'href' && this.#blocked)) node.removeAttribute(name)
       else node.setAttribute(name, value)
     }
     if (tag === 'a' && node.target === '_blank') node.rel = 'noopener'
-    if (this.#blocked) node.setAttribute('aria-disabled','true')
+    if (this.#blocked) node.setAttribute('aria-disabled', 'true')
     else node.removeAttribute('aria-disabled')
-    if (this.loading) node.setAttribute('aria-busy','true')
+    if (this.loading) node.setAttribute('aria-busy', 'true')
     else node.removeAttribute('aria-busy')
   }
 
   #activate(event) {
     const type = this.getAttribute('type')
     const form = this.form
-    if (!form || !['submit','reset'].includes(type)) return
+    if (!form || !['submit', 'reset'].includes(type)) return
     // A custom element is not a native submitter. A transient button gives the
     // form its normal validation and submitter name/value without a second click.
     setTimeout(() => {
@@ -121,7 +168,11 @@ export class GrowButton extends HTMLElement {
       proxy.name = this.getAttribute('name') || ''
       proxy.value = this.getAttribute('value') || ''
       form.append(proxy)
-      try { form.requestSubmit(proxy) } finally { proxy.remove() }
+      try {
+        form.requestSubmit(proxy)
+      } finally {
+        proxy.remove()
+      }
     })
   }
 }

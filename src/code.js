@@ -9,7 +9,9 @@ export class GrowCode extends HTMLElement {
   #watch = new MutationObserver(() => this.#paint())
   constructor() {
     super()
-    const root = mount(this,`
+    const root = mount(
+      this,
+      `
       <div part="bar">
         <span></span>
         <grow-button part="copy" variant="ghost" size="sm" aria-label="复制代码">
@@ -18,7 +20,8 @@ export class GrowCode extends HTMLElement {
       </div>
       <pre tabindex="0" aria-label="代码" part="body"><code></code></pre>
       <small role="status"></small>
-    `,`
+    `,
+      `
       :host{display:block;min-width:0;max-width:100%;font-size:13px;position:relative;
         background:var(--grow-surface);color:var(--grow-fg);border:1px solid var(--grow-line);
         border-radius:var(--grow-radius-control);overflow:hidden}
@@ -32,29 +35,43 @@ export class GrowCode extends HTMLElement {
       em{color:var(--grow-focus);font-style:normal}
       small{display:block;font-size:12px;color:var(--grow-muted)}
       small:not(:empty){padding:0 17px 14px}
-    `)
+    `
+    )
     this.#code = root.querySelector('code')
     this.#button = root.querySelector('grow-button')
     this.#button.addEventListener('click', () => this.copy())
   }
   static observedAttributes = ['language']
-  get code() { return this.textContent.trim() }
-  set code(value) { this.textContent = value }
+  get code() {
+    return this.textContent.trim()
+  }
+  set code(value) {
+    this.textContent = value
+  }
   connectedCallback() {
-    this.#watch.observe(this, {childList:true,subtree:true,characterData:true})
+    this.#watch.observe(this, { childList: true, subtree: true, characterData: true })
     this.#paint()
   }
-  attributeChangedCallback() { if (this.isConnected) this.#paint() }
-  disconnectedCallback() { this.#watch.disconnect(); clearTimeout(this.#timer) }
+  attributeChangedCallback() {
+    if (this.isConnected) this.#paint()
+  }
+  disconnectedCallback() {
+    this.#watch.disconnect()
+    clearTimeout(this.#timer)
+  }
   #paint() {
     this.shadowRoot.querySelector('span').textContent = this.getAttribute('language') || 'HTML'
-    const pieces = this.code.split(/(<\/?[\w-]+|\b(?:import|from|const|let|function|class|export|return|await)\b)/g)
-    this.#code.replaceChildren(...pieces.map((value,i) => {
-      if (i%2===0) return value
-      const mark = document.createElement('em')
-      mark.textContent = value
-      return mark
-    }))
+    const pieces = this.code.split(
+      /(<\/?[\w-]+|\b(?:import|from|const|let|function|class|export|return|await)\b)/g
+    )
+    this.#code.replaceChildren(
+      ...pieces.map((value, i) => {
+        if (i % 2 === 0) return value
+        const mark = document.createElement('em')
+        mark.textContent = value
+        return mark
+      })
+    )
   }
   async copy() {
     const original = this.code
@@ -68,11 +85,11 @@ export class GrowCode extends HTMLElement {
       icon.name = 'check'
       status.textContent = ''
       this.#button.setAttribute('aria-label', '已复制代码')
-      emit(this,'grow-copy',{ code: original })
+      emit(this, 'grow-copy', { code: original })
       this.#timer = setTimeout(() => {
         label.textContent = '复制'
         icon.name = 'copy'
-        this.#button.setAttribute('aria-label','复制代码')
+        this.#button.setAttribute('aria-label', '复制代码')
       }, 1850)
       return true
     } catch {
