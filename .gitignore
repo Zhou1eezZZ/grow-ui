@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+dist/
+public/
+coverage/
+playwright-report/
+test-results/
+*.tgz
+*.zip
+.env*
+*.mp4
+*.mov
+*.webm
+*.stream
+.cache/
