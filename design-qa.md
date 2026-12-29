@@ -46,7 +46,9 @@
 
 从公网首页进入组件目录、手机菜单、详情和消费场景，在 Chrome 复测触控模拟、筛选与返回、全部章节和组件详情导航、跨站代码片段和六份实际下载文件。涉及用户照片的示例用默认风景图和临时测试数据。
 
-发版后补入 2026-12-29 中午上线的[第 035 期原片笔记](./docs/research/34-37.md)。新增的[数字过渡](https://zhou1eezzz.github.io/grow-ui/#components/number)和[喜欢与收藏](https://zhou1eezzz.github.io/grow-ui/#components/favorite)示例在三个引擎测试通过。确认本人和他人点赞对图标状态的影响不同，实时更新重置后没有残留任务。组件行为和安装包沿用原版。
+发版后补入 2026-12-29 中午上线的[第 035 期原片笔记](./docs/research/34-37.md)。新增的[数字过渡](https://zhou1eezzz.github.io/grow-ui/#components/number)和[喜欢与收藏](https://zhou1eezzz.github.io/grow-ui/#components/favorite)示例在三个引擎测试通过。确认本人和他人点赞对图标状态的影响不同，实时更新重置后没有残留任务。组件行为和安装包沿用原版。[示例更新发布记录](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52446125618)。更新后在公网分别用 Chrome、WebKit、Firefox 重跑六个场景、组件目录、章节导航和数值用例，均通过。
+
+版本归档的 SHA-256 为 `0d0173cdcd20861de8bb1c1b492f8f87c294af7ca8f107a6cdf849345ecb77c6`。GitHub Pages 发布分支保留最初的归档，单独修改说明和示例不会改写已经发布的安装包。
 
 ## 体积与重现
 
