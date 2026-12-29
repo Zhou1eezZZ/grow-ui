@@ -1,6 +1,107 @@
-<h1>grow-ui 接口手册 · v0.1.1</h1>
-<p>主入口注册 15 个自定义元素。生长动画 <code>grow-bloom</code> 需要单独导入。下文的 HTML 片段默认已加载主入口，脚本使用浏览器 ES 模块。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
-<h2 id="s1">模块与导出</h2>
+<h1>grow-ui 接口手册 · v0.2.0</h1>
+<p>基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 <code>auto.js</code> 根据标签加载，或用 <code>all.js</code> 一次注册全部标签。下方基础控件示例默认已引入 <code>grow-ui.js</code>，其余组的脚本放在各自手册里。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
+<h2 id="s1">按任务查找组件</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>手册</th>
+<th>常用场景</th>
+<th>包内入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#choices">选择与菜单</a></td>
+<td>省市区级联、单选与多选、收藏夹菜单</td>
+<td><code>grow-ui/choices</code></td>
+</tr>
+<tr>
+<td><a href="#forms">表单与输入</a></td>
+<td>多行文字、单选组、步进器、评分、验证码、标签、搜索、日期时间和文件</td>
+<td><code>grow-ui/forms</code></td>
+</tr>
+<tr>
+<td><a href="#pickers">日期与筛选</a></td>
+<td>日期范围、双端滑杆、颜色、密码和自动补全</td>
+<td><code>grow-ui/pickers</code></td>
+</tr>
+<tr>
+<td><a href="#flyouts">气泡与通知</a></td>
+<td>文字提示、气泡、就地确认和通知收件箱</td>
+<td><code>grow-ui/flyouts</code></td>
+</tr>
+<tr>
+<td><a href="#feedback">状态与反馈</a></td>
+<td>提醒、进度、加载、骨架、空结果和公告</td>
+<td><code>grow-ui/feedback</code></td>
+</tr>
+<tr>
+<td><a href="#lists">长列表与滚动</a></td>
+<td>段落标记、通讯录索引、定高虚拟列表</td>
+<td><code>grow-ui/lists</code></td>
+</tr>
+<tr>
+<td><a href="#reading">文字与阅读</a></td>
+<td>长文件名、复制、阅读进度、锚点</td>
+<td><code>grow-ui/reading</code></td>
+</tr>
+<tr>
+<td><a href="#navigation">导航与布局</a></td>
+<td>标签页、手风琴、面包屑、分页、步骤、树和分隔线</td>
+<td><code>grow-ui/navigation</code></td>
+</tr>
+<tr>
+<td><a href="#mobile">移动端交互</a></td>
+<td>轮播、侧滑、下拉刷新、底部面板、标签栏、图片预览、滚轮和加载更多</td>
+<td><code>grow-ui/mobile</code></td>
+</tr>
+<tr>
+<td><a href="#appbar">移动导航与操作</a></td>
+<td>顶部导航、悬浮操作、分享面板和数字键盘</td>
+<td><code>grow-ui/appbar</code></td>
+</tr>
+<tr>
+<td><a href="#commerce">购物与订单</a></td>
+<td>金额、倒计时、优惠券、商品、规格库存、结算、地址和订单状态</td>
+<td><code>grow-ui/commerce</code></td>
+</tr>
+<tr>
+<td><a href="#social">内容与社交</a></td>
+<td>头像、点赞、标签、对话、长文、图片、列表行和数字</td>
+<td><code>grow-ui/social</code></td>
+</tr>
+<tr>
+<td><a href="#reactions">表情回应</a></td>
+<td>帖子和消息的单选、多选回应和计数</td>
+<td><code>grow-ui/reactions</code></td>
+</tr>
+<tr>
+<td><a href="#media">音视频与图片</a></td>
+<td>音乐、视频、前后对照</td>
+<td><code>grow-ui/media</code></td>
+</tr>
+<tr>
+<td><a href="#canvas">图片与手绘</a></td>
+<td>照片裁剪、签名和揭晓卡片</td>
+<td><code>grow-ui/canvas</code></td>
+</tr>
+<tr>
+<td><a href="#data">数据与阅读</a></td>
+<td>表格、描述、时间线、统计、瀑布流和高亮</td>
+<td><code>grow-ui/data</code></td>
+</tr>
+<tr>
+<td><a href="#light">光效卡片</a></td>
+<td>圆角边缘光、点阵和内容保护</td>
+<td><code>grow-ui/light</code></td>
+</tr>
+<tr>
+<td><a href="#effects">手势与动效</a></td>
+<td>姿态翻转、拖动排序、环形画廊、翻书、流式文字和任务状态</td>
+<td><code>grow-ui/effects</code></td>
+</tr>
+</tbody></table></div>
+<p>静态页面把包内路径最后一段换成同名 JS 文件。例如 <code>grow-ui/choices</code> 对应 <code>choices.js</code>。<a href="#start">快速开始</a>包含自动发现、手动注册、延迟装载和固定版本安装方法。</p>
+<h2 id="s2">模块与导出</h2>
 <p>从 <code>dist/</code> 复制文件时，以下路径相对于使用它们的页面。一个页面选用主入口或所需的分组入口。同一个功能混用两套入口会加载重复代码，类引用也可能不同。</p>
 <pre><code class="language-js">// 方案一，使用主入口
 import { notify, setTheme } from &#39;./grow-ui.js&#39;
@@ -71,7 +172,7 @@ import { notify } from &#39;./overlays.js&#39;
 <li><code>.value</code> 表示 JS 属性。没列出对应 JS 属性的配置，用 <code>setAttribute()</code>、<code>removeAttribute()</code> 或 <code>toggleAttribute()</code> 更新。</li>
 <li>默认插槽直接放在标签内，具名插槽使用 <code>slot=&quot;名称&quot;</code>。自定义外观优先覆盖 CSS 变量，再用 <code>::part(名称)</code> 修改列出的部件。内部节点结构可能随版本变化。</li>
 </ul>
-<h2 id="s2">grow-button · 按钮与链接</h2>
+<h2 id="s3">grow-button · 按钮与链接</h2>
 <pre><code class="language-html">&lt;grow-button type=&quot;submit&quot; name=&quot;action&quot; value=&quot;save&quot;&gt;保存&lt;/grow-button&gt;
 &lt;grow-button variant=&quot;secondary&quot; href=&quot;./grow-ui.js&quot; download&gt;下载模块&lt;/grow-button&gt;
 &lt;grow-button variant=&quot;ghost&quot; shape=&quot;circle&quot; aria-label=&quot;添加&quot;&gt;
@@ -115,7 +216,7 @@ import { notify } from &#39;./overlays.js&#39;
 </tr>
 </tbody></table></div>
 <p>默认插槽接收文字或图标。监听 <code>click</code>，可用 <code>event.preventDefault()</code> 取消默认操作。<code>.focus(options)</code>、<code>.click()</code> 转给内部控件，<code>.form</code> 只读。表单提交使用临时原生按钮，<code>submit</code> 事件的 <code>submitter</code> 是该按钮，可读取它的 <code>name</code> 和 <code>value</code>。部件为 <code>base</code>、<code>content</code>。</p>
-<h2 id="s3">表单字段通用接口</h2>
+<h2 id="s4">表单字段通用接口</h2>
 <p>下面四个字段各有一个原生输入控件，通过 <code>ElementInternals</code> 参与外层表单。可放在 <code>form</code> 内，或用 <code>form=&quot;表单ID&quot;</code> 关联。表单会忽略禁用和没有名称的字段。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -151,7 +252,7 @@ import { notify } from &#39;./overlays.js&#39;
 </tbody></table></div>
 <p><strong>如何读变化。</strong> 用户编辑时监听 <code>input</code>，确认变更时监听 <code>change</code>。两者冒泡并跨越 Shadow DOM。直接在控件上监听时读 <code>event.currentTarget.value</code> 或 <code>.checked</code>，不要依赖 <code>event.detail</code>。通过 JS 赋值和 <code>form.reset()</code> 不派发这两个事件。</p>
 <p>单行输入中按 Enter 会激活外层表单的第一个提交按钮。没有提交按钮而且表单只有一个输入框时，会请求表单提交。输入法组词、重复按键或取消默认行为时跳过。仍要提供可见的提交按钮。</p>
-<h2 id="s4">grow-input · 单行输入</h2>
+<h2 id="s5">grow-input · 单行输入</h2>
 <pre><code class="language-html">&lt;grow-input id=&quot;mail&quot; label=&quot;邮箱&quot; name=&quot;email&quot; type=&quot;email&quot;
   autocomplete=&quot;email&quot; required placeholder=&quot;you@example.com&quot; hint=&quot;用于接收提醒&quot;&gt;
   &lt;span slot=&quot;prefix&quot;&gt;@&lt;/span&gt;
@@ -167,7 +268,7 @@ import { notify } from &#39;./overlays.js&#39;
 mail.error = &#39;这个邮箱已绑定其他账号&#39;
 mail.addEventListener(&#39;input&#39;, () =&gt; { mail.error = &#39;&#39; }, { once: true })
 </code></pre>
-<h2 id="s5">grow-switch 与 grow-checkbox · 二元选择</h2>
+<h2 id="s6">grow-switch 与 grow-checkbox · 二元选择</h2>
 <pre><code class="language-html">&lt;form id=&quot;interests&quot;&gt;
   &lt;grow-switch name=&quot;notifications&quot; checked&gt;接收提醒&lt;/grow-switch&gt;
   &lt;grow-checkbox name=&quot;topics&quot; value=&quot;music&quot;&gt;音乐&lt;/grow-checkbox&gt;
@@ -177,12 +278,12 @@ mail.addEventListener(&#39;input&#39;, () =&gt; { mail.error = &#39;&#39; }, { o
 <p>开关适用于立即生效的设置。复选框适用于一个或多个等待提交的选择。两者用空格切换，<code>checked</code> 和布尔属性 <code>.checked</code> 同步。用户切换或写入 <code>.checked</code> 后，重置表单仍可回到初始选中状态。</p>
 <p>选中时提交 <code>value</code>，未指定值时提交 <code>on</code>。未选中时省略此项。多选使用同一个 <code>name</code>，通过 <code>new FormData(document.querySelector(&#39;#interests&#39;)).getAll(&#39;topics&#39;)</code> 取回全部值。<code>required</code> 作用于每个独立控件。</p>
 <p>默认插槽显示右侧文字。两者都有 <code>control</code>、<code>label</code>、<code>track</code> 部件。开关另有 <code>thumb</code>，复选框另有 <code>mark</code>。</p>
-<h2 id="s6">grow-slider · 连续量</h2>
+<h2 id="s7">grow-slider · 连续量</h2>
 <pre><code class="language-html">&lt;grow-slider name=&quot;volume&quot; label=&quot;音量&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;60&quot;&gt;&lt;/grow-slider&gt;
 </code></pre>
 <p><code>min</code>、<code>max</code>、<code>step</code> 有同名字符串属性，浏览器默认范围为 0 到 100，步长为 1。省略 <code>value</code> 时浏览器从区间中点取有效值。使用 <code>.valueAsNumber</code> 读写数值，越界和步长对齐由原生 <code>range</code> 处理。滑杆始终有值，<code>required</code> 不能要求用户必须拖动一次。</p>
 <p>可拖动、点按轨道，或使用方向键、Home 和 End。提供可见标签时右侧显示当前值，单独设置 <code>aria-label</code> 可保留精简轨道。部件为 <code>control</code>、<code>track</code>、<code>fill</code>、<code>label</code>、<code>value</code>。</p>
-<h2 id="s7">grow-segmented 与 grow-option · 分段单选</h2>
+<h2 id="s8">grow-segmented 与 grow-option · 分段单选</h2>
 <pre><code class="language-html">&lt;grow-segmented label=&quot;播放顺序&quot; name=&quot;order&quot; value=&quot;list&quot;&gt;
   &lt;grow-option value=&quot;list&quot;&gt;顺序&lt;/grow-option&gt;
   &lt;grow-option value=&quot;loop&quot;&gt;循环&lt;/grow-option&gt;
@@ -195,7 +296,7 @@ mail.addEventListener(&#39;input&#39;, () =&gt; { mail.error = &#39;&#39; }, { o
 <li>组的 <code>.options</code> 返回直接选项数组。<code>.value</code> 返回当前可用选项的值。指定值无效或被禁用时回退到第一项可用值，没有可用项时返回空字符串。用 <code>name</code>、<code>form</code> 参与表单，重置时恢复首次连接的选择。分组没有 <code>required</code> 校验。</li>
 <li>用户切换选项时，组依次派发 <code>input</code> 和 <code>change</code>。方向键循环选择并跳过禁用项，Home 和 End 跳到首尾。组的部件为 <code>track</code>、<code>indicator</code>。</li>
 </ul>
-<h2 id="s8">grow-dialog · 模态对话框</h2>
+<h2 id="s9">grow-dialog · 模态对话框</h2>
 <pre><code class="language-html">&lt;grow-button id=&quot;ask&quot;&gt;移除下载&lt;/grow-button&gt;
 &lt;grow-dialog id=&quot;confirm&quot; heading=&quot;移除本地下载？&quot;&gt;
   仍可从资料库重新下载。
@@ -244,7 +345,7 @@ mail.addEventListener(&#39;input&#39;, () =&gt; { mail.error = &#39;&#39; }, { o
 </tr>
 </tbody></table></div>
 <p>正文使用默认插槽，底部操作使用 <code>footer</code>。正文中的 <code>&lt;form method=&quot;dialog&quot;&gt;</code> 成功提交后，用提交按钮的值关闭。部件为 <code>panel</code>、<code>heading</code>、<code>body</code>、<code>footer</code>、<code>close</code>。</p>
-<h2 id="s9">notify 与 grow-toast · 轻提示</h2>
+<h2 id="s10">notify 与 grow-toast · 轻提示</h2>
 <pre><code class="language-js">import { notify } from &#39;./grow-ui.js&#39;
 
 const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, duration: 2400 })
@@ -268,13 +369,13 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </tr>
 </tbody></table></div>
 <p>也可放置 <code>&lt;grow-toast id=&quot;feedback&quot;&gt;&lt;/grow-toast&gt;</code>，通过 <code>.show(message, options)</code>、<code>.hide()</code> 控制。<code>.open</code> 只读。消息按纯文本显示，使用 <code>role=&quot;status&quot;</code> 播报。悬停、内部获得焦点或页面隐藏时暂停倒计时。部件为 <code>panel</code>、<code>message</code>、<code>close</code>。</p>
-<h2 id="s10">grow-icon · 图标</h2>
+<h2 id="s11">grow-icon · 图标</h2>
 <pre><code class="language-html">&lt;grow-icon name=&quot;sprout&quot; size=&quot;24&quot; duotone label=&quot;成长中&quot;&gt;&lt;/grow-icon&gt;
 &lt;grow-button variant=&quot;secondary&quot;&gt;&lt;grow-icon name=&quot;download&quot; animated&gt;&lt;/grow-icon&gt;下载&lt;/grow-button&gt;
 </code></pre>
 <p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用焦点色绘制第二条路径，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
 <p><code>animated</code> 在指针移入或焦点进入时描画图标。图标位于 <code>grow-button</code> 或 <code>grow-option</code> 内时由最近的控件触发。<code>.play()</code> 手动播放一次，减少动态时跳过。</p>
-<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.1.1 内置以下 36 个名称。</p>
+<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.2.0 内置以下 36 个名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
@@ -303,12 +404,52 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 <td><code>sprout</code>、<code>spark</code>、<code>bolt</code>、<code>grid</code>、<code>layers</code>、<code>motion</code>、<code>cube</code>、<code>code</code>、<code>terminal</code></td>
 </tr>
 </tbody></table></div>
-<h2 id="s11">grow-code · 展示和复制</h2>
+<p><strong>消费产品图标</strong>　<a href="#components/icon">打开可搜索的图标库</a>，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。<code>symbols.js</code> 单独加载也可使用，同时注册基础图标及下列扩展。<code>symbolNames</code> 是扩展名称的只读数组，<code>customElements.get(&#39;grow-icon&#39;).names</code> 列出当前已注册的全部名称。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>名称</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>导航与购买</td>
+<td><code>home</code>、<code>compass</code>、<code>pin</code>、<code>bag</code>、<code>cart</code>、<code>ticket</code>、<code>gift</code>、<code>wallet</code></td>
+</tr>
+<tr>
+<td>履约与服务</td>
+<td><code>receipt</code>、<code>truck</code>、<code>box</code>、<code>scan</code>、<code>support</code>、<code>medal</code>、<code>shield</code>、<code>key</code></td>
+</tr>
+<tr>
+<td>联系与分享</td>
+<td><code>person</code>、<code>people</code>、<code>add-user</code>、<code>chat</code>、<code>send</code>、<code>share</code>、<code>bookmark</code>、<code>flag</code></td>
+</tr>
+<tr>
+<td>回应与贴纸</td>
+<td><code>star</code>、<code>smile</code>、<code>wow</code>、<code>fire</code>、<code>thumb-up</code>、<code>ribbon</code>、<code>planet</code>、<code>flower</code></td>
+</tr>
+<tr>
+<td>图片与声音</td>
+<td><code>photo</code>、<code>camera</code>、<code>music</code>、<code>headphones</code>、<code>mic</code>、<code>mute</code>、<code>crop</code>、<code>video</code></td>
+</tr>
+<tr>
+<td>常用操作</td>
+<td><code>calendar</code>、<code>clock</code>、<code>edit</code>、<code>trash</code>、<code>lock</code>、<code>unlock</code>、<code>eye</code>、<code>eye-off</code></td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./symbols.js&quot;&gt;&lt;/script&gt;
+&lt;grow-icon name=&quot;cart&quot; label=&quot;购物车&quot; duotone size=&quot;24&quot;&gt;&lt;/grow-icon&gt;
+</code></pre>
+<p>产品专用符号可在客户端注册。每个名称由小写字母开头，只用小写字母、数字及短横线。传入 24 单位坐标系下的一条或两条 SVG 路径数据，第二条路径用于强调。重复名称保留已注册版本，等待该名称的现有元素会更新。</p>
+<pre><code class="language-js">import { GrowIcon } from &#39;grow-ui&#39;
+GrowIcon.register({ &#39;flight-path&#39;: [&#39;M3 18Q7 4 20 7&#39;, &#39;M15 3l5 4-6 4&#39;] })
+</code></pre>
+<h2 id="s12">grow-code · 展示和复制</h2>
 <pre><code class="language-html">&lt;grow-code language=&quot;HTML&quot;&gt;&amp;lt;grow-button&amp;gt;保存&amp;lt;/grow-button&amp;gt;&lt;/grow-code&gt;
 </code></pre>
 <p><code>language</code> 指定标题栏文字，默认 <code>HTML</code>。组件对标签和部分 JS 关键字做简单着色。源码来自去除首尾空白的文本内容，写 HTML 时转义尖括号，动态内容直接赋给 <code>.code</code>。</p>
 <p><code>.copy()</code> 返回 <code>Promise&lt;boolean&gt;</code>。写入剪贴板成功后派发 <code>grow-copy</code>，<code>event.detail.code</code> 是本次复制的文本。浏览器拒绝写入时，组件尝试选中代码并提示手动复制，返回 <code>false</code>。部件为 <code>bar</code>、<code>copy</code>、<code>body</code>。</p>
-<h2 id="s12">排列与容器</h2>
+<h2 id="s13">排列与容器</h2>
 <pre><code class="language-html">&lt;grow-grid gap=&quot;16&quot; style=&quot;--grow-min: 210px&quot;&gt;
   &lt;grow-card pad=&quot;20&quot; raised&gt;
     &lt;grow-stack row spread gap=&quot;12&quot;&gt;
@@ -344,7 +485,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 <td>默认中性色。<code>tone=&quot;accent&quot;</code> 或 <code>tone=&quot;danger&quot;</code> 改变语义色，<code>dot</code> 添加圆点。适合不换行的短文字</td>
 </tr>
 </tbody></table></div>
-<h2 id="s13">主题与切换</h2>
+<h2 id="s14">主题与切换</h2>
 <pre><code class="language-html">&lt;grow-button id=&quot;appearance&quot; variant=&quot;secondary&quot;&gt;切换明暗&lt;/grow-button&gt;
 &lt;script type=&quot;module&quot;&gt;
   import { resolvedTheme, setTheme } from &#39;./grow-ui.js&#39;
@@ -379,7 +520,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </tr>
 </tbody></table></div>
 <p>恢复系统模式用 <code>setTheme(&#39;system&#39;)</code>。系统外观自身变化由 CSS 响应。应用负责持久化偏好。只改局部区域时，在容器上写 <code>data-grow-theme=&quot;light&quot;</code>、<code>&quot;dark&quot;</code> 或 <code>&quot;system&quot;</code>。浏览器不支持页面过渡、用户选择减少动态或实际配色相同时，直接应用结果。</p>
-<h2 id="s14">设计令牌与样式部件</h2>
+<h2 id="s15">设计令牌与样式部件</h2>
 <p>注册组件时自动注入令牌。只使用变量时可单独加载 <code>tokens.css</code>。安装归档后，样式和原始参数的包路径分别为 <code>grow-ui/tokens.css</code>、<code>grow-ui/tokens.json</code>。参数表见 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/tokens.json">tokens.json</a>。下表的颜色名都加 <code>--grow-</code> 前缀，例如 <code>var(--grow-fg)</code>。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -484,7 +625,7 @@ grow-input::part(hint) {
   font-size: 14px;
 }
 </code></pre>
-<h2 id="s15">grow-bloom · 可选生长动画</h2>
+<h2 id="s16">grow-bloom · 可选生长动画</h2>
 <pre><code class="language-html">&lt;grow-bloom id=&quot;plant&quot; speed=&quot;0.8&quot; paused&gt;&lt;/grow-bloom&gt;
 &lt;grow-button id=&quot;play&quot;&gt;播放&lt;/grow-button&gt;
 &lt;script type=&quot;module&quot;&gt;

@@ -1,0 +1,188 @@
+<h1>数据与阅读</h1>
+<p>要比较多条记录，用表格。只看一条记录的属性，用键值列表。按时间回看内容用时间线，强调一个汇总值用统计指标。图片浏览和正文搜索另有独立控件。下面的示例共用一个浏览器模块，使用构建工具时可写 <code>import &#39;grow-ui/data&#39;</code>。</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./data.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p>简单静态数据可以通过 HTML 特性传入 JSON。动态内容直接给元素属性赋数组，更新时换一份新数组。字段内容按纯文本显示，不解释 HTML。用户操作的自定义事件会冒泡并穿过 Shadow DOM，程序赋值不会触发业务操作。</p>
+<h2 id="table">grow-table · 数据表</h2>
+<p>适合需要按行查找、勾选和比较数值的场景。表头使用真实按钮，回车或空格切换排序。表格超宽时只有表格区域横向滚动。按 Tab 可进入滚动区域，再用方向键查看各列。</p>
+<pre><code class="language-html">&lt;grow-table
+  label=&quot;播放次数&quot;
+  selectable
+  columns=&#39;[{&quot;key&quot;:&quot;title&quot;,&quot;label&quot;:&quot;节目&quot;},{&quot;key&quot;:&quot;plays&quot;,&quot;label&quot;:&quot;播放&quot;,&quot;type&quot;:&quot;number&quot;,&quot;sortable&quot;:true}]&#39;
+  rows=&#39;[{&quot;id&quot;:&quot;a&quot;,&quot;title&quot;:&quot;海边电台&quot;,&quot;plays&quot;:18},{&quot;id&quot;:&quot;b&quot;,&quot;title&quot;:&quot;山间日记&quot;,&quot;plays&quot;:7}]&#39;
+&gt;
+&lt;/grow-table&gt;
+</code></pre>
+<p>也可以用 JavaScript 指定单元格的显示格式。格式函数只改变显示内容，排序仍按原值进行。</p>
+<pre><code class="language-js">const table = document.querySelector(&#39;grow-table&#39;)
+table.columns = [
+  { key: &#39;title&#39;, label: &#39;节目&#39;, sortable: true, width: 140 },
+  {
+    key: &#39;plays&#39;,
+    label: &#39;播放次数&#39;,
+    type: &#39;number&#39;,
+    sortable: true,
+    format: (value) =&gt; (value == null ? &#39;—&#39; : Number(value).toLocaleString(&#39;zh-CN&#39;))
+  }
+]
+table.selectedKeys = [&#39;a&#39;]
+table.addEventListener(&#39;sort&#39;, (event) =&gt; console.log(event.detail.order))
+table.addEventListener(&#39;change&#39;, (event) =&gt; console.log(event.detail.selectedKeys))
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>columns</code></td>
+<td>列描述数组，按数组顺序显示，首列作为行标题。每列需要唯一的字符串 <code>key</code>，<code>label</code> 默认使用该字段名</td>
+</tr>
+<tr>
+<td><code>type</code>、<code>numeric</code>、<code>align</code></td>
+<td>列描述中的 <code>type: &#39;number&#39;</code> 或 <code>numeric: true</code> 启用数字排序、等宽数字和尾端对齐。纯数字列可自动识别，文本编号建议显式用 <code>type: &#39;text&#39;</code>。<code>align</code> 可指定 <code>start</code>、<code>center</code>、<code>end</code></td>
+</tr>
+<tr>
+<td><code>width</code>、<code>format</code></td>
+<td>列描述中的 <code>width</code> 为最小宽度，按 px 计，最高 1200。<code>format(value, row)</code> 只接受 JavaScript 函数，返回字符串或数字</td>
+</tr>
+<tr>
+<td><code>rows</code></td>
+<td>记录数组。单元格只取对象本身的字段，空值或缺失字段显示破折号。传入的原始数组和记录不参与重排或改写</td>
+</tr>
+<tr>
+<td><code>row-key</code> / <code>rowKey</code></td>
+<td>标识字段，默认 <code>id</code>。勾选时使用字符串形式的唯一值，数值 1 和字符串 &quot;1&quot; 视为同一个标识</td>
+</tr>
+<tr>
+<td><code>selectable</code></td>
+<td>显示勾选列。缺少标识、标识重复或具有 <code>disabled: true</code> 的记录不能勾选。表头复选框只改变当前可选记录</td>
+</tr>
+<tr>
+<td><code>selected-keys</code> / <code>selectedKeys</code></td>
+<td>初始 JSON 数组或动态数组。读取所有选中标识，包括未在当前页显示的项。<code>clearSelection()</code> 清空全部选择</td>
+</tr>
+<tr>
+<td><code>selectedRows</code>、<code>sortedRows</code></td>
+<td>只读。前者返回当前已载入且被勾选的记录，后者返回按当前顺序排列的全部已载入记录</td>
+</tr>
+<tr>
+<td><code>sort-key</code> / <code>sortKey</code>、<code>sort-order</code> / <code>sortOrder</code></td>
+<td>仅带 <code>sortable: true</code> 的列参与排序，方向为 <code>asc</code> 或 <code>desc</code>。<code>sortBy(&#39;plays&#39;, &#39;desc&#39;)</code> 主动排序，<code>sortBy(null)</code> 恢复原顺序</td>
+</tr>
+<tr>
+<td><code>label</code>、<code>aria-label</code>、<code>locale</code></td>
+<td>给表格命名，<code>locale</code> 特性控制文本比较的语言。默认使用文档语言</td>
+</tr>
+<tr>
+<td><code>loading</code>、<code>empty-text</code></td>
+<td>加载时设置忙碌状态，已有记录保持可见。没有记录时显示加载提示，结束后展示 <code>empty-text</code> 指定的空状态</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td>用户点列标题时发出，<code>detail</code> 含 <code>key</code> 和 <code>order</code>。顺序为升序、降序、原顺序。恢复原顺序时 <code>key</code> 为空字符串，<code>order</code> 为 <code>null</code></td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>用户勾选后发出，<code>detail</code> 含 <code>selectedKeys</code>、<code>selectedRows</code>。表头一次全选只通知一次</td>
+</tr>
+</tbody></table></div>
+<p>有机读顺序的日期可先转为时间戳，用 <code>format</code> 显示为当地日期。数值相同时保留原始次序，无效或缺失的数值在升降序中都置后。排序反馈用箭头和 <code>aria-sort</code> 表达，参考 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/" target="_blank" rel="noopener noreferrer">WAI-ARIA 可排序表格示例</a>。</p>
+<p><strong>列表边界</strong>　这里只对传入的记录排序。跨页排序要在数据源执行，保证相同条件下的顺序稳定。换筛选条件或账号后，按业务需要清理不再适用的选择。表头的「全部」只覆盖当前记录，选择服务器上的全部匹配结果需要额外确认。设置 <code>--grow-table-height</code> 可限高并在表格内部滚动，表头仍可见。需要分页时把<a href="#navigation">分页器</a>放在滚动容器外。参见<a href="#notes-34">第 037 期</a>。</p>
+<p><code>part</code> 有 <code>viewport</code>、<code>table</code>、<code>head</code>、<code>heading</code>、<code>sort</code>、<code>body</code>、<code>row</code>、<code>select</code>、<code>cell</code> 和 <code>empty</code>。</p>
+<h2 id="descriptions">grow-descriptions · 属性列表</h2>
+<pre><code class="language-html">&lt;grow-descriptions
+  label=&quot;照片信息&quot;
+  columns=&quot;2&quot;
+  divided
+  items=&#39;[{&quot;label&quot;:&quot;镜头&quot;,&quot;value&quot;:&quot;35 mm&quot;},{&quot;label&quot;:&quot;曝光&quot;,&quot;value&quot;:&quot;1/250 s&quot;},{&quot;label&quot;:&quot;地点&quot;,&quot;value&quot;:&quot;东侧栈道&quot;,&quot;span&quot;:2}]&#39;
+&gt;
+&lt;/grow-descriptions&gt;
+</code></pre>
+<p><code>items</code> 中每项使用 <code>label</code> 和 <code>value</code>，内部以 <code>dl</code>、<code>dt</code>、<code>dd</code> 组织。0、false 和缺失值各自保留含义。<code>columns</code> 指定最多几列，默认 2，范围 1–4。可选的 <code>span</code> 指定合并几列，自动限制在实际列数内。<code>divided</code> 给各项加一条细线。<code>label</code> 或 <code>aria-label</code> 给整组命名。<code>part</code> 有 <code>list</code>、<code>item</code>、<code>label</code>、<code>value</code>。</p>
+<p>组件按自身可用宽度减列。宽度不超过 700、510、330 px 时，最多展示 3、2、1 列。长说明可以跨列，必要时保留原换行。避免同时叠加强边框、底色和分隔线。参见<a href="#notes-27">第 033 期信息分组</a>。</p>
+<h2 id="timeline">grow-timeline · 时间线</h2>
+<p>时间线记录独立事件。演出安排、版本变更、相册手记都可以按时间回看。当前项只表示阅读或关注的位置，不会自动推断其他事件已经完成。</p>
+<pre><code class="language-html">&lt;grow-timeline
+  label=&quot;发布记录&quot;
+  current=&quot;2&quot;
+  items=&#39;[{&quot;title&quot;:&quot;试映&quot;,&quot;time&quot;:&quot;周一&quot;,&quot;description&quot;:&quot;收集第一轮反馈&quot;},{&quot;title&quot;:&quot;公映&quot;,&quot;time&quot;:&quot;周五&quot;,&quot;datetime&quot;:&quot;2026-12-25&quot;}]&#39;
+&gt;
+  &lt;a slot=&quot;item-2&quot; href=&quot;/show&quot;&gt;查看场次&lt;/a&gt;
+&lt;/grow-timeline&gt;
+</code></pre>
+<p><code>items</code> 是事件数组，每项包含 <code>title</code>，可选 <code>description</code>、<code>time</code> 和 <code>datetime</code>。<code>time</code> 是要显示的时间，<code>datetime</code> 用于补充机器可读的 ISO 日期或时间。组件不解析时区，也不会自动排序。</p>
+<p><code>current</code> 从 1 开始，0 表示没有当前项。<code>reverse</code> 反转显示顺序，<code>current</code> 与 <code>slot=&quot;item-序号&quot;</code> 始终指向原数组位置。修改顺序或重新请求数据后，应按业务标识更新当前项。<code>label</code> 或 <code>aria-label</code> 为列表命名。<code>part</code> 包括 <code>list</code>、<code>item</code>、<code>marker</code>、<code>header</code>、<code>title</code>、<code>time</code>、<code>description</code>。</p>
+<p>根据<a href="#notes-11">第 015 期连续性</a>，调整展示方向时保留用户正在看的内容。时间线只记录已知事件，含明确前后依赖的表单过程更适合<a href="#navigation">步骤条</a>。</p>
+<h2 id="statistic">grow-statistic · 统计指标</h2>
+<pre><code class="language-html">&lt;grow-statistic
+  label=&quot;本周收听&quot;
+  value=&quot;1248.5&quot;
+  digits=&quot;1&quot;
+  unit=&quot;分钟&quot;
+  compare-label=&quot;较上周&quot;
+  change=&quot;18.6&quot;
+&gt;&lt;/grow-statistic&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>label</code>、<code>aria-label</code></td>
+<td>可见的指标名称。应说明观察窗口或统计口径</td>
+</tr>
+<tr>
+<td><code>value</code>、<code>formatted</code></td>
+<td>原始数值和只读格式化文本。输入缺失或无效时显示破折号并隐藏比较信息。真实零值照常显示</td>
+</tr>
+<tr>
+<td><code>locale</code>、<code>digits</code>、<code>compact</code></td>
+<td>按区域格式化数字，默认用文档语言。固定小数位数 0–12，默认 0。紧凑格式会自带缩写单位，避免重复写进 <code>unit</code></td>
+</tr>
+<tr>
+<td><code>prefix</code>、<code>unit</code>、<code>suffix</code></td>
+<td>数值前缀、单位和补充后缀。如 <code>prefix=&quot;¥&quot;</code>、<code>suffix=&quot;/份&quot;</code></td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>相对变化的百分数。12.5 显示上升 12.5%，-3 表示下降 3%。0 显示持平。省略或赋 <code>null</code> 表示没有可比数据</td>
+</tr>
+<tr>
+<td><code>compare-label</code>、<code>inverse</code></td>
+<td>比较标签默认「同比」。指定 <code>inverse</code> 时下行使用正向颜色，适合等待时间等指标。箭头始终表达真实方向</td>
+</tr>
+</tbody></table></div>
+<p>组件只显示给定的比较值，不推断基期或计算增幅。基期为零或口径发生变化时应省略 <code>change</code>。数值随数据直接更新，避免一屏指标同时跳动。参见<a href="#notes-34">第 035 期数字动效</a>。</p>
+<p>默认插槽可放数据来源或口径注释。<code>--grow-statistic-size</code> 调整主数字字号。<code>part</code> 有 <code>base</code>、<code>label</code>、<code>amount</code>、<code>prefix</code>、<code>value</code>、<code>unit</code>、<code>suffix</code>、<code>comparison</code>、<code>comparison-label</code>、<code>change</code>。</p>
+<h2 id="waterfall">grow-waterfall · 瀑布流布局</h2>
+<pre><code class="language-html">&lt;grow-waterfall label=&quot;画廊&quot; columns=&quot;3&quot; min-width=&quot;156&quot; gap=&quot;12&quot;&gt;
+  &lt;img src=&quot;./images/morning.webp&quot; alt=&quot;清晨的街道&quot; width=&quot;480&quot; height=&quot;640&quot; /&gt;
+  &lt;img src=&quot;./images/coast.webp&quot; alt=&quot;海边栈道&quot; width=&quot;640&quot; height=&quot;400&quot; /&gt;
+  &lt;img src=&quot;./images/rain.webp&quot; alt=&quot;屋檐下的雨滴&quot; width=&quot;600&quot; height=&quot;540&quot; /&gt;
+&lt;/grow-waterfall&gt;
+</code></pre>
+<p>每个直接子元素占一个格子，按源顺序放进当前最短的一列。高度相同则从阅读起始边开始。实际 DOM 顺序保持不变，键盘访问按源码顺序进行。可以放不同高度的卡片或图片，布局会管理各直接子元素的 <code>slot</code>。不要在这些子元素上另行分配插槽。</p>
+<ul>
+<li><code>columns</code> 为列数上限，默认 3，范围 1–12。<code>min-width</code> 特性或 <code>minWidth</code> 属性是期望的最小列宽，默认 180 px，范围 48–1400 px。比一列还窄时自动铺满单列。</li>
+<li><code>gap</code> 控制行列间距，默认 12 px，范围 0–96 px。<code>columnCount</code> 读取当前列数。<code>label</code> 或 <code>aria-label</code> 为列表命名。<code>part</code> 为 <code>list</code>、<code>item</code>。</li>
+<li>容器宽度、子项高度、增删和 <code>hidden</code> 变化会触发重排。可调用 <code>layout()</code> 主动重测。先给图片写真实宽高或指定展示比例，避免加载后大幅改变后续项目位置。</li>
+<li>组件只负责排布，不接管滚轮，不自动请求下一批。带有页脚的页面为用户保留到达页底的方式。大量内容应在应用层分页或虚拟化。返回时恢复筛选、已加载的数据和阅读锚点。参见<a href="#notes-27">第 028 期布局偏移</a>与<a href="#notes-34">第 037 期长列表</a>。</li>
+</ul>
+<h2 id="highlight">grow-highlight · 关键词高亮</h2>
+<pre><code class="language-html">&lt;grow-highlight keywords=&quot;海风,晨光&quot;&gt;晨光照亮码头，海风带来潮气。&lt;/grow-highlight&gt;
+&lt;script type=&quot;module&quot;&gt;
+  const result = document.querySelector(&#39;grow-highlight&#39;)
+  result.text = &#39;C++、A+B 和 [示例] 均按字面查找。&#39;
+  result.keywords = [&#39;C++&#39;, &#39;A+B&#39;, &#39;[示例]&#39;]
+  console.log(result.count)
+&lt;/script&gt;
+</code></pre>
+<p>正文可来自 <code>text</code> 特性或属性，也可使用元素内部的纯文本。给外部数据赋值时使用 <code>result.text</code>，不会将字符串作为页面标记执行。<code>keywords</code> 接受逗号、中文逗号分隔的字符串或字符串数组，HTML 也可以传入 JSON 数组。需要匹配本身含逗号的短语时用数组。</p>
+<p>默认忽略大小写，开启 <code>case-sensitive</code> 或设置 <code>caseSensitive</code> 可区分大小写。关键词按字面匹配，空词忽略。同一起点优先选择较长词，已标记的范围不重复占用。<code>count</code> 为本次命中次数。<code>part</code> 有 <code>text</code>、<code>match</code>。</p>
+<p>只突出匹配片段，保留原来的大小写、标点和位置。高亮利用弱底色与下缘标记，强制颜色下保留下划线。它适合短摘要和当前结果列表，长文全文检索、分词和模糊匹配由业务搜索层完成。参见<a href="#notes-01">第 008 期文档浏览</a>。</p>

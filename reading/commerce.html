@@ -1,0 +1,198 @@
+<h1>购物与订单</h1>
+<p>这 8 个标签负责展示商品、选择规格、收集操作意图和呈现订单状态。组件不请求库存、不发券、不创建订单，也不发起付款。实际接入时由应用提供商品信息和价格，提交订单前重新向业务服务确认库存、优惠资格和应付金额。</p>
+<p>浏览器加载一次 <code>commerce.js</code> 即可使用整组。安装项目归档后也可写 <code>import &#39;grow-ui/commerce&#39;</code>。下方示例均可独立运行，组件事件会冒泡并跨越 Shadow DOM。</p>
+<h3>金额与格式</h3>
+<ul>
+<li><code>amount</code>、<code>price</code>、<code>original</code>、<code>threshold</code> 使用币种的主单位。以人民币为例，<code>12.5</code> 表示 12 元 5 角。传未格式化的非负数字，金额缺失时显示短横线，明确传入 0 才表示零元。</li>
+<li>显示价格的组件均支持 <code>currency</code>、<code>locale</code> 和 <code>precision</code>。默认使用 <code>CNY</code> 和 <code>zh-CN</code>，小数位遵循币种常规格式。显式设置 <code>precision</code> 时采用 0–6 位小数。</li>
+<li>改变地区或币种只影响格式。需要换汇或计算折扣时，应用先算好结果再交给组件。数字使用等宽数字字形，金额更新时先替换文字，再给一次短暂的视觉反馈。</li>
+</ul>
+<h2 id="price">grow-price · 价格与原价</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./commerce.js&quot;&gt;&lt;/script&gt;
+&lt;grow-price amount=&quot;799&quot; original=&quot;999&quot;&gt;&lt;/grow-price&gt;
+&lt;grow-price amount=&quot;1299.5&quot; currency=&quot;EUR&quot; locale=&quot;de-DE&quot;&gt;&lt;/grow-price&gt;
+</code></pre>
+<p><code>.amount</code> 是现价。只有 <code>.original</code> 高于现价时才显示带删除线的原价。<code>.formatted</code> 只读，返回当前地区格式化后的现价。用 <code>--grow-price-size</code> 调整现价字号，默认 24px。可用部件为 <code>amount</code>、<code>original</code>。</p>
+<h2 id="countdown">grow-countdown · 截止时间</h2>
+<pre><code class="language-html">&lt;grow-countdown id=&quot;timer&quot; label=&quot;演示剩余&quot;&gt;&lt;/grow-countdown&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./commerce.js&#39;
+  const timer = document.querySelector(&#39;#timer&#39;)
+  timer.addEventListener(&#39;expire&#39;, () =&gt; {
+    timer.label = &#39;演示结束&#39;
+  })
+  timer.target = Date.now() + 15000
+&lt;/script&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td>
+<td>输入毫秒时间戳或带时区的 ISO 日期时间。JS 也可赋 <code>Date</code> 对象。读取 <code>.target</code> 得到毫秒数或 <code>null</code></td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>时间旁的简短说明。截止点无效或缺失时显示 <code>--:--:--</code></td>
+</tr>
+<tr>
+<td><code>.remaining</code>、<code>.expired</code></td>
+<td>剩余秒数向上取整，最低为 0。只有设置了有效的截止时间且已到期时，<code>.expired</code> 才为真</td>
+</tr>
+<tr>
+<td><code>expire</code></td>
+<td>本轮结束时派发一次，<code>event.detail.target</code> 为截止时间。修改文字、移除后重插或重复设置同一截止时间都不会重复通知</td>
+</tr>
+</tbody></table></div>
+<p>时间按总小时、分钟、秒排列，跨天也保留总小时数。页面隐藏或组件移除时停止计时任务，恢复后按绝对时间重新计算，后台到期会在恢复时补发一次通知。读屏只在结束时主动提示。实际活动期限以业务服务记录为准。</p>
+<h2 id="coupon">grow-coupon · 领取优惠券</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./commerce.js&quot;&gt;&lt;/script&gt;
+&lt;grow-coupon heading=&quot;耳机体验券&quot; amount=&quot;50&quot; threshold=&quot;699&quot; precision=&quot;0&quot;&gt; 本页领取演示 &lt;/grow-coupon&gt;
+</code></pre>
+<p><code>heading</code> 为券名，<code>amount</code> 为优惠金额，<code>threshold</code> 为最低消费金额，省略门槛时显示“无门槛”。默认插槽补充适用条件。<code>disabled</code> 表示不可用，<code>loading</code> 表示处理中，<code>claimed</code> 表示已领。三种状态都阻止重复领取。</p>
+<ol>
+<li>点按领取或调用 <code>.claim()</code>，先派发可取消的 <code>claim</code>，数据为 <code>{ amount, threshold }</code>。</li>
+<li>默认行为把 <code>.claimed</code> 设为 <code>true</code>，并派发 <code>change</code>，包含 <code>amount</code>、<code>threshold</code> 与 <code>claimed</code>。<code>.claim()</code> 返回本次是否完成默认领取动作。</li>
+<li>需要服务端确认时，在 <code>claim</code> 监听器中立即调用 <code>event.preventDefault()</code>，再开启 <code>.loading</code>。成功后手动设置 <code>.claimed</code>，无论结果如何都应结束忙碌状态，并为失败保留原因和重试入口。</li>
+</ol>
+<h2 id="product-card">grow-product-card · 商品卡片</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./commerce.js&quot;&gt;&lt;/script&gt;
+&lt;grow-product-card
+  heading=&quot;云雾 01 头戴耳机&quot;
+  image=&quot;./assets/pods.webp&quot;
+  alt=&quot;雾白色头戴式耳机&quot;
+  amount=&quot;799&quot;
+  original=&quot;999&quot;
+&gt;
+  &lt;span slot=&quot;badge&quot;&gt;新品&lt;/span&gt;
+  雾白 · 主动降噪
+  &lt;span slot=&quot;actions&quot;&gt;可自提&lt;/span&gt;
+&lt;/grow-product-card&gt;
+</code></pre>
+<p>把 <code>image</code> 替换成自己的图片地址。图片区域默认预留 8∶5 空间，按比例完整显示，通过 <code>--grow-image-ratio</code> 修改比例。<code>alt</code> 描述图片，<code>heading</code> 为名称。设置 <code>href</code> 后，图片和标题成为同一链接，支持 HTTP、HTTPS 及能解析到这两种协议的相对路径。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>插槽</th>
+<th>适合放入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认</td>
+<td>颜色、版本或一句简短说明</td>
+</tr>
+<tr>
+<td><code>badge</code></td>
+<td>图片左上角的标签。此位置可能位于链接内，使用非交互内容</td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>自定义价格展示。省略时使用 <code>amount</code> 与 <code>original</code></td>
+</tr>
+<tr>
+<td><code>actions</code></td>
+<td>收藏、选规格或加入购物车等独立操作。点击这里不会跟随图片链接跳转</td>
+</tr>
+</tbody></table></div>
+<h2 id="sku-picker">grow-sku-picker · 多维商品规格</h2>
+<pre><code class="language-html">&lt;form id=&quot;order&quot;&gt;
+  &lt;grow-sku-picker name=&quot;sku&quot; label=&quot;耳机规格&quot; required&gt;&lt;/grow-sku-picker&gt;
+  &lt;output id=&quot;choice&quot;&gt;&lt;/output&gt;
+&lt;/form&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./commerce.js&#39;
+  const picker = document.querySelector(&#39;grow-sku-picker&#39;)
+  picker.options = [
+    { name: &#39;颜色&#39;, values: [&#39;雾白&#39;, &#39;石墨&#39;] },
+    { name: &#39;版本&#39;, values: [&#39;标准&#39;, &#39;降噪&#39;] }
+  ]
+  picker.variants = [
+    { id: &#39;white&#39;, values: [&#39;雾白&#39;, &#39;标准&#39;], price: 699, stock: 8 },
+    { id: &#39;white-pro&#39;, values: [&#39;雾白&#39;, &#39;降噪&#39;], price: 799, original: 999, stock: 4 },
+    { id: &#39;gray&#39;, values: [&#39;石墨&#39;, &#39;标准&#39;], price: 729, stock: 2 },
+    { id: &#39;gray-pro&#39;, values: [&#39;石墨&#39;, &#39;降噪&#39;], price: 829, stock: 0 }
+  ]
+  picker.addEventListener(&#39;change&#39;, (event) =&gt; {
+    const { variant } = event.detail
+    document.querySelector(&#39;#choice&#39;).textContent = variant ? variant.values.join(&#39; · &#39;) : &#39;请选齐颜色和版本&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<p>先选“石墨”，无法购买的“降噪”会显示删除线并停用。再次点已选项可撤销。方向键与 Home、End 移动同组焦点，空格或 Enter 确认。选齐之前显示可行组合的最低价，价格有差异时标“起”。选齐后展示对应价格与库存。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>options</code></td>
+<td>规格维度数组。每项有名称 <code>name</code> 和非空字符串数组 <code>values</code>。维度名和各维度内的选项值需唯一</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>实际组合数组。每项含唯一字符串 <code>id</code>、按维度顺序排列的 <code>values</code>、非负价格 <code>price</code> 和非负整数库存 <code>stock</code>。<code>original</code> 可选，组合不能重复</td>
+</tr>
+<tr>
+<td><code>.value</code>、<code>.clear()</code></td>
+<td>按有库存的组合 ID 设置完整选择。未选齐时当前值为空字符串。调用 <code>.clear()</code> 清空，程序赋值与清空保持静默</td>
+</tr>
+<tr>
+<td><code>.selection</code></td>
+<td>当前各维度的值数组，未选处为 <code>null</code></td>
+</tr>
+<tr>
+<td><code>.selected</code>、<code>.complete</code></td>
+<td>前者返回已选组合或 <code>null</code>，后者表示是否已选齐且仍可购买</td>
+</tr>
+<tr>
+<td><code>input</code>、<code>change</code></td>
+<td>用户每次选取或撤销都会依次派发。<code>detail</code> 包括 <code>value</code>、<code>selection</code> 与 <code>variant</code></td>
+</tr>
+<tr>
+<td><code>name</code>、<code>form</code>、<code>required</code>、<code>disabled</code></td>
+<td>与原生表单关联，仅提交选齐的组合 ID。可用 <code>.validity</code>、<code>.checkValidity()</code> 和 <code>.reportValidity()</code> 校验。重置时恢复 HTML 的初始 <code>value</code></td>
+</tr>
+</tbody></table></div>
+<p><code>options</code> 与 <code>variants</code> 也可以通过 HTML 特性传入 JSON 数组。修改库存时重新赋值整个 <code>.variants</code> 数组。原选项失效时按维度顺序保留仍可兑现的选择，失效维度留给用户重选。读取的数组是副本。缺失或售罄的组合不能选中，错误配置不会自动匹配其他商品。</p>
+<h2 id="cart-bar">grow-cart-bar · 结算操作条</h2>
+<pre><code class="language-html">&lt;grow-cart-bar id=&quot;bar&quot; count=&quot;2&quot; amount=&quot;1398&quot; original=&quot;1598&quot; label=&quot;预览结算&quot;&gt;&lt;/grow-cart-bar&gt;
+&lt;output id=&quot;summary&quot;&gt;&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./commerce.js&#39;
+  const bar = document.querySelector(&#39;#bar&#39;)
+  bar.addEventListener(&#39;checkout&#39;, (event) =&gt; {
+    document.querySelector(&#39;#summary&#39;).textContent = &#39;本地预览，共 &#39; + event.detail.count + &#39; 件&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<p><code>amount</code> 填入已经计算好的应付合计，<code>original</code> 可填优惠前合计。<code>count</code> 只表示件数，默认 1，不再参与价格计算。<code>label</code> 默认为“去结算”。操作条留在父容器内，固定位置和安全区由页面决定。</p>
+<p>点按按钮或调用 <code>.checkout()</code> 派发 <code>checkout</code>，参数为 <code>{ amount, count, currency }</code>。金额无效、件数为 0、<code>disabled</code> 或 <code>loading</code> 时不派发。<code>.checkout()</code> 返回本次是否已发出事件。</p>
+<h2 id="address-card">grow-address-card · 收货地址</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./commerce.js&quot;&gt;&lt;/script&gt;
+&lt;grow-address-card
+  recipient=&quot;林夏&quot;
+  phone=&quot;138 **** 0567&quot;
+  label=&quot;家&quot;
+  address=&quot;星河市 南岸区 云栖路 18 号&quot;
+  editable
+&gt;&lt;/grow-address-card&gt;
+</code></pre>
+<p><code>recipient</code>、<code>phone</code>、<code>address</code> 分别是收件人、联系方式和详细地址，<code>label</code> 是“家”“公司”等短标签。字段按纯文本显示。传入组件前由应用处理必要的隐私遮挡。</p>
+<p>开启 <code>editable</code> 后显示编辑按钮，点击派发 <code>edit</code>。应用可打开自己的地址表单，保存后更新组件属性，调用 <code>.focus()</code> 让焦点回到编辑按钮。<code>disabled</code> 停用编辑。</p>
+<h2 id="order-status">grow-order-status · 物流进度</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./commerce.js&quot;&gt;&lt;/script&gt;
+&lt;grow-order-status
+  label=&quot;包裹进度&quot;
+  current=&quot;1&quot;
+  steps=&#39;[{&quot;title&quot;:&quot;已发货&quot;,&quot;time&quot;:&quot;昨天 16:20&quot;},{&quot;title&quot;:&quot;运输中&quot;,&quot;description&quot;:&quot;到达南岸转运中心&quot;},{&quot;title&quot;:&quot;已签收&quot;}]&#39;
+&gt;
+&lt;/grow-order-status&gt;
+</code></pre>
+<p><code>steps</code> 接收 JSON 或 JS 数组。按时间先后提供每项的 <code>title</code>，选填 <code>time</code>、<code>description</code>。组件保留原顺序和时间文字。<code>label</code> 是列表的可访问名称。</p>
+<p><code>current</code> 从 0 开始，默认指向最后一项，传入 −1 可表示尚未开始。已完成步骤带勾，当前步骤带环形标记和 <code>aria-current=&quot;step&quot;</code>，后续步骤使用空心标记。进度改变时只更新步骤状态。新的物流记录由应用通过 <code>.steps</code> 传入。</p>

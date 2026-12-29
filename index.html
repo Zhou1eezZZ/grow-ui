@@ -17,10 +17,12 @@
   <link rel="icon" href="./assets/sprout.svg" type="image/svg+xml">
   <link id="grow-ui-tokens" rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./collection.css">
+  <link rel="stylesheet" href="./scenes.css">
   <link rel="modulepreload" href="./grow-ui.js">
   <script type="module" src="./app.js"></script>
 </head>
-<body data-version="0.1.1">
+<body data-version="0.2.0">
   <grow-button id="skip" href="#main">跳到正文</grow-button>
   <header>
     <grow-stack row spread id="bar" gap="20">
@@ -29,12 +31,13 @@
         <grow-button variant="link" href="#home">首页</grow-button>
         <grow-button variant="link" href="#start">文档</grow-button>
         <grow-button variant="link" href="#components">组件</grow-button>
+        <grow-button variant="link" href="#scenes">消费场景</grow-button>
         <grow-button variant="link" href="#guide">设计指南</grow-button>
         <grow-button variant="link" href="#motion">动效实验室</grow-button>
       </nav>
       <grow-stack row gap="5" id="utilities">
         <grow-button id="search" size="sm" variant="ghost" aria-label="搜索文档">
-          <grow-icon name="search" size="16"></grow-icon><span>搜索文档</span><kbd>⌘ K</kbd>
+          <grow-icon name="search" size="16"></grow-icon><span>搜索文档</span><kbd aria-hidden="true">⌘ K</kbd>
         </grow-button>
         <grow-button id="theme" variant="ghost" shape="circle" aria-label="切换浅色模式" title="切换浅色模式">
           <grow-icon name="sun" size="20"></grow-icon>
@@ -49,7 +52,7 @@
   <main tabindex="-1" id="main"></main>
   <footer>
     <grow-stack row wrap spread>
-      <grow-stack row gap="10"><img width="25" height="25" src="./assets/sprout.svg" alt="">grow-ui <span>v0.1.1</span></grow-stack>
+      <grow-stack row gap="10"><img width="25" height="25" src="./assets/sprout.svg" alt="">grow-ui <span>v0.2.0</span></grow-stack>
       <grow-stack row wrap gap="22">
         <grow-button variant="link" href="#platforms">跨端接入</grow-button>
         <grow-button variant="link" href="#research">研究笔记</grow-button>

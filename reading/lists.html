@@ -1,0 +1,160 @@
+<h1>长列表与滚动</h1>
+<p>先判断读者想找一段文字、一组记录，还是某一条已知的位置。长文档适合分段标记。联系人适合按字母或地区分组。大量同高曲目可以只渲染可见区域。已知总数、需要跨页核对的业务表格优先用<a href="#navigation">分页器</a>。</p>
+<p>以下三个组件共用独立的浏览器模块。页面只需导入一次。使用构建工具时可写 <code>import &#39;grow-ui/lists&#39;</code>。</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./lists.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p><strong>滚动边界</strong>　所有列表均保留浏览器的原生滚动。不会接管整页的滚轮、触屏滑动和系统返回手势。<code>height</code> 是内部可滚动内容区的最大高度，单位为 px，工具栏与段落按钮在内容区外。外层可继续正常滚动。可通过只读的 <code>viewport</code> 获取内部滚动元素。</p>
+<h2 id="scroll-area">grow-scroll-area · 带段落标记的滚动区</h2>
+<p>适合有明确小节的文档、说明或聊天记录。只有一屏内容时直接展示更简单。只想要原生滚动条时加 <code>native</code>。</p>
+<pre><code class="language-html">&lt;grow-scroll-area height=&quot;140&quot; label=&quot;步道手记&quot;&gt;
+  &lt;section data-marker=&quot;出发&quot;&gt;
+    &lt;strong&gt;清晨出发&lt;/strong&gt;
+    &lt;p&gt;从车站出来，沿长堤向北。到栈桥尽头后，向左转入步道。&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section data-marker=&quot;途中&quot;&gt;
+    &lt;strong&gt;午后休息&lt;/strong&gt;
+    &lt;p&gt;路过补给点后是最后一段坡道。山顶有两处可以远眺海面的平台。&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section data-marker=&quot;返回&quot;&gt;
+    &lt;strong&gt;返回车站&lt;/strong&gt;
+    &lt;p&gt;沿东侧的缓坡下山，经过镇中心的广场，沿着路灯回到车站。&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/grow-scroll-area&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>height</code></td>
+<td>默认 240，取 80–1800。内容较短时按实际高度收拢</td>
+</tr>
+<tr>
+<td><code>label</code>、<code>aria-label</code></td>
+<td>标明区域用途。滚动条和段落导航共用这段名称作为前缀</td>
+</tr>
+<tr>
+<td><code>data-marker</code></td>
+<td>在小节元素上写短标题。按文档顺序生成入口，空值会读取元素文字</td>
+</tr>
+<tr>
+<td><code>markers</code>、<code>activeIndex</code></td>
+<td>读取标记名称数组和当前标记下标，从 0 开始。没有标记时下标为 -1</td>
+</tr>
+<tr>
+<td><code>jumpTo(index)</code></td>
+<td>跳至指定小节，越界返回 <code>false</code>。接近结尾时按剩余高度限制滚动距离</td>
+</tr>
+<tr>
+<td><code>refresh()</code></td>
+<td>自动响应尺寸、文字、标记增删。外部样式只改变内部排布而未改变总高度时，可以主动重测</td>
+</tr>
+<tr>
+<td><code>jump</code></td>
+<td>用户点段落按钮或轨道上的对应标记时发出。<code>detail</code> 含 <code>index</code> 和 <code>label</code>。脚本定位和基础滚动不发该事件</td>
+</tr>
+<tr>
+<td><code>part</code></td>
+<td><code>frame</code>、<code>viewport</code>、<code>content</code>、<code>rail</code>、<code>thumb</code>、<code>tick</code>、<code>markers</code>、<code>marker</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>怎样操作</strong>　拖动细滑块时，指针可以移出轨道，松开或取消就停止拖动。单击轨道也能定位。可用 Tab 聚焦内容区，使用原生滚动键。独立滑轨支持上下键、PageUp、PageDown、Home、End 和空格。各段另有可聚焦按钮，无需完成拖拽才能到达。参见 <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" target="_blank" rel="noopener noreferrer">WCAG 拖拽动作的替代操作</a>。</p>
+<p><strong>视觉与回退</strong>　参考<a href="#notes-27">第 032 期滚动条</a>。普通状态下滑块宽 4 px，靠近或拖动时增至 8 px，实际指针通道宽 24 px。长度按可见比例计算，保留至少 32 px，最多约占轨道 40%。系统使用浮动滚动条时，停止滚动约 800 ms 后淡出，靠近或聚焦后恢复。粗指针、强制颜色、过矮的容器或显式 <code>native</code> 使用浏览器滚动条。水平溢出应交给单独的<a href="#data">数据表</a>等容器处理。</p>
+<h2 id="index-list">grow-index-list · 分组索引</h2>
+<p>按已知分组找城市、联系人或品牌。分组名由应用提供，组件按传入顺序显示，不推断中文拼音或替用户排序。</p>
+<pre><code class="language-html">&lt;grow-index-list
+  label=&quot;城市&quot;
+  height=&quot;224&quot;
+  value=&quot;bj&quot;
+  groups=&#39;[
+    {&quot;label&quot;:&quot;A&quot;,&quot;items&quot;:[&quot;安庆&quot;,&quot;安阳&quot;]},
+    {&quot;label&quot;:&quot;B&quot;,&quot;items&quot;:[{&quot;label&quot;:&quot;北京&quot;,&quot;value&quot;:&quot;bj&quot;},{&quot;label&quot;:&quot;北海&quot;,&quot;value&quot;:&quot;bh&quot;}]},
+    {&quot;label&quot;:&quot;C&quot;,&quot;items&quot;:[&quot;成都&quot;,&quot;长沙&quot;,&quot;重庆&quot;]}
+  ]&#39;
+&gt;
+&lt;/grow-index-list&gt;
+</code></pre>
+<p><code>groups</code> 接受 JS 数组或 HTML 特性中的 JSON 数组。每组为 <code>{ label, items }</code>。空组略过。组内条目格式与虚拟列表相同。<code>height</code> 默认 264，范围 96–1800。</p>
+<ul>
+<li><code>currentGroup</code> 返回当前靠近视口起始边的组名。分组标题在滚动时吸顶，新组进入后接替旧组。</li>
+<li>点侧边的字母只定位，不提交选择。方向键、Home 和 End 也可在侧栏移动。用户定位后发出 <code>jump</code>，<code>detail.index</code> 为可见分组的下标，<code>detail.label</code> 为组名。</li>
+<li><code>jumpTo(&#39;B&#39;)</code> 或 <code>jumpTo(1)</code> 可主动跳到对应分组。找不到、整组不可用或列表禁用时返回 <code>false</code>。</li>
+<li>点击条目，或在列表上用方向键移动后按回车、空格，才会产生 <code>change</code>。<code>detail.group</code> 是所在组的标签，<code>detail.index</code> 是全部非空分组展平后的下标。</li>
+<li>可定制 <code>part</code> 包括 <code>frame</code>、<code>viewport</code>、<code>group</code>、<code>heading</code>、<code>index</code>、<code>letter</code>、<code>item</code>、<code>label</code>、<code>description</code>、<code>empty</code>。</li>
+</ul>
+<p>该组件会渲染全部已载入的组和条目，适合能直接浏览的规模。分组很多时侧栏可独立滚动。目录很大时先给出搜索入口，或把筛选后的定高结果交给虚拟列表。参考<a href="#notes-27">第 032 期侧边定位</a>。</p>
+<h2 id="virtual-list">grow-virtual-list · 定高虚拟列表</h2>
+<p>将条目数量和真实行高相乘，为原生滚动条预留完整轨道。只把可见行和前后缓冲行放进 DOM。滚动时保留两次视口重叠的行，移除离开的行，补上新进入的行。结构变化后重新计算行位置。</p>
+<pre><code class="language-html">&lt;grow-virtual-list label=&quot;曲目&quot; row-height=&quot;44&quot; height=&quot;220&quot; overscan=&quot;3&quot; jump&gt;&lt;/grow-virtual-list&gt;
+&lt;output&gt;尚未选曲&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  const list = document.querySelector(&#39;grow-virtual-list&#39;)
+  list.items = Array.from({ length: 10000 }, (_, i) =&gt; ({
+    value: &#39;track-&#39; + (i + 1),
+    label: &#39;录音 &#39; + (i + 1)
+  }))
+  list.addEventListener(&#39;change&#39;, (event) =&gt; {
+    document.querySelector(&#39;output&#39;).textContent = event.detail.label
+  })
+  list.scrollToIndex(5000, &#39;start&#39;)
+&lt;/script&gt;
+</code></pre>
+<p>示例中每屏有 5 个完整行。顶部范围为 <code>[0, 5)</code>，只能向后预留 3 行，因此渲染 8 行。滚到下标 5000 时，滚动距离为 220000 px，可见范围 <code>[5000, 5005)</code>，渲染范围 <code>[4997, 5008)</code>，共 11 行。滚动位置不是整行边界时，首尾部分可见的行也计入。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>items</code></td>
+<td>JS 数组或 HTML 特性中的 JSON 数组。条目格式见下文</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>默认 264 px，取 96–1800</td>
+</tr>
+<tr>
+<td><code>row-height</code> / <code>rowHeight</code></td>
+<td>每行固定高度，默认 52 px，取 44–240。应能放下实际字号和副标题</td>
+</tr>
+<tr>
+<td><code>overscan</code></td>
+<td>视口前后各预留的行数，默认 4，取 0–50。快速滚动时可适当增加</td>
+</tr>
+<tr>
+<td><code>visibleRange</code>、<code>renderedRange</code></td>
+<td>分别返回可见和已渲染范围，<code>{ start, end }</code> 包含起点，不包含终点。下标从 0 开始</td>
+</tr>
+<tr>
+<td><code>scrollToIndex(i, align)</code></td>
+<td>默认按 <code>start</code> 定位。另支持 <code>center</code>、<code>end</code>、<code>nearest</code>。采用直接定位，越界返回 <code>false</code>。不会改变选中值</td>
+</tr>
+<tr>
+<td><code>jump</code></td>
+<td>显示序号输入和「前往」按钮。用户输入从 1 开始的序号，回车或点按定位。<code>jump</code> 事件带零基下标和条目名称</td>
+</tr>
+<tr>
+<td><code>renderItem</code></td>
+<td>可选 JS 函数，接收原始条目与下标，返回文本或一个新 DOM 节点。请保持固定高度和单一选择语义</td>
+</tr>
+<tr>
+<td><code>part</code></td>
+<td><code>frame</code>、<code>viewport</code>、<code>spacer</code>、<code>item</code>、<code>number</code>、<code>label</code>、<code>description</code>、<code>empty</code>、<code>tools</code>、<code>range</code>、<code>go</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>热更新与恢复</strong>　用新数组替换 <code>items</code>。原来的首个可见条目仍存在时，按稳定标识定位到它，并保留行内偏移。例如在列表开头插入一项，读者仍能继续看此前的曲目。路由卸载后返回时，宿主应先恢复数据和筛选，再用原标识查找并调用 <code>scrollToIndex</code>。原记录被删除时退到附近可用位置。</p>
+<p><strong>适用边界</strong>　全部数据仍驻留在应用内存中，虚拟化减少的是渲染节点数量。未渲染的内容无法通过浏览器页面查找完整检索。极长的轨道还受浏览器最大布局高度限制。高度差异明显、需要全文查找或含多个独立操作的记录，优先考虑分页或分批追加。相关取舍见<a href="#notes-34">第 037 期</a>。</p>
+<h3>两类选择列表的共同接口</h3>
+<p>简单条目可直接传字符串或数字。复杂条目传 <code>{ value, label, description, disabled }</code>，其中 <code>description</code> 和 <code>disabled</code> 可省略。标识统一转换为字符串。省略 <code>value</code> 时采用 <code>label</code>。空标识和重复标识的后续项不能选中。不要将可重复变化的标题当作持久标识。</p>
+<ul>
+<li>用 <code>label</code> 或 <code>aria-label</code> 命名列表。<code>empty-text</code> 覆盖空文案。<code>disabled</code> 禁用定位和选择控件，保留阅读和滚动。</li>
+<li><code>value</code> 是选中标识，<code>selectedItem</code> 返回原始条目或 <code>null</code>。<code>selectedIndex</code> 与 <code>activeIndex</code> 分别表示已选项和键盘浏览项的下标，没有对应项时为 -1。</li>
+<li><code>focusIndex(i)</code> 聚焦并显示指定可用条目，返回是否成功。方向键、Home、End、PageUp 和 PageDown 可移动浏览位置，输入名称前缀也可定位。回车或空格确认。不会把焦点移到已经回收的行。</li>
+<li>仅用户选中不同值时触发一次 <code>change</code>。<code>detail</code> 包含 <code>value</code>、<code>label</code>、<code>index</code>、<code>item</code>、<code>group</code>，虚拟列表的 <code>group</code> 为空字符串。脚本赋值和键盘浏览均不提交选择。这两个控件用于页内浏览，不自动向表单提交字段。</li>
+<li>采用单选列表模式。行中不要嵌套链接、开关、按钮或输入框。需要独立操作时，把操作放在列表外，按当前选中值更新。参见 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/" target="_blank" rel="noopener noreferrer">WAI-ARIA 列表框模式</a>。</li>
+</ul>

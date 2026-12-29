@@ -1,5 +1,5 @@
 <h1>grow-ui 动效与可访问性</h1>
-<p><strong>设计依据 · 2026-12-28</strong>　这是一份可用于设计评审、实现和回归测试的团队建议。下文的时长、距离、弹簧参数和验收样例由 grow-ui 拟定。WCAG 条款、ARIA 交互模式与浏览器行为分别附有原文链接。表中的场景可用来规划后续组件，不代表当前版本已经实现或通过测试。</p>
+<p><strong>设计依据 · 2026-12-29</strong>　这是一份可用于设计评审、实现和回归测试的团队建议。下文的时长、距离、弹簧参数和验收样例由 grow-ui 拟定。WCAG 条款、ARIA 交互模式与浏览器行为分别附有原文链接。表中的场景可用来规划后续组件，不代表当前版本已经实现或通过测试。</p>
 <h2 id="s1">先把一次操作讲清楚</h2>
 <p>用户点开「消息提醒」时，先看到触点下的控件轻轻受压。手指松开，值立即更新，滑块向开启端移动，接近终点时收速。用户随即反悔，滑块从此刻的位置折返。整个过程只需看一个地方。</p>
 <p>按此顺序评审每个动效。</p>
@@ -67,7 +67,43 @@
 </tr>
 </tbody></table></div>
 <p><strong>控制节奏。</strong> 一次操作只设一个主要运动对象。可以加一个收尾细节，例如按钮恢复原高后短暂显示勾号。输入、滚动、批量选择这类高频动作随用随停。庆祝动画只留给明确的里程碑，默认一次结束。首屏没有输入时，基本控件保持静止。</p>
-<h2 id="s3">弹簧怎么调</h2>
+<h2 id="s3">对应到可操作的组件</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>实现依据</th>
+<th>反向与取消</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#choices">级联菜单</a></td>
+<td>路径判断和显示动画分开计时。悬停 220 ms，离开整组保留 360 ms。保护区域宽约父面板的 43%，夹在 56–90 px 之间</td>
+<td>退回父层、向外移动或停留超过约 1.2 秒后接受新意图。减少动态时继续保护斜移</td>
+</tr>
+<tr>
+<td><a href="#light">光效卡片</a></td>
+<td>当前亮度按 <code>1 − exp(−Δt / τ)</code> 追近目标，亮起与熄灭的时间常数分别为 160、320 ms。颜色切换约 280 ms</td>
+<td>重新移入或改色时从当前值接续。离屏停绘，减少动态冻结时间，只画静态状态</td>
+</tr>
+<tr>
+<td><a href="#reactions">点赞与回应</a></td>
+<td>表情选中约 375 ms，计数约 212 ms。点赞单图标峰值 1.3 倍，轮廓在 590 ms 内消失</td>
+<td>取消自己的选择即时减一。只播放自己触发的那次反馈，远端数据和程序回填不播放庆祝动画</td>
+</tr>
+<tr>
+<td><a href="#effects">拖动与翻转</a></td>
+<td>拖动阶段由当前位置驱动，只有松手后才考虑速度和惯性。把角度、落点限制在合法范围</td>
+<td>支持替代按钮或键盘操作。手势取消、组件移除或偏好变更时清理指针捕获、计时器与动画</td>
+</tr>
+<tr>
+<td><a href="#media">媒体进度</a></td>
+<td>由播放状态和时间事件校准，声音从用户操作开始</td>
+<td>切换来源、失败、暂停和离页会改变真实播放状态，显示跟随播放器，避免用动画猜测缓冲量</td>
+</tr>
+</tbody></table></div>
+<p><strong>验证中途切换偏好</strong>　连续触发表情、价格、收藏和图标描边，再打开系统的减少动态效果。检查所有装饰层回到静态，已选项目、价格和计数保留新值。对于 Web Animations API，CSS 媒体查询不会替脚本取消动画，公共播放函数会在偏好变化时主动停止。</p>
+<h2 id="s4">弹簧怎么调</h2>
 <p>按下时手指决定位置，松手后物体靠回复力回到目标，阻尼不断耗散振动。小物件可略微越过终点。文字、进度、遮罩透明度和带硬边界的值不越界。跨端对齐时比较相同动作在几个关键时刻的实际位置，避免直接照搬名称相同、单位不同的参数。可对照 <a href="https://developer.android.com/reference/androidx/dynamicanimation/animation/SpringForce" target="_blank" rel="noopener noreferrer">Android SpringForce 的刚度和阻尼比</a> 与 <a href="https://developer.android.com/develop/ui/views/animations/spring-animation" target="_blank" rel="noopener noreferrer">手势初速度</a>。</p>
 <h3>18 px 滑程的算例</h3>
 <p>令 <code>x</code> 为位置，<code>g</code> 为本次目标，<code>v</code> 为速度，<code>a</code> 为加速度，时间用秒。令 <code>m·a + c·v + k·(x − g) = 0</code>，取质量 <code>m = 1</code>、刚度 <code>k = 1024</code>、阻尼系数 <code>c = 48</code>。阻尼比 <code>c / (2√(mk)) = 0.75</code>，属于欠阻尼。增大阻尼比可抑制回弹。保持阻尼比不变时，提高刚度并相应提高阻尼系数，会更快收稳。</p>
@@ -129,7 +165,7 @@
 }
 </code></pre>
 <p>按 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" target="_blank" rel="noopener noreferrer">requestAnimationFrame 时间戳</a> 计算经过时间，避免在高刷新率屏幕上加速。位置误差低于 0.1 px 且速度低于 3 px/s 时可停止并精确落点。硬边界处限制位置并清除向外的速度。组件移除、页面转入后台或用户启用减弱动态时，停止本组件的循环并落实最终状态。普通按钮和开关无需引入物理引擎。</p>
-<h2 id="s4">打断、反向与取消</h2>
+<h2 id="s5">打断、反向与取消</h2>
 <p>以「消息提醒」开关为例，区分已提交的值、当前绘制位置和本次手势的临时值。一次有效激活最多提交一次，动画回调只收尾。下表用 18 px 的滑程解释一次临时反悔。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -171,7 +207,7 @@
 <li><strong>清理。</strong> 零时长、元素被移除或过渡取消时，<a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/transitionend_event" target="_blank" rel="noopener noreferrer"><code>transitionend</code> 可能不触发</a>。若使用 Web Animations API，处理 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Animation/cancel" target="_blank" rel="noopener noreferrer"><code>cancel()</code> 使 <code>finished</code> 以 AbortError 拒绝</a> 的情况。只忽略预期的取消，保留其他异常。断开连接时清除指针捕获、监听器、定时器和逐帧回调。</li>
 <li><strong>性能。</strong> 移动用 <code>transform</code>，淡入淡出用 <code>opacity</code>。避免逐帧改变布局属性或反复测量、写入、再测量。颜色过渡可能触发重绘，只给必要区域指定属性。用性能面板确认，不在所有组件常驻 <code>will-change</code>。<a href="https://web.dev/articles/animations-guide" target="_blank" rel="noopener noreferrer">web.dev 动画性能指南</a></li>
 </ul>
-<h2 id="s5">手势、键盘和读屏</h2>
+<h2 id="s6">手势、键盘和读屏</h2>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
@@ -222,7 +258,7 @@
 </tr>
 </tbody></table></div>
 <p>Web Components 的宿主和内部交互元素应形成一个清晰的操作目标。检查实际可访问树，避免宿主与内部按钮各占一次 Tab。检查插槽文字是否提供名称，别假定跨 Shadow DOM 边界的 ID 引用一定有效。聚焦时一并检查 <code>document.activeElement</code> 和内部 <code>shadowRoot.activeElement</code>（开放模式）。</p>
-<h2 id="s6">浅色、深色与减弱动态</h2>
+<h2 id="s7">浅色、深色与减弱动态</h2>
 <ol>
 <li><strong>首帧就用正确主题。</strong> 应用可在样式前声明 <code>&lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot;&gt;</code>。优先采用用户显式选择，其次跟随系统，最后使用浅色。若保存选择，尽量在首次绘制前恢复，存储不可用时仍允许本次切换。将浏览器原生表单、滚动条使用的 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme" target="_blank" rel="noopener noreferrer">color-scheme</a> 与当前主题对齐。组件只消费所在范围的色彩值，避免导入一个控件就重写整页主题。</li>
 <li><strong>只在合适的时机跟随系统。</strong> 「跟随系统」模式使用 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme" target="_blank" rel="noopener noreferrer">prefers-color-scheme</a>。若脚本需要同步主题图标或状态，监听 <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/change_event" target="_blank" rel="noopener noreferrer">MediaQueryList 的 change</a>。手动选择后，系统改变不覆盖用户偏好。恢复跟随时立即重新取值。</li>
@@ -231,7 +267,7 @@
 <li><strong>尊重减弱动态。</strong> 开启 <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion" target="_blank" rel="noopener noreferrer">prefers-reduced-motion: reduce</a> 后，移除非必要位移、缩放、视差、惯性、旋转和自动平滑滚动。进行中的脚本动画一并停下并落到最新状态。加载中保留静态文字或进度，焦点、提示和键盘行为不变。组件在自己的 Shadow DOM 内响应偏好，避免全局重置影响宿主页面。<a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html" target="_blank" rel="noopener noreferrer">2.3.3 交互动效，AAA</a></li>
 <li><strong>静止也是一种状态。</strong> 装饰效果默认不循环。自动开始、持续超过 5 秒且和其他内容并列的非必要移动信息，需要可暂停、停止或隐藏。自动更新信息另有要求，没有 5 秒宽限。避免主动闪烁。<a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html" target="_blank" rel="noopener noreferrer">2.2.2 暂停、停止、隐藏，A</a> 与 <a href="https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html" target="_blank" rel="noopener noreferrer">2.3.1 闪光，A</a></li>
 </ol>
-<h2 id="s7">回归测试矩阵</h2>
+<h2 id="s8">回归测试矩阵</h2>
 <p>对已经提供的组件运行适用项。至少覆盖浅色和深色分别搭配普通动态与减弱动态，共四组。建议先在 Chromium、WebKit、Firefox 做交互测试，再用真实触屏和读屏软件复核手势、焦点与播报。动画中断测试要保留动态，避免仅用禁用动画的截图测试。以下是待执行用例。</p>
 <div data-table tabindex="0"><table>
 <thead>

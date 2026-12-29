@@ -1,0 +1,255 @@
+<h1>移动端交互</h1>
+<p>让手指能直接推动界面，也让只点一下、只用键盘的人完成同一件事。下面十个组件放在独立入口中。按需在浏览器注册，示例中的按钮、堆叠和图标来自主入口。</p>
+<pre><code class="language-js">import &#39;grow-ui&#39;
+import &#39;grow-ui/mobile&#39;
+</code></pre>
+<p>直接使用静态文件时按顺序加载 <code>grow-ui.js</code>、<code>mobile.js</code>。本组继承同一套主题变量。局部配色可在容器写 <code>data-grow-theme=&quot;dark&quot;</code> 或 <code>light</code>，跟随系统用 <code>system</code>。开启减弱动态后直接落位，主动拖动仍然跟手。</p>
+<ul>
+<li><strong>手势意图</strong>　先等指针移动约 6 CSS px，按位移较大的轴判断方向。横滑控件保留纵向滚页。刷新只在最近的滚动区域到顶后接管向下拉动。图片缩放和滚轮各有独立的手势区。</li>
+<li><strong>松手与反悔</strong>　位置判断参考最近的移动速度。停住再松手时忽略过期速度。被系统中断、拖动中按 Esc 或移除组件都应清除手势状态。面板关闭、确认选择和列表写入均不等动画播完。</li>
+<li><strong>数据和事件</strong>　序号从 0 开始，时长用毫秒，距离用 CSS px。复选、单选和普通开关见<a href="#api">主组件手册</a>。本组自定义事件冒泡并穿过开放的组件边界。用 <code>event.detail</code> 读事件参数，应用状态由宿主保存。</li>
+<li><strong>示例素材</strong>　文中图片地址表示调用方提供的静态资源，可换成自己的图片。说明性图片需要准确的替代文字。</li>
+</ul>
+<h2 id="carousel">grow-carousel · 轮播</h2>
+<p>适合浏览几张相关照片。默认手动切换。用户按方向键或直接触摸翻页后，开启过的自动播放会暂停，需要主动恢复。</p>
+<pre><code class="language-html">&lt;grow-carousel label=&quot;自然光影&quot; index=&quot;0&quot;&gt;
+  &lt;img src=&quot;./assets/aurora.webp&quot; alt=&quot;山脉上方的极光&quot; /&gt;
+  &lt;img src=&quot;./assets/tide.webp&quot; alt=&quot;翻卷的浪花&quot; /&gt;
+  &lt;img src=&quot;./assets/dune.webp&quot; alt=&quot;落日下的沙丘&quot; /&gt;
+&lt;/grow-carousel&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>label</code>、<code>index</code>、只读 <code>count</code></td>
+<td>区域名称、当前序号、默认插槽中的直属元素数量。直接写 <code>index</code> 超出范围时按边界读取</td>
+</tr>
+<tr>
+<td><code>autoplay</code>、<code>interval</code>、<code>paused</code></td>
+<td>可选自动播放，默认间隔 5000，最短间隔 1500。播放按钮在自动模式下出现</td>
+</tr>
+<tr>
+<td><code>next()</code>、<code>previous()</code>、<code>goTo(i)</code></td>
+<td>循环翻页，可从最后一张继续到第一张。不会复制带有事件或 ID 的内容</td>
+</tr>
+<tr>
+<td><code>play()</code>、<code>pause()</code></td>
+<td>主动开启或暂停。悬停、离屏、标签页隐藏时停止计时，减弱动态时不自动换图</td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td><code>detail.index</code> 指向新页，<code>detail.source</code> 为 <code>manual</code> 或 <code>autoplay</code>。直接设置属性不派发此事件</td>
+</tr>
+</tbody></table></div>
+<p>可用左右键、Home、End、前后按钮。两至三张图时还可点圆点，更多图片时改为数字位置，避免小屏堆满控件。当前项以外的内容临时设为 <code>inert</code>，移出轮播时还原。图片默认按 16∶10 裁切，可设置 <code>--grow-carousel-ratio</code>。需要逐项核对的条款、付款信息或长表单应完整呈现。</p>
+<p><strong>设计依据</strong>　<a href="#notes-11">第 015、019 期</a>强调同一对象的连续移动。跨首尾时暂时平移边缘那一项，视觉上只走相邻的一步。</p>
+<h2 id="swipe-action">grow-swipe-action · 侧滑操作</h2>
+<p>在一行旁边放归档、收藏等动作。左滑或按更多按钮展开。界面语言为从右到左时，展开方向随之镜像。</p>
+<pre><code class="language-html">&lt;grow-swipe-action&gt;
+  旅行手记
+  &lt;grow-button slot=&quot;actions&quot; value=&quot;save&quot;&gt;收藏&lt;/grow-button&gt;
+&lt;/grow-swipe-action&gt;
+</code></pre>
+<pre><code class="language-js">const row = document.querySelector(&#39;grow-swipe-action&#39;)
+row.addEventListener(&#39;action&#39;, (event) =&gt; {
+  console.log(event.detail.value)
+})
+</code></pre>
+<ul>
+<li><code>open</code> 控制展开，<code>disabled</code> 禁用并收起。可调用 <code>reveal()</code>、<code>close()</code>。通过交互或方法切换时，<code>toggle.detail.open</code> 返回结果。</li>
+<li>默认插槽放一行内容。<code>actions</code> 插槽支持一个或多个带 <code>value</code> 的 <code>grow-button</code>、按钮或链接。建议只放一至两个高频操作。</li>
+<li>松手只决定是否露出操作。点选才派发 <code>action</code>，提供 <code>detail.value</code>、<code>item</code>、<code>index</code>。在事件上调用 <code>preventDefault()</code> 可让操作区保持打开。</li>
+<li>键盘打开后聚焦第一个可用操作。左右键移焦，Esc 收起。按下其他行或焦点移出也会收起。</li>
+</ul>
+<p><strong>设计依据</strong>　参考<a href="#notes-01">第 005 期</a>的跟手、释放和取消，以及<a href="#notes-11">第 014、016 期</a>的移除与撤回。不要仅凭滑动距离执行永久删除。</p>
+<h2 id="pull-refresh">grow-pull-refresh · 下拉刷新</h2>
+<p>在内容顶部下拉到「松开刷新」再释放，或直接点刷新按钮。往上滑和从列表中间往下滑仍由浏览器滚动。适合有明确滚动边界的动态列表。</p>
+<pre><code class="language-html">&lt;grow-pull-refresh threshold=&quot;72&quot;&gt;
+  &lt;p&gt;尚未同步&lt;/p&gt;
+&lt;/grow-pull-refresh&gt;
+</code></pre>
+<pre><code class="language-js">const feed = document.querySelector(&#39;grow-pull-refresh&#39;)
+feed.addEventListener(&#39;refresh&#39;, async ({ detail }) =&gt; {
+  const { signal, finish } = detail
+  try {
+    const response = await fetch(&#39;/feed/summary&#39;, { signal })
+    if (!response.ok) throw new Error()
+    const text = await response.text()
+    if (!signal.aborted) feed.querySelector(&#39;p&#39;).textContent = text
+    finish()
+  } catch {
+    finish({ error: &#39;刷新失败，原内容已保留&#39; })
+  }
+})
+</code></pre>
+<p><code>threshold</code> 默认 72，范围 40–200，按手指距离计算。界面位移随距离增加逐渐收紧。<code>refresh()</code> 返回本次是否启动，<code>refreshing</code> 和 <code>loading</code> 表示忙碌，<code>error</code> 保存失败文字。<code>disabled</code> 停止接收请求。</p>
+<p>刷新与加载更多共用一套约定。组件负责交互和状态，应用负责请求和更新 DOM。监听相应事件并调用其 <code>detail.finish()</code>，失败时传入 <code>{ error }</code>。忙碌时忽略重复请求。<code>reset()</code>、禁用或移除会中断本次 <code>detail.signal</code>，旧回调无法结束新请求。实例上的 <code>finish()</code> 只操作当前请求，异步流程优先使用事件提供的回调。接入原生 WebView 时，同一滚动区域由宿主或网页一方负责下拉刷新，避免触发两次。</p>
+<p><strong>设计依据</strong>　沿用<a href="#notes-11">第 017 期</a>的等待反馈和<a href="#notes-20">第 023 期</a>的移动浏览器边界。请求进行中保留原内容，不清屏。</p>
+<h2 id="sheet">grow-sheet · 滑动面板</h2>
+<p>用于查看详情或调整一组设置。默认从下方展开。传 <code>placement=&quot;left&quot;</code> 或 <code>&quot;right&quot;</code> 可从相应物理边缘打开侧边抽屉。</p>
+<pre><code class="language-html">&lt;grow-button id=&quot;playback&quot;&gt;播放偏好&lt;/grow-button&gt;
+&lt;grow-sheet heading=&quot;播放偏好&quot;&gt;
+  &lt;grow-switch checked&gt;连续播放&lt;/grow-switch&gt;
+  &lt;grow-button slot=&quot;footer&quot;&gt;完成&lt;/grow-button&gt;
+&lt;/grow-sheet&gt;
+</code></pre>
+<pre><code class="language-js">const sheet = document.querySelector(&#39;grow-sheet&#39;)
+document.querySelector(&#39;#playback&#39;).onclick = () =&gt; sheet.showModal()
+sheet.querySelector(&#39;[slot=footer]&#39;).onclick = () =&gt; sheet.close(&#39;done&#39;)
+</code></pre>
+<ul>
+<li><code>heading</code> 给原生对话框命名。<code>open</code> 与 <code>showModal()</code> 控制打开，<code>close(value)</code> 完成，<code>cancel()</code> 发起可阻止的取消。关闭后可读 <code>returnValue</code> 或 <code>close.detail.returnValue</code>。</li>
+<li>默认插槽放可滚动正文，<code>footer</code> 放动作。拖动 <code>handle</code> 把手或标题向原来的边缘释放才尝试关闭。点击遮罩、关闭按钮或按 Esc 也会触发 <code>cancel</code>，有未保存内容时调用 <code>event.preventDefault()</code> 留在原处。</li>
+<li>底部、侧边、操作菜单和滚轮共用原生模态层、滚动锁、焦点循环与还原。打开时背景无法操作。若任务要求同时操作底下的表格，请用页面内并排布局。输入特别多、需要分享独立链接的流程更适合单页。</li>
+</ul>
+<p><strong>设计依据</strong>　<a href="#notes-01">第 009 期</a>用于选型，<a href="#notes-20">第 026 期</a>用于限高和避让，<a href="#notes-27">第 027 期</a>用于确定入场方向。</p>
+<h2 id="action-sheet">grow-action-sheet · 操作菜单</h2>
+<p>同一对象有少量平级动作时，用操作菜单逐行列出。保留取消入口，把不可逆操作交给单独的确认步骤。</p>
+<pre><code class="language-html">&lt;grow-button id=&quot;more&quot;&gt;更多&lt;/grow-button&gt;
+&lt;grow-action-sheet heading=&quot;旅行相册&quot;&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;save&quot;&gt;收藏&lt;/grow-button&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;share&quot;&gt;分享&lt;/grow-button&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;unpin&quot; data-danger&gt;取消置顶&lt;/grow-button&gt;
+&lt;/grow-action-sheet&gt;
+</code></pre>
+<pre><code class="language-js">const menu = document.querySelector(&#39;grow-action-sheet&#39;)
+document.querySelector(&#39;#more&#39;).onclick = () =&gt; menu.showModal()
+menu.addEventListener(&#39;select&#39;, (event) =&gt; {
+  console.log(event.detail.value)
+})
+</code></pre>
+<p>继承滑动面板接口。默认插槽直接放 <code>grow-button</code>、普通按钮或链接，<code>value</code> 取稳定标识。上下键、Home、End 在可用操作间移动焦点。禁用项不能执行。<code>select.detail</code> 含 <code>value</code>、<code>index</code>、<code>item</code>。选中后关闭并把标识写入 <code>returnValue</code>。阻止 <code>select</code> 的默认行为时，面板保留，不自动跟随链接。<code>data-danger</code> 只提供视觉区分，名称仍须说明后果。若自定义 <code>footer</code>，记得保留退出路径。</p>
+<p><strong>设计依据</strong>　遵循<a href="#notes-01">第 009 期</a>的影响范围判断。收藏和分享属于动作，单项偏好另用滚轮或单选控件。</p>
+<h2 id="tab-bar">grow-tab-bar · 底部导航</h2>
+<p>用于三至五个稳定目的地。默认显示在所放的容器中。可写 <code>sticky</code> 在最近滚动区域底端吸附，并预留系统安全区。</p>
+<pre><code class="language-html">&lt;grow-tab-bar label=&quot;相册导航&quot; value=&quot;photos&quot;&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;photos&quot;&gt;照片&lt;/grow-button&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;saved&quot;&gt;收藏&lt;/grow-button&gt;
+  &lt;grow-button variant=&quot;ghost&quot; value=&quot;me&quot;&gt;我的&lt;/grow-button&gt;
+&lt;/grow-tab-bar&gt;
+</code></pre>
+<p><code>label</code> 命名导航，<code>value</code> 表示当前目的地。当前项具有 <code>aria-current=&quot;page&quot;</code>。方向键、Home、End 仅移动焦点，回车才进入。按钮禁用时会被跳过。<code>change.detail</code> 提供 <code>value</code>、<code>index</code>、<code>item</code>。使用真实地址时可给导航项加 <code>href</code>。应用处理路由和浏览器返回，再把当前目的地写回 <code>value</code>，避免把页面切换误当作表单单选。</p>
+<p><strong>设计依据</strong>　参考<a href="#notes-20">第 023 期</a>的移动栏与点击区域、<a href="#notes-11">第 015 期</a>的连续性。选中标记移动，图标与文字保留位置。狭窄时导航内部允许横向滚动。</p>
+<h2 id="image-viewer">grow-image-viewer · 大图预览</h2>
+<p>从缩略图进入模态预览，沿图集前后浏览。只在预览画布内处理双指缩放和拖移，工具栏与页面其余位置不接管相同手势。</p>
+<pre><code class="language-html">&lt;grow-button id=&quot;cover&quot;&gt;查看海浪&lt;/grow-button&gt;
+&lt;grow-image-viewer heading=&quot;自然光影&quot;&gt;
+  &lt;img src=&quot;./assets/aurora.webp&quot; alt=&quot;极光&quot; /&gt;
+  &lt;img src=&quot;./assets/tide.webp&quot; alt=&quot;海浪&quot; /&gt;
+&lt;/grow-image-viewer&gt;
+</code></pre>
+<pre><code class="language-js">const viewer = document.querySelector(&#39;grow-image-viewer&#39;)
+document.querySelector(&#39;#cover&#39;).onclick = () =&gt; viewer.showModal(1)
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>接口与行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>打开</td>
+<td><code>showModal(i)</code>、<code>open</code>、<code>index</code>，只读 <code>count</code>。直属 <code>img</code> 用 <code>alt</code> 提供说明，<code>data-full</code> 可指定高清版本</td>
+</tr>
+<tr>
+<td>切换</td>
+<td><code>previous()</code>、<code>next()</code>、前后按钮、PageUp、PageDown。原始大小时还可左右滑动或按左右键。变更事件为 <code>change.detail.index</code></td>
+</tr>
+<tr>
+<td>缩放</td>
+<td>双指、双击、加减按钮或键盘加减号。调用 <code>zoomTo(2)</code> 放大两倍。只读 <code>scale</code> 范围 1–4。按 0 或点击百分比复位</td>
+</tr>
+<tr>
+<td>查看边缘</td>
+<td>放大后拖动或按四个方向键平移，位置限制在可见图像范围。切图后自动复位</td>
+</tr>
+<tr>
+<td>退出</td>
+<td>关闭按钮、Esc、<code>cancel()</code> 或 <code>close()</code>，焦点回到原触发控件</td>
+</tr>
+</tbody></table></div>
+<p>图像说明和位置独立显示。加载失败可切到相邻图片或关闭。请提供适合屏幕显示的资源，超大原片另设下载途径。</p>
+<p><strong>设计依据</strong>　依照<a href="#notes-11">第 015 期</a>保留来源和返回路径，依照<a href="#notes-27">第 028 期</a>预留稳定的图框。</p>
+<h2 id="picker">grow-picker · 滚轮选择</h2>
+<p>把暂选和提交分开。适合时间间隔、尺寸等有序且易于比较的短标签。</p>
+<pre><code class="language-html">&lt;grow-button id=&quot;choose&quot;&gt;选择提醒时间&lt;/grow-button&gt;
+&lt;grow-picker heading=&quot;提前提醒&quot; name=&quot;minutes&quot; value=&quot;10&quot;&gt;
+  &lt;option value=&quot;0&quot;&gt;准时提醒&lt;/option&gt;
+  &lt;option value=&quot;5&quot;&gt;提前 5 分钟&lt;/option&gt;
+  &lt;option value=&quot;10&quot;&gt;提前 10 分钟&lt;/option&gt;
+  &lt;option value=&quot;30&quot;&gt;提前 30 分钟&lt;/option&gt;
+&lt;/grow-picker&gt;
+</code></pre>
+<pre><code class="language-js">const picker = document.querySelector(&#39;grow-picker&#39;)
+document.querySelector(&#39;#choose&#39;).onclick = () =&gt; picker.showModal()
+picker.addEventListener(&#39;change&#39;, () =&gt; console.log(picker.value))
+</code></pre>
+<ul>
+<li>继承滑动面板。直接放带唯一 <code>value</code> 的 <code>option</code>。未指定值时优先取 <code>selected</code>，再取首个可用项。禁用项跳过，隐藏项不参与显示。</li>
+<li>拖动、点行、滚轮、上下按钮、方向键、PageUp、PageDown、Home、End 只改变 <code>draftValue</code>，通过 <code>input.detail.value</code> 报告候选值。每行 44 px，释放时根据速度投影，最多额外移动约三行。</li>
+<li>按回车、确认按钮或调用 <code>confirm()</code> 才更新 <code>value</code>。只有结果改变才派发 <code>change</code>。取消恢复原值。设置 <code>disabled</code> 时不可打开。</li>
+<li>放在表单中并设置 <code>name</code> 后，支持表单关联的浏览器会提交已确认的值。可从 <code>form</code> 访问关联表单。重置会恢复初始选择。复杂筛选、数百条候选值更适合可搜索列表。</li>
+</ul>
+<p><strong>设计依据</strong>　<a href="#notes-20">第 020 期</a>区分即时生效和最终确认。滚轮用中线说明待选项，取消不会把经过的值写进表单。</p>
+<h2 id="infinite-list">grow-infinite-list · 加载更多</h2>
+<p>适合浏览型内容。默认保留「加载更多」按钮。需要自动追加时，先决定读者是否还得访问列表下面的内容。</p>
+<pre><code class="language-html">&lt;grow-infinite-list auto-limit=&quot;2&quot; batch-size=&quot;2&quot;&gt;
+  &lt;grow-card&gt;第一条动态&lt;/grow-card&gt;
+&lt;/grow-infinite-list&gt;
+</code></pre>
+<pre><code class="language-js">const list = document.querySelector(&#39;grow-infinite-list&#39;)
+const pending = [&#39;湖边&#39;, &#39;原野&#39;, &#39;城市&#39;, &#39;海岸&#39;, &#39;山脊&#39;, &#39;树影&#39;]
+list.addEventListener(&#39;load&#39;, ({ detail }) =&gt; {
+  for (const title of pending.splice(0, 2)) {
+    const card = document.createElement(&#39;grow-card&#39;)
+    card.textContent = title
+    list.append(card)
+  }
+  detail.finish({ done: !pending.length })
+})
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>auto-limit</code> / <code>autoLimit</code></td>
+<td>默认 0，仅点按。正整数限制自动追加的批次。页面有页脚时推荐 2。仅没有页脚的纯信息流考虑 -1</td>
+</tr>
+<tr>
+<td><code>distance</code>、<code>batch-size</code> / <code>batchSize</code></td>
+<td>默认提前约 480 px 请求，可调 0–2000。已知批量时在按钮上写明数量</td>
+</tr>
+<tr>
+<td><code>load()</code>、<code>loading</code>、<code>disabled</code></td>
+<td>一次只发出一个请求。方法返回是否成功启动，禁用期间不请求</td>
+</tr>
+<tr>
+<td><code>load.detail</code></td>
+<td><code>manual</code> 指示本次是否手动发起。用 <code>signal</code> 配合取消。追加直属条目后调用 <code>finish()</code>。返回最后一批时传 <code>{ done: true }</code></td>
+</tr>
+<tr>
+<td><code>error</code>、<code>done</code>、<code>reset()</code></td>
+<td>失败时调用 <code>finish({ error: &#39;请求失败&#39; })</code>，保留已有内容和重试入口。结束时区分「暂无内容」和「已到底」。重置清除请求与计数，已有内容由应用决定是否保留</td>
+</tr>
+</tbody></table></div>
+<p>自动加载时不要抢焦点。点按加载后，在焦点仍属于本次操作时移到首个新增项，并报告新增数量。新记录应作为列表的直属元素追加。服务端游标、防重、返回位置与长列表虚拟化由应用处理。若首屏立即自动加载，请在组件连接时绑定好事件，或绑定完成后再设置 <code>autoLimit</code>。</p>
+<p><strong>设计依据</strong>　<a href="https://vibedesign.tips/zh/037-long-lists/" target="_blank" rel="noopener noreferrer">第 037 期的长列表比较</a>提醒我们优先保证页脚可达。订单、对账等必须重现固定页的任务应使用分页。</p>
+<h2 id="back-top">grow-back-top · 回到顶部</h2>
+<p>只回到指定阅读区的开头，避免误跳到整个页面顶部。</p>
+<pre><code class="language-html">&lt;section tabindex=&quot;0&quot; aria-label=&quot;阅读列表&quot; style=&quot;height:220px;overflow:auto&quot;&gt;
+  &lt;div style=&quot;min-height:600px&quot;&gt;这里放长内容&lt;/div&gt;
+  &lt;grow-back-top threshold=&quot;120&quot;&gt;&lt;/grow-back-top&gt;
+&lt;/section&gt;
+</code></pre>
+<p>默认找最近的纵向滚动容器，没有时使用页面。<code>target</code> 可显式指定同一个 DOM 根中的元素 ID。目标不存在时按钮隐藏。<code>threshold</code> 默认 320，值为 0 时始终显示。按钮随容器吸附，不使用覆盖全站的固定层。调用 <code>back()</code> 或激活按钮回到顶部，键盘操作时焦点交还阅读区。减弱动态时直接定位。</p>
+<p><strong>设计依据</strong>　<a href="#notes-27">第 032 期</a>强调位置感，<a href="https://vibedesign.tips/zh/037-long-lists/" target="_blank" rel="noopener noreferrer">第 037 期</a>强调返回原位。主动回顶和浏览器返回属于不同意图，页面恢复时不要自动调用 <code>back()</code>。</p>

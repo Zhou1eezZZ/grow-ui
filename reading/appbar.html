@@ -1,0 +1,195 @@
+<h1>移动导航与操作</h1>
+<p>将 <code>appbar.js</code> 放到页面旁，通过浏览器 ES 模块加载。已安装项目归档的应用也可以写 <code>import &#39;grow-ui/appbar&#39;</code>。本组提供顶部导航、悬浮操作、分享面板和数值输入。每个示例都可独立运行，组件使用内置线性图标和公共主题令牌。</p>
+<p>布尔特性以存在为真，关闭时移除对应特性，或对 JS 属性赋 <code>false</code>。下文事件都冒泡并可跨过 Shadow DOM。示例只修改页面状态，不会跳到上一页、调用系统分享、发送消息或进行交易。</p>
+<h2 id="nav-bar">grow-nav-bar · 顶部导航栏</h2>
+<pre><code class="language-html">&lt;grow-nav-bar id=&quot;nav&quot; back heading=&quot;我的歌单&quot;&gt;
+  &lt;span slot=&quot;end&quot;&gt;12 首&lt;/span&gt;
+&lt;/grow-nav-bar&gt;
+&lt;output id=&quot;route&quot;&gt;正在查看歌单&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./appbar.js&#39;
+  const nav = document.querySelector(&#39;#nav&#39;)
+  nav.addEventListener(&#39;back&#39;, () =&gt; {
+    document.querySelector(&#39;#route&#39;).textContent = &#39;已收到返回请求&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>heading</code>、默认插槽</td>
+<td>标题。默认插槽内的可见文字优先。长标题保留完整文本，视觉上按可用宽度省略</td>
+</tr>
+<tr>
+<td><code>start</code>、<code>end</code> 插槽</td>
+<td>放置起始端与末端的操作或文字。内置返回按钮位于 <code>start</code> 内容之前。布局随文字方向镜像</td>
+</tr>
+<tr>
+<td><code>back</code>、<code>back-label</code></td>
+<td>显示内置返回按钮，默认可访问名称为“返回”。<code>disabled</code> 只禁用这个按钮，插槽里的操作由应用管理</td>
+</tr>
+<tr>
+<td><code>back</code> 事件、<code>.requestBack()</code></td>
+<td>点按或调用方法触发可取消事件。是否切换页面、关闭面板或先确认未保存内容由应用决定</td>
+</tr>
+<tr>
+<td><code>sticky</code>、<code>safe</code></td>
+<td><code>sticky</code> 让标题栏贴住所在滚动区域顶部，支持 <code>--grow-nav-top</code> 偏移。<code>safe</code> 额外考虑设备顶部和两侧安全区</td>
+</tr>
+<tr>
+<td><code>label</code>、<code>.focus()</code></td>
+<td><code>label</code> 给导航区域命名，<code>.focus()</code> 聚焦已启用的内置返回按钮</td>
+</tr>
+</tbody></table></div>
+<p>标题左右都预留较宽一侧所需的距离，两端按钮宽度不同也能保持真正居中。如果中间剩余空间不足，标题会单独排在下一行。样式部件为 <code>bar</code>、<code>start</code>、<code>title</code>、<code>end</code>、<code>back</code>。安全区建议见<a href="#notes-20">移动适配笔记</a>。</p>
+<h2 id="fab">grow-fab · 悬浮操作按钮</h2>
+<pre><code class="language-html">&lt;section style=&quot;max-height: 240px; overflow: auto&quot;&gt;
+  &lt;p&gt;今天想记录什么？&lt;/p&gt;
+  &lt;output id=&quot;picked&quot;&gt;可以添加文字或照片。&lt;/output&gt;
+  &lt;grow-fab
+    id=&quot;add&quot;
+    label=&quot;添加记录&quot;
+    actions=&#39;[{&quot;value&quot;:&quot;note&quot;,&quot;label&quot;:&quot;写笔记&quot;,&quot;icon&quot;:&quot;edit&quot;},{&quot;value&quot;:&quot;photo&quot;,&quot;label&quot;:&quot;添加照片&quot;,&quot;icon&quot;:&quot;photo&quot;}]&#39;
+  &gt;
+  &lt;/grow-fab&gt;
+&lt;/section&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./appbar.js&#39;
+  const fab = document.querySelector(&#39;#add&#39;)
+  fab.addEventListener(&#39;action&#39;, (event) =&gt; {
+    document.querySelector(&#39;#picked&#39;).textContent = &#39;已选择 &#39; + event.detail.label
+  })
+&lt;/script&gt;
+</code></pre>
+<p>把组件放在滚动容器的<strong>最后一个子项</strong>。默认贴住容器底部，自身占用布局空间。滚到末尾时最后一条内容可以完整出现在按钮上方。嵌在普通卡片中时，使用 <code>inline</code> 让组件随内容一起排列。</p>
+<ul>
+<li>没有配置动作时，按钮触发 <code>activate</code>。提供 <code>actions</code> 后，按钮控制展开和收起。<code>label</code> 是触发器的可访问名称，默认“新建”。</li>
+<li><code>.open</code>、<code>.show()</code>、<code>.close()</code>、<code>.toggle()</code> 控制展开状态。<code>toggle</code> 事件的 <code>detail.open</code> 给出当前结果。<code>disabled</code> 禁用并收起。<code>.focus()</code> 和 <code>.click()</code> 操作主按钮。</li>
+<li>键盘激活时聚焦第一项可用操作。方向键、Home 和 End 负责移焦，Enter 或空格激活。Esc 收起并将焦点还给主按钮。点到组件外或将焦点移出时自动收起，保留外部焦点。</li>
+</ul>
+<p><strong>与分享面板共用的动作格式</strong></p>
+<p><code>actions</code> 接受 JSON 数组，也可以给 <code>.actions</code> 赋对象数组。每项提供 <code>value</code>、<code>label</code>，可选 <code>icon</code>、<code>disabled</code>。请使用稳定、唯一的字符串值。读取数组会得到副本，修改选项后要把新数组赋回。</p>
+<p>可用图标有 <code>plus</code>、<code>edit</code>、<code>camera</code>、<code>photo</code>、<code>scan</code>、<code>link</code>、<code>copy</code>、<code>message</code>、<code>save</code>、<code>download</code>、<code>more</code>、<code>back</code>、<code>close</code>、<code>delete</code> 和 <code>done</code>。未知名称回退到 <code>more</code>。</p>
+<p>用户激活选项时，<code>action</code> 事件提供 <code>detail.value</code>、<code>label</code>、<code>icon</code>、<code>disabled</code> 和从 0 开始的 <code>index</code>。默认选中后收起。需要保留操作区时，在监听器中调用 <code>event.preventDefault()</code>。</p>
+<h2 id="share-sheet">grow-share-sheet · 分享面板</h2>
+<pre><code class="language-html">&lt;grow-button id=&quot;openPreview&quot;&gt;分享预览&lt;/grow-button&gt;
+&lt;grow-share-sheet id=&quot;sheet&quot; heading=&quot;分享歌单&quot;&gt; 山间清晨 · 12 首歌曲 &lt;/grow-share-sheet&gt;
+&lt;output id=&quot;preview&quot;&gt;请选一种方式&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./grow-ui.js&#39;
+  import &#39;./appbar.js&#39;
+
+  const sheet = document.querySelector(&#39;#sheet&#39;)
+  sheet.actions = [
+    { value: &#39;link&#39;, label: &#39;链接&#39;, icon: &#39;link&#39; },
+    { value: &#39;poster&#39;, label: &#39;海报&#39;, icon: &#39;photo&#39; },
+    { value: &#39;save&#39;, label: &#39;书签&#39;, icon: &#39;save&#39; }
+  ]
+  document.querySelector(&#39;#openPreview&#39;).onclick = () =&gt; sheet.showModal()
+  sheet.addEventListener(&#39;action&#39;, (event) =&gt; {
+    document.querySelector(&#39;#preview&#39;).textContent = &#39;本地预览 · &#39; + event.detail.label
+  })
+&lt;/script&gt;
+</code></pre>
+<p>示例中的 <code>grow-button</code> 来自主入口，也可以换成应用已有的触发按钮。面板只展示应用提供的选项并报告选择。复制、保存和对外分享都需要应用明确实现。默认插槽适合放待分享内容的短摘要，交互操作放入 <code>actions</code>。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>heading</code>、<code>label</code>、<code>cancel-label</code></td>
+<td>分别设置面板标题、动作组的可访问名称、取消按钮文字</td>
+</tr>
+<tr>
+<td><code>.open</code>、<code>.show()</code>、<code>.showModal()</code></td>
+<td>使用原生模态对话框打开。打开后触发 <code>grow-open</code> 并将焦点移到首个可用操作。<code>disabled</code> 阻止打开</td>
+</tr>
+<tr>
+<td><code>action</code>、<code>.close(value = &#39;&#39;)</code></td>
+<td>点选后默认使用动作值关闭。调用 <code>.close()</code> 可主动结束。只读的 <code>.returnValue</code> 在下一次打开时清空</td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td>Esc、取消按钮或直接点遮罩发起取消。调用 <code>preventDefault()</code> 可保留面板</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td>关闭后通过 <code>event.detail.returnValue</code> 读取结果。卸载组件会清理滚动锁，不额外派发关闭事件</td>
+</tr>
+</tbody></table></div>
+<p>方向键可在可用操作之间循环，Tab 和 Shift + Tab 保持焦点在面板内。面板从下方进入，保留底部安全区。低矮屏幕可在面板内滚动。参考<a href="#motion-guide">浮层选择与焦点</a>。</p>
+<h2 id="keypad">grow-keypad · 数字键盘</h2>
+<pre><code class="language-html">&lt;form id=&quot;record&quot;&gt;
+  &lt;grow-keypad
+    label=&quot;本次支出&quot;
+    prefix=&quot;¥&quot;
+    name=&quot;amount&quot;
+    min=&quot;0.01&quot;
+    max=&quot;500&quot;
+    precision=&quot;2&quot;
+    required
+    done-label=&quot;记下&quot;
+    hint=&quot;每笔最多 500 元&quot;
+  &gt;&lt;/grow-keypad&gt;
+&lt;/form&gt;
+&lt;output id=&quot;receipt&quot;&gt;仅在本页记录&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./appbar.js&#39;
+  const keypad = document.querySelector(&#39;grow-keypad&#39;)
+  keypad.addEventListener(&#39;done&#39;, (event) =&gt; {
+    document.querySelector(&#39;#receipt&#39;).textContent = &#39;本地记录 · ¥&#39; + event.detail.value
+  })
+&lt;/script&gt;
+</code></pre>
+<p>用于输入非负金额和数量。输入框可选择文字并在光标处编辑。以零开头的编码、自动填充和验证码请使用<a href="#forms">验证码输入</a>。本组件不会提交订单或发起付款。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>value</code>、<code>.value</code>、<code>.valueAsNumber</code></td>
+<td>HTML 特性提供初值，当前值为十进制字符串，保留编辑中的小数点和末尾的零。数字属性在空值时读作 <code>NaN</code></td>
+</tr>
+<tr>
+<td><code>precision</code></td>
+<td>最多保留的小数位数，默认为 2，范围 0–6。设为 0 时隐藏小数点，适合件数。整数与小数部分合计最多 15 位数字</td>
+</tr>
+<tr>
+<td><code>min</code>、<code>max</code></td>
+<td>最小值默认为 0，默认不设上限。输入越界时保留数值供修正，完成按钮停用。超出精度的追加按键不会改变已有数字</td>
+</tr>
+<tr>
+<td><code>label</code>、<code>prefix</code>、<code>suffix</code>、<code>hint</code></td>
+<td>设置可见标签、前缀、单位、辅助说明。前缀和单位不会写入表单</td>
+</tr>
+<tr>
+<td><code>done-label</code>、<code>.doneLabel</code></td>
+<td>完成按钮的文字，默认“完成”</td>
+</tr>
+<tr>
+<td><code>.press(key)</code></td>
+<td>模拟键盘操作，支持 <code>&#39;0&#39;</code> 至 <code>&#39;9&#39;</code>、<code>&#39;.&#39;</code>、<code>&#39;backspace&#39;</code>、<code>&#39;clear&#39;</code>、<code>&#39;done&#39;</code></td>
+</tr>
+<tr>
+<td><code>.clear()</code>、<code>.done()</code></td>
+<td>前者静默清空，后者尝试确认有效的非空值。确认成功返回 <code>true</code>，被阻止或校验失败返回 <code>false</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>编辑与确认</strong></p>
+<ol>
+<li>每次有效编辑立即触发 <code>input</code>。按退格删除选区或光标前一位，Home 和 End 到首尾。Esc 撤销本轮编辑并恢复上次确认值。</li>
+<li>点完成按钮或在数值框按 Enter 时触发可取消的 <code>done</code>。事件的 <code>detail.value</code> 是去掉末尾单独小数点的字符串，<code>detail.valueAsNumber</code> 是对应数值。调用 <code>event.preventDefault()</code> 可暂缓确认。</li>
+<li>默认确认成功且结果有变动时触发 <code>change</code>。应用按需执行后续处理。确认动作本身不会触发外层表单提交。</li>
+</ol>
+<p>支持原生 <code>form</code> 关联、<code>name</code>、<code>required</code>、<code>disabled</code> 与 <code>form.reset()</code>。表单读取当前编辑值，校验状态可通过 <code>.validity</code>、<code>.checkValidity()</code> 和 <code>.reportValidity()</code> 获取。设置 <code>error</code> 或调用 <code>.setCustomValidity(message)</code> 可阻止确认，传空字符串清除。应用直接写入 <code>.value</code> 或重置表单不会触发操作事件。</p>

@@ -1,0 +1,182 @@
+<h1>日期与筛选</h1>
+<p>将 <code>pickers.js</code> 放在示例页面旁，即可独立使用这五种控件。安装项目归档后，打包工具也可通过 <code>import &#39;grow-ui/pickers&#39;</code> 加载。要调起设备的原生日期或时间面板，参见<a href="#forms">表单与输入</a>。</p>
+<p>这些控件可配合原生表单使用。<code>name</code> 指定提交字段，<code>value</code> 设置初值，<code>.value</code> 读写当前字符串。通过属性赋值及 <code>form.reset()</code> 更新状态时不额外派发操作事件。通用接口如下。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>接口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标签、说明与错误提示</td>
+<td><code>label</code>、<code>aria-label</code>、<code>hint</code>、<code>error</code>。传空字符串清除自定义错误</td>
+</tr>
+<tr>
+<td>限制编辑</td>
+<td><code>disabled</code>、<code>readonly</code>、<code>required</code>。JS 使用 <code>.disabled</code>、<code>.readOnly</code>、<code>.required</code>。禁用控件不提交</td>
+</tr>
+<tr>
+<td>表单与焦点</td>
+<td><code>.form</code>、<code>.labels</code>、<code>.focus()</code>、<code>.blur()</code>。可通过 <code>form</code> 特性指定外部表单 ID</td>
+</tr>
+<tr>
+<td>约束校验</td>
+<td><code>.validity</code>、<code>.validationMessage</code>、<code>.willValidate</code>、<code>.checkValidity()</code>、<code>.reportValidity()</code>、<code>.setCustomValidity(message)</code></td>
+</tr>
+<tr>
+<td>状态事件</td>
+<td><code>input</code> 与 <code>change</code> 冒泡并跨越 Shadow DOM。直接监听控件时从 <code>event.currentTarget</code> 读取当前状态</td>
+</tr>
+</tbody></table></div>
+<h2 id="calendar">grow-calendar · 月历与日期区间</h2>
+<pre><code class="language-html">&lt;grow-calendar
+  id=&quot;stay&quot;
+  label=&quot;入住与离店日期&quot;
+  name=&quot;stay&quot;
+  mode=&quot;range&quot;
+  required
+  min=&quot;2027-03-01&quot;
+  max=&quot;2027-05-31&quot;
+  month=&quot;2027-03&quot;
+&gt;&lt;/grow-calendar&gt;
+&lt;output id=&quot;nights&quot; aria-live=&quot;polite&quot;&gt;请选择入住日期&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./pickers.js&#39;
+  const stay = document.querySelector(&#39;#stay&#39;)
+  stay.addEventListener(&#39;input&#39;, () =&gt; {
+    const message = !stay.start
+      ? &#39;请选择入住日期&#39;
+      : !stay.complete
+        ? &#39;请选择离店日期&#39;
+        : stay.days &gt; 0
+          ? &#39;共 &#39; + stay.days + &#39; 晚&#39;
+          : &#39;住宿至少需要一晚&#39;
+    document.querySelector(&#39;#nights&#39;).textContent = message
+  })
+&lt;/script&gt;
+</code></pre>
+<p>默认单日模式选一次即可。<code>mode=&quot;range&quot;</code> 先选一端，再选另一端，控件会按日期顺序排列。选齐后再次点按任意日期可重新开始。允许首尾同一天，若产品要求至少住一晚，请额外检查 <code>days &gt; 0</code>。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>value</code></td>
+<td>单日用 <code>YYYY-MM-DD</code>，区间用 <code>YYYY-MM-DD/YYYY-MM-DD</code>。区间只选一端时，当前值暂为该日期，表单暂不提交此字段</td>
+</tr>
+<tr>
+<td><code>min</code>、<code>max</code></td>
+<td>最早和最晚可选日，含边界。格式为 <code>YYYY-MM-DD</code>。日期超出范围时不可选</td>
+</tr>
+<tr>
+<td><code>month</code></td>
+<td>当前显示月份，格式为 <code>YYYY-MM</code>。省略时优先显示选中日所在月，否则从本地今天开始，并限制在可用范围</td>
+</tr>
+<tr>
+<td><code>locale</code>、<code>first-day</code></td>
+<td>默认地区为 <code>zh-CN</code>，默认周一起。0 代表周日，1 代表周一，依次到 6。对应属性为 <code>.firstDay</code></td>
+</tr>
+<tr>
+<td><code>.start</code>、<code>.end</code></td>
+<td>只读日期，未选时为空字符串。单日模式读取 <code>.start</code></td>
+</tr>
+<tr>
+<td><code>.complete</code>、<code>.days</code></td>
+<td>是否选齐，以及首尾相差的自然日数。按日历日期计算，跨越夏令时也不按当地小时数除以 24</td>
+</tr>
+<tr>
+<td><code>.previousMonth()</code>、<code>.nextMonth()</code>、<code>.clear()</code></td>
+<td>切换可见月份或清空选择。翻页保留已选日期</td>
+</tr>
+</tbody></table></div>
+<p>每次点选都会触发 <code>input</code>，选齐或点“清空”时另触发 <code>change</code>。两者的 <code>detail</code> 均含 <code>value</code>、<code>start</code>、<code>end</code>、<code>complete</code> 和 <code>days</code>。</p>
+<p>方向键移动一天或一周，Home、End 跳到本周首尾，Page Up、Page Down 切换月份，加 Shift 切换年份。空格或 Enter 确认。指针悬停只预览范围。</p>
+<h2 id="range">grow-range · 双端滑杆</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./pickers.js&quot;&gt;&lt;/script&gt;
+&lt;grow-range
+  label=&quot;每晚预算&quot;
+  name=&quot;budget&quot;
+  min=&quot;0&quot;
+  max=&quot;1800&quot;
+  step=&quot;50&quot;
+  low-label=&quot;最低房价&quot;
+  high-label=&quot;最高房价&quot;
+  value=&quot;350,950&quot;
+  prefix=&quot;¥&quot;
+&gt;&lt;/grow-range&gt;
+</code></pre>
+<ul>
+<li><code>min</code>、<code>max</code>、<code>step</code> 默认为 0、100、1。<code>value</code> 使用逗号分隔两个数，未设置时取整个区间。JS 可直接设置 <code>.values = [350, 950]</code> 或单独读写 <code>.low</code>、<code>.high</code>。</li>
+<li><code>prefix</code> 和 <code>suffix</code> 控制显示的单位。表单提交的是 <code>350,950</code> 这样的数值对。<code>low-label</code>、<code>high-label</code> 分别给两个滑块命名。</li>
+<li>点轨道移动较近的一端，或逐个聚焦滑块后用方向键、Home、End 调整。上下限允许重合，拖动中不会互换角色。</li>
+<li>拖动时用 <code>input</code> 更新预览，松开且数值发生变化时用 <code>change</code> 提交。按 Esc 或收到指针取消时回到本次拖动前的值，必要时通知预览恢复，不提交变更。</li>
+</ul>
+<h2 id="color-picker">grow-color-picker · 颜色与 HEX</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./pickers.js&quot;&gt;&lt;/script&gt;
+&lt;grow-color-picker
+  label=&quot;日程颜色&quot;
+  name=&quot;color&quot;
+  value=&quot;#39E6BE&quot;
+  presets=&quot;#39E6BE,#56AEFF,#A38BFA,#FF818B,#FFB648,#121920&quot;
+&gt;&lt;/grow-color-picker&gt;
+</code></pre>
+<p>左侧色块唤起系统取色器，也可以输入 HEX 或直接点预设颜色。接受三位或六位十六进制代码，可省略 <code>#</code>。有效值统一读作带井号的大写六位色值，例如 <code>#abc</code> 会得到 <code>#AABBCC</code>。默认色值为 <code>#39E6BE</code>。输入错误时保留草稿供修改，校验失败；本版只处理不透明颜色。</p>
+<p><code>presets</code> 接收逗号分隔的色值或 JSON 数组，JS 可赋字符串数组。无效项和重复项会被过滤。<code>.copy()</code> 复制当前 HEX，返回 <code>Promise&lt;boolean&gt;</code>。成功时触发 <code>grow-copy</code>，<code>event.detail.value</code> 为色值。浏览器拒绝写入时会选中文字，便于手动复制。</p>
+<h2 id="password">grow-password · 显示切换与输入提示</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./pickers.js&quot;&gt;&lt;/script&gt;
+&lt;grow-password
+  label=&quot;密码试填&quot;
+  placeholder=&quot;请输入示例字符&quot;
+  strength
+  autocomplete=&quot;new-password&quot;
+  hint=&quot;请勿在演示中输入真实密码&quot;
+&gt;&lt;/grow-password&gt;
+</code></pre>
+<p><code>.visible</code> 控制是否显示明文，默认隐藏。点按显示按钮时保留输入位置并派发 <code>grow-visibility</code>，只传递 <code>event.detail.visible</code>。禁用、移除组件或重置表单都会恢复隐藏状态。支持 <code>placeholder</code>、<code>autocomplete</code>、<code>inputmode</code>、<code>minlength</code>、<code>maxlength</code> 和 <code>pattern</code>，也可使用 <code>.select()</code> 选择内容。</p>
+<p>开启 <code>strength</code> 后显示可选提示。<code>.score</code> 为 0 到 4，0 表示尚未输入。该提示只参考字符数量和不同字符的数量，不判断密码是否安全，也不参与表单约束。真实产品请根据登录或注册场景设置 <code>autocomplete</code>，避免在 HTML、日志和事件数据中留下密码。</p>
+<h2 id="autocomplete">grow-autocomplete · 可自由输入的候选补全</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./pickers.js&quot;&gt;&lt;/script&gt;
+&lt;grow-autocomplete label=&quot;旅行目的地&quot; name=&quot;destination&quot; placeholder=&quot;输入城市名&quot; clearable&gt;
+  &lt;option value=&quot;西安&quot;&gt;西安&lt;/option&gt;
+  &lt;option value=&quot;西宁&quot;&gt;西宁&lt;/option&gt;
+  &lt;option value=&quot;厦门&quot;&gt;厦门&lt;/option&gt;
+&lt;/grow-autocomplete&gt;
+</code></pre>
+<p>适合城市、搜索词、最近使用的名称等允许用户另填内容的字段。若值必须来自列表，请使用<a href="#choices">选择器或级联选择</a>。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>options</code></td>
+<td>可写入 JSON、字符串数组或 <code>{ value, label?, description?, disabled? }</code> 对象数组。未指定时读取子级 <code>option</code>。选中后写入 <code>value</code>，可用 <code>label</code> 和 <code>description</code> 显示完整说明</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>最多展示的匹配项数，默认 8，可设置为 1 到 100</td>
+</tr>
+<tr>
+<td><code>empty-text</code></td>
+<td>无匹配项时的说明，用户原始输入仍保留</td>
+</tr>
+<tr>
+<td><code>clearable</code>、<code>.clear()</code></td>
+<td>显示清空按钮或静默清空文本</td>
+</tr>
+<tr>
+<td><code>.open</code>、<code>.show()</code>、<code>.hide()</code></td>
+<td>读取或设置浮层状态。打开和收起时分别触发 <code>grow-open</code> 与 <code>grow-close</code></td>
+</tr>
+<tr>
+<td><code>grow-select</code></td>
+<td>用户确认一条候选项后，<code>detail</code> 中提供 <code>value</code> 和 <code>option</code>。输入不在列表内的文字不会触发此事件</td>
+</tr>
+</tbody></table></div>
+<p>按候选项的值、标题和说明筛选，忽略大小写。上下键跳过禁用项，Enter 确认当前高亮项。Esc 或 Tab 收起并保留原文。输入法组词期间暂停筛选和确认。输入焦点留在原来的文本框，浮层根据滚动容器和视口空间调整位置。</p>

@@ -1,0 +1,135 @@
+<h1>选择与级联菜单</h1>
+<p>用选择器保存一个字段的值，用菜单执行动作。三个控件共用定位、键盘和指针路径判断。按需引入 <code>grow-ui/choices</code>，在静态网站中用同名的 <code>choices.js</code>。样例无需额外样式。</p>
+<h2 id="cascader">grow-cascader · 级联选择器</h2>
+<p><a href="#components/cascader">体验配送地区与斜移保护</a> · <a href="#scenes/shop">放进购物流程</a></p>
+<pre><code class="language-html">&lt;form id=&quot;delivery&quot;&gt;
+  &lt;grow-cascader id=&quot;area&quot; name=&quot;area&quot; label=&quot;收货地区&quot;
+    placeholder=&quot;选择省 / 市 / 区&quot; required searchable clearable&gt;
+  &lt;/grow-cascader&gt;
+&lt;/form&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./choices.js&#39;
+  const field = document.querySelector(&#39;#area&#39;)
+  field.options = [
+    { label: &#39;浙江省&#39;, value: &#39;zj&#39;, children: [
+      { label: &#39;杭州市&#39;, value: &#39;hz&#39;, children: [
+        { label: &#39;西湖区&#39;, value: &#39;xihu&#39; },
+        { label: &#39;滨江区&#39;, value: &#39;binjiang&#39; }
+      ]},
+      { label: &#39;宁波市&#39;, value: &#39;nb&#39;, children: [&#39;海曙区&#39;, &#39;鄞州区&#39;] }
+    ]},
+    { label: &#39;江苏省&#39;, value: &#39;js&#39;, children: [
+      { label: &#39;南京市&#39;, value: &#39;nj&#39;, children: [&#39;鼓楼区&#39;, &#39;玄武区&#39;] }
+    ]}
+  ]
+  field.path = [&#39;zj&#39;, &#39;hz&#39;, &#39;binjiang&#39;]
+  field.addEventListener(&#39;change&#39;, e =&gt; {
+    const { value, path, labels } = e.detail
+    console.log(value, path, labels)
+  })
+&lt;/script&gt;
+</code></pre>
+<p><strong>提交规则</strong>　拿「浙江 → 杭州 → 滨江」作例子。停在杭州只浏览下一层，外部字段保持原值。选择滨江后回显完整路径，表单只提交最后一个代号。若各分支使用了重复代号，建议提交时另外读取 <code>.path</code>。收起中间层、返回上一级、取消和按 Esc 都不改值。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.options</code> 或 <code>options</code></td>
+<td>JS 传数组，HTML 特性传 JSON。每项是字符串、数字或含 <code>label</code>、<code>value</code> 的对象。子项写在 <code>children</code>，可附 <code>description</code> 和 <code>disabled</code>。禁用父节点同时禁用其子项</td>
+</tr>
+<tr>
+<td><code>.value</code></td>
+<td>读写末级值，统一为字符串。写入时匹配第一个可用叶节点。空值或找不到时不显示假选项</td>
+</tr>
+<tr>
+<td><code>.path</code>、<code>.labels</code></td>
+<td>按完整字符串代号数组读写路径。只读 <code>.labels</code> 返回每一层的可读名称</td>
+</tr>
+<tr>
+<td><code>value</code>、<code>name</code>、<code>required</code>、<code>disabled</code></td>
+<td><code>value</code> 特性提供表单重置基准。动态写入用 JS 属性。支持 <code>form</code> 指定外部表单 ID</td>
+</tr>
+<tr>
+<td><code>label</code>、<code>aria-label</code>、<code>placeholder</code>、<code>separator</code></td>
+<td>对外名称、仅辅助名称、无选择时的提示、路径分隔符。推荐保留可见标签</td>
+</tr>
+<tr>
+<td><code>searchable</code></td>
+<td>输入路径名称或代号，用空格分隔多个检索词。只在本地已提供的选项中筛选。输入法组词中按 Enter 不会误提交</td>
+</tr>
+<tr>
+<td><code>clearable</code>、<code>.clear()</code></td>
+<td>有值时提供独立清除按钮。清除是一次用户变更，脚本静默重置请直接赋空值</td>
+</tr>
+<tr>
+<td><code>error</code>、<code>.validity</code>、<code>.checkValidity()</code>、<code>.reportValidity()</code></td>
+<td>非空 error 在原位显示并使表单校验失败。清除错误用 removeAttribute。必填时中间层不能通过校验</td>
+</tr>
+<tr>
+<td><code>show-aim</code></td>
+<td>桌面调试选项，在指针靠近下一级时绘制安全三角，仅作演示。正式页面通常省略</td>
+</tr>
+<tr>
+<td><code>.show(focus = false)</code>、<code>.hide(restore = true)</code>、<code>.open</code></td>
+<td>主动展开、收起和读写展开状态。展开时传 true 进入键盘模式，收起传 false 不强行拉回焦点</td>
+</tr>
+<tr>
+<td><code>input</code>、<code>change</code></td>
+<td>实际选择变化才按该顺序各触发一次。两者的 <code>detail</code> 都有 value、values、path、labels。表单 reset 与程序赋值不发变更事件</td>
+</tr>
+<tr>
+<td><code>grow-open</code>、<code>grow-close</code></td>
+<td>浮层展开、关闭时各触发一次。支持冒泡和跨 Shadow DOM</td>
+</tr>
+<tr>
+<td>样式部件</td>
+<td><code>label</code>、<code>frame</code>、<code>trigger</code>、<code>clear</code>、<code>panel</code>、<code>search</code>、<code>list</code>、<code>item</code>、<code>back</code>、<code>empty</code>、<code>hint</code>、<code>aim</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>输入与退路</strong>　鼠标悬停 220 ms 才进入分支，离开整组后保留 360 ms 容错。键盘按方向键纵向移动，Home 与 End 跳到两端，向右展开、向左返回，RTL 交换方向。Enter 或空格确认，Esc 取消并还焦。触摸或可用宽度不足时只展示一列，顶部保留上一级名称，可逐层返回。</p>
+<p><strong>数据边界</strong>　选择器使用本地数据，提交值需由业务校验。选项内容作为文本插入。请给相邻项稳定、非空的唯一标识。切换数据源时选择器会重新核对现值。对整国行政区等超大型数据，宜由业务先筛选或分批提供。</p>
+<h2 id="select">grow-select · 下拉选择</h2>
+<p><a href="#components/select">试用单选与多选</a></p>
+<pre><code class="language-html">&lt;grow-select label=&quot;我的歌单&quot; name=&quot;mood&quot; multiple clearable searchable value=&#39;[&quot;night&quot;]&#39;&gt;
+  &lt;option value=&quot;night&quot;&gt;夜晚&lt;/option&gt;
+  &lt;option value=&quot;ambient&quot;&gt;氛围&lt;/option&gt;
+  &lt;option value=&quot;acoustic&quot;&gt;原声&lt;/option&gt;
+&lt;/grow-select&gt;
+&lt;script type=&quot;module&quot; src=&quot;./choices.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<ul>
+<li>沿用级联选择器的字段名、校验、开关、搜索、清除、显隐事件与浮层部件。普通下拉只显示一列，也可以通过 <code>.options</code> 提供结构化数据。</li>
+<li>省略 <code>multiple</code> 时，确认即关闭。多选时，点同一项再次取消，保留面板继续选择。读写 <code>.values</code> 字符串数组；<code>.value</code> 只表示第一项。</li>
+<li>多选在表单中提交多个同名值。使用 <code>new FormData(form).getAll(&#39;mood&#39;)</code>。无选择时不提交该项。</li>
+<li>需要自由输入时用自动补全。选项少、短且固定时优先用分段选择。参见<a href="#notes-20">第 020 期</a>。</li>
+</ul>
+<h2 id="menu">grow-menu · 多级动作菜单</h2>
+<p><a href="#components/menu">体验向收藏夹归档</a></p>
+<pre><code class="language-html">&lt;grow-menu label=&quot;移到收藏夹&quot; hover&gt;&lt;/grow-menu&gt;
+&lt;output&gt;&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./choices.js&#39;
+  const menu = document.querySelector(&#39;grow-menu&#39;)
+  menu.options = [
+    { label: &#39;设计&#39;, value: &#39;design&#39;, children: [&#39;图标&#39;, &#39;排印&#39;, &#39;动效&#39;] },
+    { label: &#39;自然&#39;, value: &#39;nature&#39;, children: [&#39;雪山&#39;, &#39;海浪&#39;] },
+    { label: &#39;稍后再读&#39;, value: &#39;later&#39; }
+  ]
+  menu.addEventListener(&#39;select&#39;, e =&gt; {
+    document.querySelector(&#39;output&#39;).textContent = e.detail.labels.join(&#39; / &#39;)
+  })
+&lt;/script&gt;
+</code></pre>
+<p>动作通过 <code>select</code> 交给应用。事件含 <code>value</code>、<code>label</code>、<code>path</code>、<code>labels</code>。每次激活都执行，不存表单值，按钮名称保持不变。动作可加 <code>danger: true</code> 提示风险，实际的二次确认或撤销由应用决定。默认点击打开，<code>hover</code> 允许悬停触发。支持 <code>label</code> 或默认插槽、<code>disabled</code>、<code>searchable</code>、<code>show-aim</code>、<code>.open</code>、<code>.show()</code>、<code>.hide()</code> 和两种显隐事件。</p>
+<h2 id="s4">从安全三角到实际可用空间</h2>
+<p><a href="#notes-01">第 002 期的斜移案例</a>与<a href="#notes-20">第 025、026 期</a>共同决定菜单的时空行为。</p>
+<ol>
+<li>打开时先量可见视窗，四周留 16 px。固定导航或底部工具栏可用 <code>--grow-safe-top</code>、<code>--grow-safe-bottom</code> 增加像素留空。主菜单与触发器相隔 8 px，下面不足时向上。左右展开按剩余宽度调整。只在空间允许时展示多列。</li>
+<li>用上一次鼠标位置和子面板靠近父层的上下角组成三角。指针向子层推进、仍在三角内且靠近交界处时，跳过路过的行，原分支继续亮着。左右菜单对称处理，纵向移动和向外退回不受保护。</li>
+<li>父层的保护走廊宽度约为面板的 43%，限制在 56–90 px。停在保护区超过约 1.2 秒就按新意图处理。进入子层或离开后取消待处理的切换。热区逻辑和动画时长彼此独立。</li>
+<li>浮层借助浏览器顶层绕开卡片的裁剪。关闭后移除文档事件、计时器与观察器。减少动态时保留意图判断，去掉不必要的缩放和移动。</li>
+</ol>

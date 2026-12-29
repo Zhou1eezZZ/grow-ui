@@ -1,0 +1,161 @@
+<h1>状态与反馈</h1>
+<p>先区分用户需要知道什么。内容结构已经确定但还没到达时用骨架。短时、未知进度的任务用加载指示。能准确计量的任务用进度条。需要持续处理的问题留在原处。一次等待只保留一个主要信号。</p>
+<p>下面的控件共用一个浏览器模块，可单独加载。使用构建工具时可写 <code>import &#39;grow-ui/feedback&#39;</code>。官网上的示例如果还用到按钮、图标或滑杆，会同时引入对应的基础组件。</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./feedback.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p>以下组件随页面的明暗主题更新。布尔特性以存在为真，关闭时移除特性。正文通过默认插槽传入，<code>heading</code>、<code>label</code> 等文本按纯文字显示。自定义事件均冒泡并可跨越 Shadow DOM。</p>
+<h2 id="alert">grow-alert · 行内提示</h2>
+<p>需要用户处理的失败要一直留在操作附近。例如，上传未完成时把「重试」和错误原因放在一起。一般提示使用温和的状态通知，急需注意的错误才加 <code>urgent</code>。参见<a href="#notes-11">第 016 期</a>与 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/alert/" target="_blank" rel="noopener noreferrer">WAI-ARIA 提示模式</a>。</p>
+<pre><code class="language-html">&lt;grow-alert tone=&quot;error&quot; heading=&quot;同步失败&quot; closable&gt;
+  网络连接已断开。
+  &lt;button slot=&quot;action&quot; type=&quot;button&quot;&gt;重试&lt;/button&gt;
+&lt;/grow-alert&gt;
+&lt;button id=&quot;review&quot; type=&quot;button&quot; hidden&gt;查看上次错误&lt;/button&gt;
+&lt;script type=&quot;module&quot;&gt;
+  const message = document.querySelector(&#39;grow-alert&#39;)
+  const review = document.querySelector(&#39;#review&#39;)
+  message.addEventListener(&#39;close&#39;, () =&gt; {
+    review.hidden = false
+    review.focus()
+  })
+  review.onclick = () =&gt; {
+    review.hidden = true
+    message.show()
+    message.querySelector(&#39;button&#39;).focus()
+  }
+&lt;/script&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tone</code></td>
+<td><code>info</code>（默认）、<code>success</code>、<code>warning</code>、<code>error</code>。图标同时表达差别，文字应写明要点</td>
+</tr>
+<tr>
+<td><code>heading</code></td>
+<td>可选标题，省略则只显示正文</td>
+</tr>
+<tr>
+<td><code>urgent</code></td>
+<td>把正文的 <code>status</code> 改为 <code>alert</code>，不会抢焦点。操作区独立于播报区</td>
+</tr>
+<tr>
+<td><code>closable</code></td>
+<td>显示关闭按钮。只有可以暂时忽略或另有找回入口时才开启</td>
+</tr>
+<tr>
+<td><code>slot=&quot;action&quot;</code></td>
+<td>重试、撤销、了解详情等真实控件。业务点击逻辑由宿主处理</td>
+</tr>
+<tr>
+<td><code>close()</code>、<code>show()</code></td>
+<td>关闭使用 <code>hidden</code> 保留内容。成功关闭返回 <code>true</code>，已关闭或被阻止时返回 <code>false</code>。再次显示调用 <code>show()</code></td>
+</tr>
+<tr>
+<td><code>beforeclose</code>、<code>close</code></td>
+<td>前者可以 <code>preventDefault()</code>，后者仅在成功关闭后通知一次。直接改变 <code>hidden</code> 不触发事件</td>
+</tr>
+<tr>
+<td><code>part</code></td>
+<td><code>base</code>、<code>icon</code>、<code>body</code>、<code>message</code>、<code>heading</code>、<code>close</code></td>
+</tr>
+</tbody></table></div>
+<p>上例演示关闭后如何恢复焦点。实际使用时将重试接到对应任务，成功后再切换状态。不要把关闭消息等同于修复问题。</p>
+<h2 id="progress">grow-progress · 条形和环形进度</h2>
+<pre><code class="language-html">&lt;grow-progress
+  label=&quot;导入照片&quot;
+  max=&quot;80&quot;
+  value=&quot;24&quot;
+  value-text=&quot;共 80 张，已导入 24 张&quot;
+  show-value
+&gt;&lt;/grow-progress&gt;
+&lt;grow-progress ring aria-label=&quot;导出音轨&quot; value=&quot;62&quot; size=&quot;80&quot; show-value&gt;&lt;/grow-progress&gt;
+&lt;grow-progress label=&quot;正在整理文件&quot;&gt;&lt;/grow-progress&gt;
+</code></pre>
+<ul>
+<li><code>value</code> 为完成量，<code>max</code> 为正数，默认 100。显示值限定在 0 到上限之间。0 是有效进度，省略 <code>value</code>、传入无法解析的值或赋 <code>null</code> 才表示未知进度。</li>
+<li><code>label</code> 可见，只有图形时提供 <code>aria-label</code>。<code>value-text</code> 特性或 <code>valueText</code> 属性用来说明实际单位。任务继续时要同步更新这段说明，或清空它恢复数值语义。</li>
+<li><code>show-value</code> 特性或 <code>showValue</code> 属性显示整数百分比，未到终点不提前显示 100%。未知进度仅显示省略号，辅助技术也不会听到虚构数值。</li>
+<li><code>ring</code> 显示环形，<code>size</code> 特性控制环的直径，默认 72 px，范围 24–320 px。显示百分比时最小 56 px。条形可用 <code>--grow-progress-height</code> 调整高度，默认 7 px。<code>tone=&quot;error&quot;</code> 使用错误色，同时在旁边标明失败原因。</li>
+<li><code>part</code> 有 <code>base</code>、<code>track</code>、<code>fill</code>、<code>ring</code>、<code>arc</code>、<code>label</code>、<code>value</code>。进度条只显示状态，不会触发业务请求或自动推进。</li>
+</ul>
+<p>按<a href="#notes-11">第 017 期等待状态</a>，有可靠总量后再显示比例。短暂未知时保留阶段描述，长任务提供取消和失败恢复入口。减少动态效果时，确定进度直接更新，未知进度保留静态图形。</p>
+<h2 id="spinner">grow-spinner · 加载指示</h2>
+<pre><code class="language-html">&lt;grow-spinner label=&quot;正在同步&quot; size=&quot;20&quot; delay=&quot;300&quot;&gt;&lt;/grow-spinner&gt;
+</code></pre>
+<p><code>size</code> 是图形直径，默认 20 px，可取 12–96 px。<code>label</code> 给出旁边的文字，<code>aria-label</code> 可只给辅助技术使用，均省略时读作「加载中」。外部已有任务说明时可加 <code>decorative</code> 避免重复播报。<code>part</code> 为 <code>base</code>、<code>ring</code> 和 <code>label</code>。</p>
+<p><code>delay</code> 是显示前的等待毫秒数，默认为 0，范围 0–60000。挂载或移除 <code>hidden</code> 时开始计时。倒计时期间预留原位置，提前完成时设置 <code>hidden</code> 或移除节点即可。卸载会取消计时。离开可视区时暂停旋转。开启减少动态效果后保留文字和静态圆环。</p>
+<p><a href="#notes-11">第 017 期</a>建议独立指示先等约 300 ms，出现后争取稳定约 500 ms。组件不延迟真实结果，也不强制锁定按钮。由宿主阻止重复提交，并决定是否需要最短展示时间。</p>
+<h2 id="skeleton">grow-skeleton · 骨架占位</h2>
+<pre><code class="language-html">&lt;grow-skeleton avatar lines=&quot;2&quot; label=&quot;正在读取节目&quot;&gt;
+  &lt;a href=&quot;#episode&quot;&gt;岸边电台 · 夜航&lt;/a&gt;
+&lt;/grow-skeleton&gt;
+&lt;script type=&quot;module&quot;&gt;
+  const episode = document.querySelector(&#39;grow-skeleton&#39;)
+  // 在真实内容可用时执行。
+  episode.loaded = true
+&lt;/script&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lines</code>、<code>avatar</code></td>
+<td>默认三行，取 1–12 的整数。可添加直径 40 px 的头像占位</td>
+</tr>
+<tr>
+<td><code>shape</code>、<code>height</code> 特性</td>
+<td><code>shape=&quot;rect&quot;</code> 为单块矩形，默认高 96 px。<code>shape=&quot;circle&quot;</code> 为圆形，默认直径 44 px。<code>height</code> 取 8–720 px。这两种模式忽略行数与头像</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>关闭时显示占位，默认插槽暂时不可见、不可聚焦。开启后显示原内容，保留节点</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>可选的加载播报文字。列表使用多块骨架时只给一个整体状态，避免逐行播报</td>
+</tr>
+<tr>
+<td><code>part</code></td>
+<td><code>placeholder</code>、<code>avatar</code>、<code>lines</code>、<code>content</code></td>
+</tr>
+</tbody></table></div>
+<p>静态页头、筛选器和已知内容先显示。按真实行高、头像尺寸和图片比例预留空间。数据刷新时保留旧行，失败时在原位置换成可操作的错误说明。减少动态效果时不运行扫光。设计依据见<a href="#notes-27">第 028 期布局偏移</a>。</p>
+<h2 id="empty">grow-empty · 空状态</h2>
+<pre><code class="language-html">&lt;grow-empty heading=&quot;没有匹配的地点&quot;&gt;
+  试试其他关键词，或清空筛选条件。
+  &lt;button slot=&quot;action&quot; type=&quot;reset&quot; form=&quot;filters&quot;&gt;清空筛选&lt;/button&gt;
+&lt;/grow-empty&gt;
+</code></pre>
+<p><code>heading</code> 默认「暂无内容」。默认插槽说明原因，<code>slot=&quot;icon&quot;</code> 可以替换内置线稿，<code>slot=&quot;action&quot;</code> 放置下一步操作。上例的重置按钮需要关联页面中 <code>id=&quot;filters&quot;</code> 的筛选表单。<code>part</code> 有 <code>base</code>、<code>art</code>、<code>message</code>、<code>heading</code>、<code>description</code>。</p>
+<p>首次使用时引导创建，筛选无匹配时保留查询条件并提供清除入口。列表已到底不应覆盖既有内容。网络失败也不等同于数据为空，应保留重试。参见<a href="#notes-20">第 022 期空状态</a>。</p>
+<h2 id="result">grow-result · 操作结果</h2>
+<pre><code class="language-html">&lt;grow-result tone=&quot;success&quot; heading=&quot;导出完成&quot;&gt;
+  共 12 张照片。
+  &lt;a slot=&quot;action&quot; href=&quot;/exports&quot;&gt;查看导出记录&lt;/a&gt;
+&lt;/grow-result&gt;
+</code></pre>
+<p><code>tone</code> 可设为 <code>success</code>（默认）、<code>error</code>、<code>warning</code> 或 <code>info</code>。省略 <code>heading</code> 时根据状态给出简短标题。默认插槽放结果说明，<code>slot=&quot;icon&quot;</code> 替换状态图形，<code>slot=&quot;action&quot;</code> 提供继续、查看或重试操作。<code>part</code> 有 <code>base</code>、<code>art</code>、<code>icon</code>、<code>message</code>、<code>heading</code>、<code>description</code>。</p>
+<p>结果区域使用 <code>status</code>，不会自行跳转或移走焦点。结果应能回查，只有操作确实完成才展示成功。局部的可忽略结果可以使用更短暂的<a href="#api">轻提示</a>，不必切换整页。参见<a href="#notes-11">第 016 期</a>。</p>
+<h2 id="notice-bar">grow-notice-bar · 可暂停公告栏</h2>
+<pre><code class="language-html">&lt;grow-notice-bar label=&quot;展览公告&quot; speed=&quot;38&quot;&gt;
+  本周六下午两场导览均需提前预约，请核对入场时间。
+  &lt;a slot=&quot;action&quot; href=&quot;/schedule&quot;&gt;日程&lt;/a&gt;
+&lt;/grow-notice-bar&gt;
+</code></pre>
+<ul>
+<li><code>label</code> 或 <code>aria-label</code> 为公告区域命名。默认插槽只放文字，<code>slot=&quot;action&quot;</code> 放固定的操作入口。不要让链接随正文移出视野。</li>
+<li>铺得下一行时保持静止，不显示控制按钮。发生溢出后在首尾间平缓往返，首尾短暂停留。<code>speed</code> 为参考速度，默认约 42 px/s，范围 10–200。最短单程约 3 秒。</li>
+<li><code>paused</code>、<code>pause()</code>、<code>play()</code> 控制暂停和继续。鼠标停在滚动文字上会暂时停住。手动暂停时离开再移回也不会自动恢复。用户通过按钮切换时发出 <code>change</code>，<code>detail.paused</code> 表示手动暂停状态。</li>
+<li>减少动态效果时隐藏按钮、停止平移并显示完整换行文字。离屏暂停，内容和容器尺寸变化后重新测量。<code>part</code> 有 <code>base</code>、<code>track</code>、<code>viewport</code>、<code>message</code>、<code>toggle</code>。</li>
+</ul>
+<p>参考<a href="#notes-27">第 029 期空间不足</a>。公告适合低风险的补充消息。付款时限、故障处置等必须看清的信息直接完整展示，避免依靠等待滚动来获取。</p>

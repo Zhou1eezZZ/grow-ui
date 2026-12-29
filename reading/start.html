@@ -7,7 +7,7 @@
   &lt;meta charset=&quot;utf-8&quot;&gt;
   &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
   &lt;title&gt;第一次使用 grow-ui&lt;/title&gt;
-  &lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/grow-ui.js&quot;&gt;&lt;/script&gt;
+  &lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/auto.js&quot;&gt;&lt;/script&gt;
   &lt;grow-stack gap=&quot;16&quot;&gt;
     &lt;grow-checkbox id=&quot;weekly&quot; checked&gt;订阅周报&lt;/grow-checkbox&gt;
     &lt;grow-button id=&quot;save&quot;&gt;保存设置&lt;/grow-button&gt;
@@ -16,7 +16,7 @@
 </code></pre>
 <h2 id="s2">安装固定版本</h2>
 <p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载单文件模块</a>，放进静态资源目录。</p>
-<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.1.1.tgz
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.2.0.tgz
 </code></pre>
 <pre><code class="language-js">import { notify } from &#39;grow-ui&#39;
 document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&gt; {
@@ -30,7 +30,81 @@ document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&g
 </code></pre>
 <p>真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。React、Vue、Svelte 的完整示例见<a href="#platforms">跨端接入</a>。</p>
 <h2 id="s3">只加载需要的组件</h2>
-<p>每组入口都能独立运行，不需要再装 UI 框架、图标包、物理引擎或原子化样式。若整体引入过基础包，通常只需按需补充生长动画。</p>
+<p>每组入口都能独立运行，组件自带主题和必要的样式。用原生 HTML 写 <code>&lt;grow-…&gt;</code>，无需另外安装 UI 框架或工具类样式表。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>浏览器脚本</th>
+<th>包内路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标签出现后自动加载对应分组</td>
+<td><code>auto.js</code></td>
+<td><code>grow-ui/auto</code></td>
+</tr>
+<tr>
+<td>基础 15 个标签和主题切换</td>
+<td><code>grow-ui.js</code></td>
+<td><code>grow-ui</code></td>
+</tr>
+<tr>
+<td>级联选择、下拉与动作菜单</td>
+<td><code>choices.js</code></td>
+<td><code>grow-ui/choices</code></td>
+</tr>
+<tr>
+<td>基础图标和额外 48 枚图标</td>
+<td><code>symbols.js</code></td>
+<td><code>grow-ui/symbols</code></td>
+</tr>
+<tr>
+<td>全部标签一次注册</td>
+<td><code>all.js</code></td>
+<td><code>grow-ui/all</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>静态页面</strong>　上面的 <code>auto.js</code> 会扫描现有标签并监听新插入的元素。入口本身约 1.7 KiB gzip，实际传输量还要加上用到的分组。自托管时请把 <code>dist</code> 下的 JS 文件保留在同一目录，模块之间用相对路径加载。</p>
+<p><strong>首屏必需控件</strong>　显式导入可在设置数组、对象和调用方法之前确保元素已注册。下面的级联选择器只加载 <code>choices.js</code>。打开分支不会改变表单，选到末级再更新字段。</p>
+<pre><code class="language-html">&lt;form id=&quot;address&quot;&gt;
+  &lt;grow-cascader id=&quot;city&quot; label=&quot;配送城市&quot; name=&quot;city&quot; searchable required clearable&gt;&lt;/grow-cascader&gt;
+  &lt;output id=&quot;selected&quot;&gt;还未选择城市&lt;/output&gt;
+&lt;/form&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;https://zhou1eezzz.github.io/grow-ui/choices.js&#39;
+  const field = document.querySelector(&#39;#city&#39;)
+  field.options = [
+    { label: &#39;浙江省&#39;, value: &#39;zj&#39;, children: [
+      { label: &#39;杭州市&#39;, value: &#39;hz&#39; },
+      { label: &#39;宁波市&#39;, value: &#39;nb&#39; }
+    ]},
+    { label: &#39;江苏省&#39;, value: &#39;js&#39;, children: [
+      { label: &#39;苏州市&#39;, value: &#39;sz&#39; }
+    ]}
+  ]
+  field.addEventListener(&#39;change&#39;, event =&gt; {
+    document.querySelector(&#39;#selected&#39;).value = event.detail.labels.join(&#39; / &#39;) || &#39;还未选择城市&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<p><a href="#choices">完整路径、搜索与校验</a> · <a href="#components/cascader">在线调整斜移保护区</a> · <a href="#scenes/shop">购物中的地区选择</a></p>
+<p><strong>手动控制自动加载器</strong>　通过包路径导入，浏览器脚本改为实际 URL。<code>register</code> 接受带或不带 <code>grow-</code> 前缀的标签名。重复请求同一分组会共用加载结果。</p>
+<pre><code class="language-js">import { register, watch } from &#39;grow-ui/auto&#39;
+
+await register(&#39;cascader&#39;, &#39;grow-stepper&#39;)
+const area = document.createElement(&#39;grow-cascader&#39;)
+area.options = [{ label: &#39;浙江&#39;, value: &#39;zj&#39;, children: [&#39;杭州&#39;, &#39;宁波&#39;] }]
+
+const host = document.createElement(&#39;section&#39;)
+document.body.append(host)
+const root = host.attachShadow({ mode: &#39;open&#39; })
+const stopWatching = watch(root)
+root.append(area)
+// 页面卸载或切换区域时调用 stopWatching()
+</code></pre>
+<p>文档扫描不会越过 Shadow DOM 边界。单次扫描用 <code>await scan(root)</code>，停止默认文档监听用 <code>stop()</code>。加载失败时监听对应根节点的 <code>grow-load-error</code>，在 <code>event.detail.error</code> 读取原因，检查模块路径后重试。已经注册的组件在停止监听后仍然可用。</p>
+<p><strong>显式分组</strong>　省去自动扫描，只加载已知的入口。可在<a href="#api">接口手册</a>里查到全部分组。各入口可以单独运行，重复导入有重合能力的入口会传输公共代码，建议在应用层统一选择。</p>
 <pre><code class="language-js">import &#39;grow-ui/button&#39;
 import &#39;grow-ui/fields&#39;
 </code></pre>

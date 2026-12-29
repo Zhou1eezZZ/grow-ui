@@ -1,0 +1,147 @@
+<h1>文字与阅读</h1>
+<p>短文件名和路径需要保留辨认线索，长文章则需要交代当前位置和返回路径。这组控件可以绑定已有的文字、文章和滚动容器。各示例共用同一个原生模块，在页面中导入一次即可。使用构建工具时可写 <code>import &#39;grow-ui/reading&#39;</code>。</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./reading.js&quot;&gt;&lt;/script&gt;
+</code></pre>
+<h2 id="ellipsis">grow-ellipsis · 单行文本省略</h2>
+<pre><code class="language-html">&lt;div style=&quot;width:min(100%,320px)&quot;&gt;
+  &lt;grow-ellipsis
+    id=&quot;episode&quot;
+    mode=&quot;middle&quot;
+    tail=&quot;12&quot;
+    text=&quot;海边电台_第十二期_冬季特辑_第三次校对_2026-12.wav&quot;
+  &gt;&lt;/grow-ellipsis&gt;
+  &lt;grow-copy for=&quot;episode&quot; label=&quot;复制完整文件名&quot;&gt;&lt;/grow-copy&gt;
+&lt;/div&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text</code></td>
+<td>完整的纯文本。优先使用该特性或属性，省略时读取元素内的文字。插入外部文字时给 <code>text</code> 赋值</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>end</code> 默认省略末尾。<code>start</code> 从开头省略，尽量保留版本号与扩展名。<code>middle</code> 保留两端</td>
+</tr>
+<tr>
+<td><code>tail</code></td>
+<td>仅 <code>middle</code> 使用。默认 0 表示大致平分可见字符，正整数指定希望保留的尾部字符数。空间特别窄时还要给起点和省略号让位</td>
+</tr>
+<tr>
+<td><code>overflow</code>、<code>displayText</code></td>
+<td>只读。分别给出原文是否超过单行宽度和当前显示文字。展开后 <code>displayText</code> 即完整原文</td>
+</tr>
+<tr>
+<td><code>expanded</code></td>
+<td>展开为可换行的完整文字，收起时回到单行。实际可用宽度装得下原文时不显示按钮</td>
+</tr>
+<tr>
+<td><code>refresh()</code></td>
+<td>手动重新测量。通常会自动响应字体加载、文字与容器尺寸的变化</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>用户切换时发出，<code>detail.expanded</code> 标记新状态。程序赋值不重复通知</td>
+</tr>
+<tr>
+<td><code>part</code></td>
+<td><code>line</code>、<code>content</code>、<code>value</code>、<code>preview</code>、<code>toggle</code></td>
+</tr>
+</tbody></table></div>
+<p>组件先用实际字体测量原文，再决定是否保留展开按钮的空间。按<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter" target="_blank" rel="noopener noreferrer">字素簇</a>切分后查找能放下的最长组合，尽量保留组合表情和带重音的字符。触屏点箭头，键盘用回车或空格展开，按钮聚焦时按 Esc 收起。完整值始终可通过 <code>text</code> 读取。</p>
+<p><strong>如何选型</strong>　两个文件只差扩展名时用 <code>start</code>。目录和版本号都有意义时用 <code>middle</code>。多段正文请用<a href="#social">长文展开</a>，避免把整篇文章塞进单行控件。省略属于视觉处理，不能用它来隐藏敏感数据。依据见<a href="#notes-01">第 007 期混排与缩略</a>和<a href="#notes-27">第 029 期保留识别线索</a>。</p>
+<h2 id="copy">grow-copy · 复制文本</h2>
+<pre><code class="language-html">&lt;code id=&quot;join-code&quot;&gt;GROW-8A62&lt;/code&gt;
+&lt;grow-copy for=&quot;join-code&quot; label=&quot;复制邀请码&quot;&gt;&lt;/grow-copy&gt;
+&lt;grow-copy value=&quot;海边电台&quot; label=&quot;复制节目名&quot;&gt;&lt;/grow-copy&gt;
+</code></pre>
+<p><code>value</code> 可以直接提供要复制的字符串。没有显式值时，<code>for</code> 特性或 <code>htmlFor</code> 属性指向同一文档或 Shadow Root 中的元素 ID。组件在点击时读取内容，因此数据更新后不必再手工同步一份字符串。</p>
+<ul>
+<li><code>grow-ellipsis</code> 取完整的 <code>text</code>，<code>grow-code</code> 取原始代码，原生输入框、文本域、下拉选择框、<code>grow-input</code> 和 <code>grow-textarea</code> 取当前值，普通元素取 <code>textContent</code>。两种来源均未指定时读取控件自身的文字。<code>label</code> 表示按钮文案，默认「复制」。</li>
+<li><code>disabled</code> 阻止操作。<code>copy()</code> 返回 <code>Promise&lt;boolean&gt;</code>，只有浏览器确认写入后才返回 <code>true</code>。等待中再次触发不会重复写入。</li>
+<li><code>state</code> 依次可能为 <code>idle</code>、<code>copying</code>、<code>copied</code>、<code>fallback</code> 或 <code>empty</code>。成功后短暂显示「已复制」，约 1.85 秒后恢复按钮文案。空值直接说明没有可复制的内容，不覆盖已有剪贴板。</li>
+<li>成功触发 <code>grow-copy</code>，<code>detail.length</code> 为字符串的 UTF-16 长度。失败触发 <code>copy-error</code>，<code>detail.reason</code> 为 <code>empty</code> 或 <code>clipboard</code>。事件不携带原文。</li>
+<li><code>part</code> 有 <code>button</code>、<code>caption</code>、<code>status</code>、<code>manual</code>、<code>close</code>。</li>
+</ul>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText" target="_blank" rel="noopener noreferrer">Clipboard.writeText</a> 需要安全上下文，浏览器还可能要求直接用户操作或拒绝权限。写入失败时控件展示只读原文，可用系统复制命令或触屏长按。原焦点仍在控件内时会尝试选中文本。按 Esc 或关闭按钮可收起手动复制区。不要把不能明文展示的值交给此控件。只有复制动作，不会读取系统剪贴板。</p>
+<h2 id="reading-progress">grow-reading-progress · 阅读进度</h2>
+<pre><code class="language-html">&lt;grow-reading-progress target=&quot;excerpt&quot; label=&quot;阅读进度&quot; show-value&gt;&lt;/grow-reading-progress&gt;
+&lt;div
+  id=&quot;excerpt&quot;
+  role=&quot;region&quot;
+  aria-label=&quot;文章节选&quot;
+  tabindex=&quot;0&quot;
+  style=&quot;height:120px;overflow:auto;line-height:1.8&quot;
+&gt;
+  &lt;p&gt;天还没亮，第一班船已经靠岸。码头书店刚刚开门。&lt;/p&gt;
+  &lt;p&gt;店里有一整架航海日志。纸页已经泛黄，扉页上留着许多海岛的邮戳。&lt;/p&gt;
+  &lt;p&gt;我挑了一本薄薄的诗集，坐到窗边。雾气散开时，远处的山脊才露出来。&lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td>
+<td>已有滚动容器的 ID，可带 <code>#</code>。JS 属性也接受元素引用。省略时跟随整页。目标若公开 <code>viewport</code> 元素，则使用内部滚动区</td>
+</tr>
+<tr>
+<td><code>article</code></td>
+<td>可选文章 ID。将进度限定到这段内容，从文章起点抵达阅读区上沿到文末进入视口。文章必须位于对应滚动容器中</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>顶部遮挡高度，单位 px。局部容器默认 0。整页未提供时使用可用的 <code>--grow-safe-top</code></td>
+</tr>
+<tr>
+<td><code>label</code>、<code>aria-label</code></td>
+<td>为进度条提供可访问名称，建议包含文章名</td>
+</tr>
+<tr>
+<td><code>show-value</code> / <code>showValue</code></td>
+<td>显示百分比，预留固定数字宽度</td>
+</tr>
+<tr>
+<td><code>ratio</code>、<code>value</code></td>
+<td>只读。分别是 0–1 的精确比例和 0–100 的整数百分比。读取滚动事件后按帧更新</td>
+</tr>
+<tr>
+<td><code>viewport</code>、<code>refresh()</code></td>
+<td>读取当前实际容器，主动重测高度和内容。自动观察容器尺寸、子项、字体和加载变化</td>
+</tr>
+<tr>
+<td>外观</td>
+<td><code>part</code> 有 <code>base</code>、<code>track</code>、<code>fill</code>、<code>value</code>。<code>--grow-reading-height</code> 设置轨道高度，默认 5 px</td>
+</tr>
+</tbody></table></div>
+<p><strong>进度怎样计算</strong>　普通容器用当前滚动距离除以可滚动总距离。总距离等于内容高度减去视口高度。快到末尾时容许半个 CSS 像素的舍入误差。全部内容已在视口内时显示 100%。目标不存在或不可见时保留空轨道，显示破折号，等目标出现后再测量。</p>
+<p>页面上另有封面和页脚时，可以只给正文容器写 <code>id=&quot;story&quot;</code>，进度条用 <code>article=&quot;story&quot;</code> 而不设置 <code>target</code>。该值只描述几何位置，不能证明用户读完了内容。参考<a href="#notes-11">第 019 期滚动映射</a>和 <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight" target="_blank" rel="noopener noreferrer">scrollHeight 的边界</a>。位置变化直接反映在轨道上，停止滚动就停止，不追加惯性。</p>
+<h2 id="anchor">grow-anchor · 章节导航</h2>
+<pre><code class="language-html">&lt;grow-anchor label=&quot;路线章节&quot; target=&quot;route&quot; offset=&quot;8&quot;&gt;&lt;/grow-anchor&gt;
+&lt;article id=&quot;route&quot; tabindex=&quot;0&quot; aria-label=&quot;沿岸步道&quot; style=&quot;height:148px;overflow:auto;line-height:1.65&quot;&gt;
+  &lt;h2 id=&quot;station&quot;&gt;车站&lt;/h2&gt;
+  &lt;p&gt;从车站向南走，沿着老铁轨就能到达海边。&lt;/p&gt;
+  &lt;h3 id=&quot;pier&quot;&gt;栈桥&lt;/h3&gt;
+  &lt;p&gt;走过跨海栈桥，在右侧的观景台可以看到灯塔。&lt;/p&gt;
+  &lt;h2 id=&quot;sunset&quot; data-anchor=&quot;黄昏&quot;&gt;黄昏的灯塔&lt;/h2&gt;
+  &lt;p&gt;日落后原路返回。&lt;/p&gt;
+&lt;/article&gt;
+</code></pre>
+<p><code>target</code>、<code>article</code>、<code>offset</code>、<code>viewport</code> 和 <code>refresh()</code> 与阅读进度共用同一套容器规则。导航会在指定范围内查找有 ID 的 <code>h2</code>、<code>h3</code> 和带 <code>data-anchor</code> 的元素。用简短的 <code>data-anchor</code> 值覆盖目录文字。标题需要稳定、唯一的 ID。隐藏或不可操作区域中的标题不进入目录。</p>
+<ul>
+<li>默认横排。加 <code>vertical</code> 可用作宽屏侧栏，<code>--grow-anchor-height</code> 控制竖排目录高度上限。空间不够时只滚动目录本身。<code>label</code> 或 <code>aria-label</code> 指定导航名称。</li>
+<li>上下或左右方向键移动链接焦点，Home 和 End 前往首尾。回车或空格确认后，滚动目标区域并将焦点移到标题。普通点击不会改写页面地址，适合已有哈希路由的应用。拖动或滚动阅读只改变高亮，不会抢焦点。</li>
+<li><code>headings</code> 返回 <code>{ id, label }</code> 数组，<code>currentId</code> 是高亮标题的 ID。<code>goTo(id)</code> 按原始 ID 跳转，找不到时返回 <code>false</code>。用户点击或按键跳转后发出 <code>jump</code>，<code>detail</code> 含 <code>id</code>、<code>label</code>。</li>
+<li><code>canGoBack</code> 表示是否有跳转记录。点回转箭头或调用 <code>back()</code> 恢复此前的段落和阅读偏移。标题已删除时按先前的滚动距离定位。单个实例最多保存 24 次位置，卸载或换容器后清空。跨路由恢复记录由应用管理。</li>
+<li><code>part</code> 有 <code>nav</code>、<code>items</code>、<code>item</code>、<code>back</code>。</li>
+</ul>
+<p>按<a href="#notes-01">第 008 期长文导航</a>的思路，扣除顶部遮挡后，以阅读区上方约 20% 为参考线。短尾节到不了参考线时，在滚动到底后标出最后一项。用 <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current" target="_blank" rel="noopener noreferrer"><code>aria-current=&quot;location&quot;</code></a> 表达当前节。页面已经具备滚动容器时，直接绑定本组控件即可。还需要可拖滑块和轨道刻度时，再选择<a href="#lists">长列表与滚动</a>中的滚动区。</p>

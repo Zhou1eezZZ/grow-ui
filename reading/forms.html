@@ -1,0 +1,208 @@
+<h1>表单与输入</h1>
+<p>本组独立提供 11 个标签，覆盖 10 种输入场景。每个示例可单独放在与 <code>forms.js</code> 同目录的 HTML 页面中运行。使用项目安装归档时写 <code>import &#39;grow-ui/forms&#39;</code> 即可注册本组。输入框、开关、复选框、普通滑杆和分段选择见<a href="#api">组件接口手册</a>。</p>
+<h3>共用的表单接口</h3>
+<p>除作为子项的 <code>grow-radio</code> 外，每个控件都通过 <code>ElementInternals</code> 关联原生表单。将控件放在 <code>&lt;form&gt;</code> 内，或通过 <code>form=&quot;表单ID&quot;</code> 指定归属。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code>、<code>label</code>、<code>hint</code></td>
+<td>名称用于提交，标签始终可见，说明显示在字段下方。不显示标签时提供 <code>aria-label</code></td>
+</tr>
+<tr>
+<td><code>required</code>、<code>disabled</code></td>
+<td>布尔特性，可用同名 JS 属性设置。禁用字段或外层 <code>fieldset</code> 时，控件停止交互并退出提交与校验</td>
+</tr>
+<tr>
+<td><code>value</code>、<code>.value</code></td>
+<td>HTML 特性设置初值，JS 属性读写当前字符串。<code>form.reset()</code> 回到初值。文件选择的例外见对应章节</td>
+</tr>
+<tr>
+<td><code>error</code>、<code>.setCustomValidity(message)</code></td>
+<td>自定义错误替换提示并阻止正常提交。传入空字符串清除。修改字段或重置表单后，应用可按业务规则自行清除错误</td>
+</tr>
+<tr>
+<td><code>.form</code>、<code>.labels</code>、<code>.validity</code>、<code>.willValidate</code>、<code>.validationMessage</code></td>
+<td>只读的表单、关联标签及约束校验信息</td>
+</tr>
+<tr>
+<td><code>.focus()</code>、<code>.blur()</code>、<code>.checkValidity()</code>、<code>.reportValidity()</code></td>
+<td>管理焦点和校验。后两者返回布尔值，<code>reportValidity()</code> 同时请求浏览器显示反馈</td>
+</tr>
+<tr>
+<td><code>input</code>、<code>change</code></td>
+<td>用户编辑或确认时触发，均冒泡并跨越 Shadow DOM。直接监听组件时读 <code>event.currentTarget.value</code>。通过属性赋值与表单重置保持静默</td>
+</tr>
+</tbody></table></div>
+<p>文本、搜索、步进、评分、验证码、标签、日期和时间支持 <code>readonly</code>，对应 <code>.readOnly</code>。只读的值仍参与提交。布尔特性按有无判断，<code>disabled=&quot;false&quot;</code> 仍表示禁用。</p>
+<h2 id="textarea">grow-textarea · 多行输入</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-textarea
+  label=&quot;个人简介&quot;
+  name=&quot;bio&quot;
+  rows=&quot;2&quot;
+  autosize
+  max-rows=&quot;5&quot;
+  maxlength=&quot;80&quot;
+  hint=&quot;主页上可见&quot;
+  placeholder=&quot;最近在听什么？&quot;
+&gt;&lt;/grow-textarea&gt;
+</code></pre>
+<ul>
+<li><code>rows</code> 初始为 3。开启 <code>autosize</code> 后随文字和可用宽度调整高度，达到 <code>max-rows</code> 后转为框内滚动。默认上限为 8 行，最低为初始行数。JS 使用 <code>.rows</code>、<code>.maxRows</code> 和 <code>.autosize</code>。</li>
+<li><code>count</code> 显示已用长度，设置 <code>maxlength</code> 时自动显示已用长度和上限。按原生输入的 UTF-16 代码单元计数，一个表情可能占多个单位。</li>
+<li>支持 <code>placeholder</code>、<code>autocomplete</code>、<code>inputmode</code>、<code>minlength</code> 和 <code>maxlength</code>。JS 使用 <code>.minLength</code>、<code>.maxLength</code> 和 <code>.select()</code>。多行初值可直接赋给 <code>.value</code>。</li>
+</ul>
+<h2 id="radio-group">grow-radio-group · 单选组</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-radio-group label=&quot;歌单可见范围&quot; name=&quot;visibility&quot; value=&quot;friends&quot; required&gt;
+  &lt;grow-radio value=&quot;all&quot;&gt;公开&lt;/grow-radio&gt;
+  &lt;grow-radio value=&quot;friends&quot;&gt;互相关注的朋友&lt;/grow-radio&gt;
+  &lt;grow-radio value=&quot;self&quot;&gt;仅自己&lt;/grow-radio&gt;
+&lt;/grow-radio-group&gt;
+</code></pre>
+<p>将选项放在组的直接子级。默认纵排，添加 <code>row</code> 可横排并在空间不足时换行。组的 <code>.options</code> 返回选项数组。组的 <code>value</code> 优先于选项的 <code>checked</code> 初值。没有匹配的可用选项时，当前值为空字符串，表单不提交此项，<code>required</code> 校验失败。</p>
+<p>Tab 进入已选项或第一项可用选项。方向键循环选择并跳过禁用项，Home 和 End 跳到首尾。空格确认选择。用户变更时在组上监听 <code>input</code> 或 <code>change</code>。</p>
+<h2 id="radio">grow-radio · 单选项</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-radio-group label=&quot;播放音质&quot; name=&quot;quality&quot; row&gt;
+  &lt;grow-radio value=&quot;standard&quot; checked&gt;标准&lt;/grow-radio&gt;
+  &lt;grow-radio value=&quot;lossless&quot;&gt;无损&lt;/grow-radio&gt;
+  &lt;grow-radio value=&quot;studio&quot; disabled&gt;母带&lt;/grow-radio&gt;
+&lt;/grow-radio-group&gt;
+</code></pre>
+<p>单选项使用默认插槽或 <code>label</code> 提供文字。给每一项设置非空、唯一的 <code>value</code>，省略时取去除首尾空白的文字。用 <code>disabled</code> 停用单项。<code>.checked</code> 读写当前选择，<code>.focus()</code> 与 <code>.click()</code> 聚焦和激活原生单选按钮。<code>name</code> 和 <code>required</code> 写在组上。</p>
+<h2 id="stepper">grow-stepper · 数量步进器</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-stepper label=&quot;电影票&quot; name=&quot;tickets&quot; min=&quot;1&quot; max=&quot;6&quot; step=&quot;1&quot; value=&quot;2&quot; required&gt;&lt;/grow-stepper&gt;
+</code></pre>
+<p>点按两侧按钮、按上下方向键，或直接编辑数字。默认初值 1，<code>min</code> 默认 0，<code>max</code> 默认不设上限，<code>step</code> 为正数，默认 1。直接编辑时保留中间输入，确认后将越界数字限制到边界。输入不符合步长的值时可通过 <code>.validity.stepMismatch</code> 检查。</p>
+<p><code>.valueAsNumber</code> 读写数值，空值读作 <code>NaN</code>。<code>.stepUp(n)</code> 和 <code>.stepDown(n)</code> 使用原生数字输入规则，默认一次改变一档，支持小数步长。<code>--grow-stepper-width</code> 调整控件宽度，默认 178px。</p>
+<h2 id="rating">grow-rating · 星级评分</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-rating label=&quot;这次体验如何？&quot; name=&quot;score&quot; max=&quot;5&quot; value=&quot;4&quot; clearable&gt;&lt;/grow-rating&gt;
+</code></pre>
+<p><code>max</code> 控制星级上限，默认 5，最多 10。用 <code>.valueAsNumber</code> 读写整数。0 表示未评分，表单不提交此项。<code>required</code> 要求至少选一颗星。</p>
+<p>指针悬停只预览，点按或使用方向键才改变评分。开启 <code>clearable</code> 后出现清空按钮，也可按 Delete 或 Backspace 清空。展示已有评价时可设置 <code>readonly</code>。</p>
+<h2 id="pin-input">grow-pin-input · 验证码输入</h2>
+<pre><code class="language-html">&lt;grow-pin-input id=&quot;pickup&quot; label=&quot;取件码&quot; name=&quot;code&quot; length=&quot;6&quot; required&gt;&lt;/grow-pin-input&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./forms.js&#39;
+  const pin = document.querySelector(&#39;#pickup&#39;)
+  pin.addEventListener(&#39;grow-complete&#39;, () =&gt; {
+    pin.hint = &#39;六位数字已填齐&#39;
+  })
+  pin.addEventListener(&#39;input&#39;, () =&gt; {
+    if (pin.value.length &lt; pin.length) pin.hint = &#39;&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<ul>
+<li><code>length</code> 取 4 到 8，默认 6。保留数字和前导零，可粘贴带空格或短横线的整串数字。点按已有数字可单独替换。<code>.select()</code> 全选，<code>.clear()</code> 清空。</li>
+<li>单个原生输入框使用 <code>inputmode=&quot;numeric&quot;</code> 和 <code>autocomplete=&quot;one-time-code&quot;</code>。系统是否提供自动填充由浏览器和设备决定。<code>mask</code> 可将数字显示为圆点。</li>
+<li>用户填满新的一串数字时派发 <code>grow-complete</code>。事件不携带验证码副本。组件只负责采集数字与长度校验，是否通过验证由业务端判断。</li>
+</ul>
+<h2 id="tag-input">grow-tag-input · 标签输入</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;form id=&quot;preferences&quot;&gt;
+  &lt;grow-tag-input
+    label=&quot;音乐偏好&quot;
+    name=&quot;genre&quot;
+    value=&quot;爵士,电子&quot;
+    max=&quot;5&quot;
+    placeholder=&quot;添加曲风&quot;
+  &gt;&lt;/grow-tag-input&gt;
+&lt;/form&gt;
+</code></pre>
+<p>输入后按 Enter、中文或英文逗号，或点加号提交。支持粘贴用逗号或换行分隔的多项内容。输入法选词期间不提交。点按标签可移除，空输入框中按退格移除最后一项。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>value</code>、<code>.values</code></td>
+<td>前者使用逗号分隔，后者读写字符串数组。去掉首尾空白和重复项，保留首次出现的顺序</td>
+</tr>
+<tr>
+<td><code>max</code></td>
+<td>限制可添加的标签数，默认不限。粘贴时超出上限的内容保留在草稿框</td>
+</tr>
+<tr>
+<td><code>.addTag(text)</code>、<code>.removeTag(text)</code>、<code>.clear()</code></td>
+<td>新增和删除返回是否改变列表。清空同时移除草稿</td>
+</tr>
+<tr>
+<td>表单与事件</td>
+<td>只提交已确认的标签。用户改变列表才派发 <code>input</code> 和 <code>change</code>。<code>required</code> 要求至少一项</td>
+</tr>
+</tbody></table></div>
+<p>同一个名称可以提交多次。上例用 <code>new FormData(document.querySelector(&#39;#preferences&#39;)).getAll(&#39;genre&#39;)</code> 读取。</p>
+<h2 id="search">grow-search · 可清空的搜索框</h2>
+<pre><code class="language-html">&lt;grow-search id=&quot;songs&quot; label=&quot;搜索歌单&quot; placeholder=&quot;输入歌单名称&quot;&gt;&lt;/grow-search&gt;
+&lt;output id=&quot;keyword&quot;&gt;&lt;/output&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./forms.js&#39;
+  const field = document.querySelector(&#39;#songs&#39;)
+  const status = document.querySelector(&#39;#keyword&#39;)
+  field.addEventListener(&#39;search&#39;, (event) =&gt; {
+    status.textContent = event.detail.value
+  })
+  field.addEventListener(&#39;clear&#39;, () =&gt; {
+    status.textContent = &#39;&#39;
+  })
+&lt;/script&gt;
+</code></pre>
+<ul>
+<li><code>input</code> 用于输入预览。按 Enter、点放大镜或调用 <code>.search()</code>，通过校验后才派发 <code>search</code>。关键词保留原始空格，读取 <code>event.detail.value</code>。</li>
+<li>有内容时，按 Esc、点清空按钮或调用 <code>.clear()</code> 会清空内容，派发 <code>input</code>、<code>change</code>、<code>clear</code> 并把焦点留在输入框。仅需静默同步时写 <code>.value = &#39;&#39;</code>。</li>
+<li>支持 <code>placeholder</code>、<code>autocomplete</code>、<code>inputmode</code>、<code>minlength</code>、<code>maxlength</code> 和 <code>.select()</code>。输入法确认候选词时不会触发搜索。</li>
+</ul>
+<h2 id="date-picker">grow-date-picker · 日期选择</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-date-picker
+  label=&quot;春游日期&quot;
+  name=&quot;trip&quot;
+  value=&quot;2027-03-14&quot;
+  min=&quot;2027-03-01&quot;
+  max=&quot;2027-03-31&quot;
+  required
+&gt;&lt;/grow-date-picker&gt;
+</code></pre>
+<p>使用原生日期选择器。<code>value</code>、<code>min</code>、<code>max</code> 使用 <code>YYYY-MM-DD</code>，<code>step</code> 以天为单位，默认 1。显示顺序由浏览器和地区设置决定。只需要年月日时直接使用 <code>.value</code>，避免本地时区换算改变日期。</p>
+<p>日期和时间控件都提供 <code>.valueAsDate</code>、<code>.valueAsNumber</code>、<code>.stepUp(n)</code>、<code>.stepDown(n)</code> 和 <code>.showPicker()</code>。请在用户点按或按键回调中打开选择面板。面板的支持范围、选项与键盘交互由设备决定。</p>
+<h2 id="time-picker">grow-time-picker · 时间选择</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-time-picker
+  label=&quot;到店时间&quot;
+  name=&quot;arrival&quot;
+  value=&quot;15:30&quot;
+  min=&quot;09:00&quot;
+  max=&quot;18:00&quot;
+  step=&quot;900&quot;
+  hint=&quot;每 15 分钟一个时段&quot;
+&gt;&lt;/grow-time-picker&gt;
+</code></pre>
+<p><code>value</code>、<code>min</code>、<code>max</code> 使用 24 小时制的 <code>HH:mm</code>，需要秒时可写 <code>HH:mm:ss</code>。<code>step</code> 以秒为单位，默认 60。<code>.valueAsNumber</code> 返回从午夜开始经过的毫秒数。时间值本身不含日期或时区。浏览器面板可能允许选取不符合步长的时间，提交前可用 <code>.checkValidity()</code> 复核。</p>
+<h2 id="file-picker">grow-file-picker · 文件选择与图片预览</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
+&lt;grow-file-picker
+  name=&quot;photos&quot;
+  label=&quot;添加照片&quot;
+  multiple
+  preview
+  accept=&quot;image/png,image/jpeg,image/webp&quot;
+  hint=&quot;选择后只在本机预览&quot;
+&gt;&lt;/grow-file-picker&gt;
+</code></pre>
+<ul>
+<li>点击或拖入文件后，用 <code>.files</code> 读取原生 <code>FileList</code>。<code>multiple</code> 允许一次选择多个文件。再次选择会替换整批，点按列表中的移除按钮可删除单项。<code>.clear()</code> 或表单重置会清空列表。</li>
+<li><code>preview</code> 为常用位图生成本地缩略图，移除或断开组件时释放对象 URL。组件不主动上传文件。通过 <code>new FormData(form).getAll(&#39;photos&#39;)</code> 可取得全部已选文件。</li>
+<li><code>accept</code> 支持以逗号分隔的扩展名或 MIME 类型。文件格式提示与前端校验仅供交互反馈，接收文件的服务端仍需检查上传内容。避免给 <code>value</code> 指定本机路径。</li>
+</ul>
