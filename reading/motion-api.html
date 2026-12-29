@@ -1,0 +1,227 @@
+<h1>Grow Motion</h1>
+<p>让拖动跟着手走，让松手后的物体带着刚才的速度继续走。方向变了就从眼前的位置折返。这个独立的 ES 模块包没有运行时依赖，包含 TypeScript 声明。纯计算可在 Node、浏览器或其他 JavaScript 宿主中使用。浏览器适配器按需引入，导入本身不会改写页面、注册组件或播放声音。</p>
+<h2 id="s1">使用与交付</h2>
+<p>安装 <a href="https://zhou1eezzz.github.io/grow-ui/grow-motion-0.1.0.tgz" target="_blank" rel="noopener noreferrer">GitHub Pages 上的版本包</a>，也可先在<a href="#motion">动效实验室</a>对比几种手感。实验室操作见<a href="#physics-lab">演示指南</a>。</p>
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-motion-0.1.0.tgz
+</code></pre>
+<p>在仓库的 <code>motion/</code> 中运行 <code>npm ci</code>，再用 <code>npm pack</code> 构建本地安装包。应用可用 <code>npm install /实际路径/grow-motion-0.1.0.tgz</code> 安装。无打包工具时，把整个 <code>motion/dist/</code> 同级复制到站点的 <code>motion/</code>，将示例的导入路径改为 <code>./motion/index.js</code> 或对应子入口。模块间使用相对路径。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>可用函数</th>
+<th>适合的任务</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>grow-motion/physics</code></td>
+<td><code>spring</code>、<code>inertia</code>、<code>tween</code>、<code>rubber</code>、<code>magnet</code>、<code>snap</code></td>
+<td>只求位置和速度，自行渲染</td>
+</tr>
+<tr>
+<td><code>grow-motion/value</code></td>
+<td><code>motionValue</code></td>
+<td>调度一个数值，支持即时反向</td>
+</tr>
+<tr>
+<td><code>grow-motion/gesture</code></td>
+<td><code>tracker</code>、<code>drag</code></td>
+<td>用采样点算速度，或绑定 Pointer Events</td>
+</tr>
+<tr>
+<td><code>grow-motion/shared</code></td>
+<td><code>shared</code></td>
+<td>从原位置过渡到新布局</td>
+</tr>
+<tr>
+<td><code>grow-motion/feedback</code></td>
+<td><code>feedback</code></td>
+<td>经用户明确选择的轻提示音与触觉</td>
+</tr>
+</tbody></table></div>
+<p><code>grow-motion</code> 导出上表全部函数。各入口的单包与直接加载数据见<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/motion/SIZE.md">体积报告</a>。以下示例的时间单位统一为毫秒，速度是每秒的数值变化量，例如 CSS px/s。位置、速度和目标使用同一坐标系。</p>
+<h2 id="s2">先让一个数值动起来</h2>
+<pre><code class="language-js">import { motionValue } from &#39;grow-motion/value&#39;
+
+const dot = document.querySelector(&#39;#dot&#39;)
+const x = motionValue(0, (value) =&gt; {
+  dot.style.translate = value + &#39;px 0&#39;
+})
+
+x.to(180)
+// 用户随时可以再次触发，旧轨迹的位置和速度会传给新轨迹
+document.querySelector(&#39;#back&#39;).addEventListener(&#39;click&#39;, () =&gt; x.to(0))
+</code></pre>
+<p><code>motionValue(initial, update, options?)</code> 返回一个控制器。构造时保存初值，写入或开始播放时调用 <code>update(value, velocity)</code>。在用户操作里立即更新业务值和无障碍状态。动画负责表现这次改变。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x.to(target, options?)</code></td>
+<td>用弹簧靠近目标。保留当前速度，可传 <code>velocity</code> 指定新初速。</td>
+</tr>
+<tr>
+<td><code>x.tween(target, { duration: 210 })</code></td>
+<td>单调数值过渡，适合计数器、金额和进度。过大或反向的初速度会收敛到可保持单调的范围。</td>
+</tr>
+<tr>
+<td><code>x.glide(velocity, options?)</code></td>
+<td>从当前位置按指定速度滑行。支持硬边界与弹性边界。</td>
+</tr>
+<tr>
+<td><code>x.set(value, velocity = 0)</code></td>
+<td>立即写入，适合手指直接控制。</td>
+</tr>
+<tr>
+<td><code>x.stop()</code>、<code>x.finish()</code></td>
+<td>分别停在当前时刻的位置、直接到目标，清零速度。</td>
+</tr>
+<tr>
+<td><code>x.destroy()</code></td>
+<td>停止并释放资源，不再接收新动作。也可传入 <code>options.signal</code>，由宿主统一清理。</td>
+</tr>
+<tr>
+<td><code>x.value</code>、<code>x.velocity</code>、<code>x.target</code>、<code>x.active</code></td>
+<td>读取最近绘制的位置、速度、目标及是否正在播放。</td>
+</tr>
+</tbody></table></div>
+<p>前三个操作返回 Promise。正常结束或 <code>finish()</code> 得到 <code>&#39;finished&#39;</code>，被新指令替换、停止或销毁得到 <code>&#39;cancelled&#39;</code>。传入无效数值会同步报错。渲染回调抛出的异常会使对应播放 Promise 拒绝。</p>
+<p>默认用宿主的帧调度器和单调时钟。没有帧调度器时同步落位。自有渲染循环可传入 <code>clock: { now, request, cancel }</code>，其中 <code>now()</code> 返回毫秒，<code>request(fn)</code> 只排入未来一帧并返回数字句柄，<code>cancel(id)</code> 撤销该帧。跨窗口使用可传入元素的 <code>ownerDocument.defaultView</code> 作为 <code>view</code>。</p>
+<p>弹簧和惯性默认在位置误差不超过 <code>precision = 0.001</code> 且速度绝对值不超过 <code>restSpeed = 0.02</code> 时精确落点。可按坐标单位调整。18 px 的开关可用 <code>{ precision: 0.05, restSpeed: 3 }</code>。极慢运动的保护上限 <code>maxDuration</code> 默认为 10 秒，配置时传毫秒。</p>
+<h2 id="s3">拖动、松手和反悔</h2>
+<p>下面的按钮在两个端点间切换。按下后可以拖动，也可以点一次或用键盘激活。把按钮放在足以容纳 180 px 行程的轨道上。</p>
+<pre><code class="language-html">&lt;button id=&quot;thumb&quot; aria-pressed=&quot;false&quot; style=&quot;touch-action:pan-y pinch-zoom;user-select:none&quot;&gt;置顶&lt;/button&gt;
+</code></pre>
+<pre><code class="language-js">import { drag, motionValue, rubber, snap } from &#39;grow-motion&#39;
+
+const el = document.querySelector(&#39;#thumb&#39;)
+const lifetime = new AbortController()
+const { signal } = lifetime
+const x = motionValue(
+  0,
+  (value) =&gt; {
+    el.style.translate = value + &#39;px 0&#39;
+  },
+  { signal }
+)
+let origin = 0
+let selected = 0
+
+function commit(next) {
+  selected = next
+  el.setAttribute(&#39;aria-pressed&#39;, String(next === 180))
+  x.to(next)
+}
+
+function follow({ delta, velocity }) {
+  const raw = origin + delta
+  const outside = Math.max(0, -raw, raw - 180)
+  const factor = 1 / (1 + outside / 72) ** 2
+  x.set(rubber(raw, 0, 180, 72), velocity * factor)
+}
+
+drag(el, {
+  signal,
+  axis: &#39;x&#39;,
+  onStart() {
+    x.stop()
+    origin = x.value
+  },
+  onMove: follow,
+  onEnd(point) {
+    follow(point)
+    commit(snap(x.value, [0, 180], { velocity: x.velocity }))
+  },
+  onCancel() {
+    x.to(selected, { velocity: 0 })
+  }
+})
+el.addEventListener(&#39;click&#39;, () =&gt; commit(180 - selected), { signal })
+// 视图销毁时执行 lifetime.abort()
+</code></pre>
+<p>拖动阶段直接写入坐标，越界才施加阻力。示例用橡皮筋曲线的局部斜率同时缩小速度，让手指放开时的速度与画面衔接。自由滑行的内容可在 <code>follow(point)</code> 后调用 <code>x.glide(x.velocity, { min: 0, max: 180 })</code>。对固定档位，先算出一个目标再吸附，避免先完全停下又启动。</p>
+<ul>
+<li><code>drag(element, options)</code> 返回解除绑定函数。默认阈值 <code>threshold = 5</code> CSS px，<code>axis</code> 可选 <code>x</code>、<code>y</code> 或默认的 <code>both</code>。单轴手势在另一方向先达到阈值时让给原生交互。需要横拖就像示例一样保留纵向滚动和缩放。纵拖时可用 <code>pan-x pinch-zoom</code>。图片可另设 <code>draggable=&quot;false&quot;</code>。</li>
+<li><code>onStart</code> 可返回 <code>false</code> 拒绝接管。接管后在同一事件里收到首次 <code>onMove</code>。每个采样包含 <code>x/y</code>、总位移 <code>dx/dy</code>、速度 <code>vx/vy</code>、主轴 <code>axis</code> 和相应的 <code>delta/velocity</code>，以及原始 <code>event</code>。双轴控制直接用两组坐标。</li>
+<li>松手进入 <code>onEnd</code>。按 Esc、捕获丢失、系统取消、失焦、页面隐藏、移除节点或释放绑定会进入 <code>onCancel</code>，附带 <code>reason</code> 和零速度。默认抑制拖动后的误点击，保留键盘激活。需要保留该点击时显式设置 <code>suppressClick: false</code>。</li>
+<li>无 DOM 时使用 <code>tracker(windowMs = 80)</code>。依次调用 <code>push(position, timeMs)</code>，返回最近的速度。轨迹反向时从转折点重新估计，长按后松手不会沿用旧速度。可读 <code>value</code>、<code>velocity</code>，用 <code>reset()</code> 清空样本。</li>
+</ul>
+<h2 id="s4">物理模型与调参</h2>
+<pre><code class="language-js">import { spring } from &#39;grow-motion/physics&#39;
+
+const open = spring(0, 18)
+const state = open.at(80) // 约 15.35 px，126.71 px/s
+const close = open.retarget(80, 0)
+const first = close.at(0) // 与 state 的位置、速度相同
+</code></pre>
+<p><code>spring</code>、<code>inertia</code> 和 <code>tween</code> 都返回只读轨迹。可重复或倒序采样 <code>at(ms)</code>，得到 <code>{ value, velocity }</code>。<code>retarget(ms, goal, tuning?)</code> 保留该时刻的位置和速度，生成一条局部时间从零开始的弹簧轨迹。原轨迹可继续读取。直接采样只做计算，由渲染方决定何时停止。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>参数与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spring(from, to, options?)</code></td>
+<td>默认质量 <code>mass = 1</code>、刚度 <code>stiffness = 1024</code>、阻尼系数 <code>damping = 48</code>、初速度 <code>velocity = 0</code>。质量和刚度必须为正，阻尼为非负值。零阻尼的纯轨迹会持续振荡。</td>
+</tr>
+<tr>
+<td><code>inertia(from, velocity, options?)</code></td>
+<td>速度按指数衰减，默认 <code>friction = 7</code>，无边界时最终位移为初速除以摩擦系数。设置 <code>min</code>、<code>max</code> 后，<code>edge: &#39;clamp&#39;</code> 碰边即停，默认 <code>&#39;spring&#39;</code> 在准确的碰撞时刻接入临界阻尼。额外弹性行程上限 <code>limit</code> 默认为 64。已经越界时先回最近边界。</td>
+</tr>
+<tr>
+<td><code>tween(from, to, options?)</code></td>
+<td>三次 Hermite 曲线，<code>duration</code> 默认 210 毫秒，可指定 <code>velocity</code>。时长为零时直接返回终值。</td>
+</tr>
+<tr>
+<td><code>rubber(value, min, max, limit = 96)</code></td>
+<td>有效区间内原样返回。越界距离 <code>d</code> 按 <code>d / (1 + abs(d) / limit)</code> 压缩，越往外越难拉。</td>
+</tr>
+<tr>
+<td><code>magnet(value, point, radius = 24, strength = 0.65)</code></td>
+<td>只在半径内柔和地向目标靠近，范围边缘吸力逐渐归零。强度范围 0 到 1。</td>
+</tr>
+<tr>
+<td><code>snap(value, points, options?)</code></td>
+<td>用 <code>velocity</code> 预测 <code>projection</code> 毫秒后的位置，默认预测 120 毫秒。取最接近的候选点，默认没有距离限制。候选集为空或超出 <code>radius</code> 时返回原位置。等距时顺速度方向取点，无速度时取较小值。</td>
+</tr>
+</tbody></table></div>
+<p>弹簧按 <code>m·x″ + c·x′ + k·(x − goal) = 0</code> 的解析解采样，不通过帧数推算路程。阻尼比 <code>c / (2√(mk))</code> 小于 1 时允许回摆，等于 1 时为临界阻尼，大于 1 时回归更缓。初速可能让物体越过目标，需要严格限制数值范围时使用单调过渡或硬边界。</p>
+<h2 id="s5">共享元素转场</h2>
+<pre><code class="language-js">import { shared } from &#39;grow-motion/shared&#39;
+
+await shared(thumbnail, () =&gt; {
+  detail.hidden = false
+  thumbnail.hidden = true
+  detail.focus({ preventScroll: true })
+  return detail
+})
+</code></pre>
+<p><code>shared(from, change, options?)</code> 先测量原节点，再执行一次布局更新。回调可以返回目标元素，也可等待框架完成渲染后异步返回。留空时使用原节点，返回 <code>null</code> 时跳过动画。默认时间 280 毫秒，可设置 <code>duration</code>、<code>easing</code> 和 <code>signal</code>。</p>
+<p>转场用目标节点自身的几何反算起始变换，保留原焦点和事件绑定，不复制内容。焦点应该去哪里由应用决定。适合轴对齐且允许变换的盒子。旋转、斜切、透视或复杂裁剪场景建议使用独立的轴对齐包装层。目标无可见尺寸、跨文档或缺少动画能力时直接完成布局。</p>
+<p>同一节点再次转场时，从当前画面接续。返回值为 <code>Promise&lt;&#39;finished&#39; | &#39;cancelled&#39;&gt;</code>。调用前已中止的信号会跳过更新。中途取消只停止视觉效果，业务回调已作的修改不会回滚。异步请求仍需由应用处理取消和过期结果。</p>
+<h2 id="s6">减弱动态、声音与触觉</h2>
+<p>浏览器在开始动作时检查 <code>prefers-reduced-motion</code>，运行中也监听变化。减弱动态或页面进入后台时，已经选定目标的过渡直接落位，自由滑行停在当前合法位置。手指直接控制和键盘操作保持可用。恢复后等待下一次操作，避免补播。</p>
+<pre><code class="language-js">import { feedback } from &#39;grow-motion/feedback&#39;
+
+const cues = feedback()
+enableSound.addEventListener(&#39;click&#39;, (event) =&gt; {
+  const enabled = cues.enable(event, { sound: true })
+  enableSound.setAttribute(&#39;aria-pressed&#39;, String(enabled))
+})
+save.addEventListener(&#39;click&#39;, (event) =&gt; cues.play(event, &#39;tap&#39;))
+disableSound.addEventListener(&#39;click&#39;, () =&gt; {
+  cues.disable()
+  enableSound.setAttribute(&#39;aria-pressed&#39;, &#39;false&#39;)
+})
+// 视图销毁时执行 cues.destroy()
+</code></pre>
+<p>声音和震动默认关闭，启用本身也不会发声。用明确的用户设置分别选择 <code>sound</code> 和 <code>haptics</code>。只有在真实点击、主指针松开、回车或空格键的事件派发期间调用 <code>enable</code> 和 <code>play</code>，才接受请求。不要在异步回调中复用旧事件。程序触发和不支持的通道安静降级，减弱动态和隐藏页面会停止正在播放的提示。</p>
+<p><code>play(event, cue)</code> 提供 <code>tap</code>、<code>snap</code>、<code>success</code> 三种短提示。布尔返回值只表示有可用通道接收请求，实际输出还受浏览器、设备和用户设置控制。业务结果始终有独立的文字或状态反馈。<code>enabled</code> 可读取实例的启用状态，<code>disable()</code> 随时停止，<code>destroy()</code> 或 <code>signal</code> 中止时释放资源。</p>
+<h2 id="s7">验证</h2>
+<p>在 <code>motion/</code> 运行 <code>npm test</code> 验证数值轨迹、时钟、取消、两种 TypeScript 宿主与体积。安装 Playwright 对应浏览器后运行 <code>npm run test:browser</code> 验证 Chrome、WebKit、Firefox。可用 <code>GROW_BROWSERS=chromium</code> 只测一个内核，<code>GROW_BROWSER_CHANNEL=chrome</code> 使用系统 Chrome。浏览器测试模拟音频与震动接口，检查授权、调用和中断，不触发真实硬件。</p>
