@@ -1,7 +1,7 @@
 // Public routing is deliberately explicit. An internal helper is not a public
 // API just because its file exists in the output directory.
 import { core, extensions } from './modules.mjs'
-export const groupNames = [...core, 'bloom', 'symbols', 'colors', ...Object.keys(extensions)]
+export const groupNames = [...core, 'bloom', 'symbols', 'colors', 'i18n', ...Object.keys(extensions)]
 export const publicEntries = ['all', 'auto', ...groupNames]
 const item = (runtime, types = runtime) => ({
   types: './dist/' + types + '.d.ts',

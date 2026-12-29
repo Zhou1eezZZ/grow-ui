@@ -2,13 +2,15 @@
 
 **会生长的 UI 组件库。** grow 有两层含义。我们持续从枯白啃设计的公开作品和文章中吸收新观察，把验证过的做法写进指南。动作也从真实的接触、施力、惯性和阻尼出发，让手指随时能接住运动中的物体。
 
-[官网](https://zhou1eezzz.github.io/grow-ui/) · [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
+[官网](https://zhou1eezzz.github.io/grow-ui/) · [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [113 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [七个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
 
 [![grow-ui 浅色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
 
 [浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
 
 ## 近期更新
+
+- v0.6.0 新增[订单全流程](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout)，可试库存不足、优惠过期、断网和重复确认。增加[表单问题汇总、上传队列和长按确认](./docs/flows.md)，可选[中英文界面和局部书写方向](https://zhou1eezzz.github.io/grow-ui/#languages)。
 
 - v0.5.0 发布独立浏览器文件和共享模块的工程包。支持 114 个单标签入口、可选 React 19 TSX 声明、编辑器清单和 Node 导入。示例见[日期选择器 TSX](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)，详见[按需接入](./docs/delivery.md)。
 
@@ -46,7 +48,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.5.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.6.0.tgz
 ```
 
 ```js
@@ -87,9 +89,9 @@ import 'grow-icons/register/cart'
 
 只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
 
-## v0.5.0 的组件
+## v0.6.0 的组件
 
-114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
+117 个自定义元素，113 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 
 | 方向 | 可用组件举例 |
 | --- | --- |
@@ -105,9 +107,11 @@ import 'grow-icons/register/cart'
 
 ## 可以运行的消费场景
 
+[![订单填写与异常模拟](./docs/assets/v06-checkout.png)](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout)
+
 [![购物示例，选择耳机规格、优惠券、数量和配送地区](./docs/assets/shop.png)](https://zhou1eezzz.github.io/grow-ui/#scenes/shop)
 
-[购物](https://zhou1eezzz.github.io/grow-ui/#scenes/shop) · [相册](https://zhou1eezzz.github.io/grow-ui/#scenes/album) · [对话](https://zhou1eezzz.github.io/grow-ui/#scenes/chat) · [出行](https://zhou1eezzz.github.io/grow-ui/#scenes/stay) · [创作](https://zhou1eezzz.github.io/grow-ui/#scenes/post) · [音乐](https://zhou1eezzz.github.io/grow-ui/#scenes/music)
+[订单全流程](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout) · [购物](https://zhou1eezzz.github.io/grow-ui/#scenes/shop) · [相册](https://zhou1eezzz.github.io/grow-ui/#scenes/album) · [对话](https://zhou1eezzz.github.io/grow-ui/#scenes/chat) · [出行](https://zhou1eezzz.github.io/grow-ui/#scenes/stay) · [创作](https://zhou1eezzz.github.io/grow-ui/#scenes/post) · [音乐](https://zhou1eezzz.github.io/grow-ui/#scenes/music)
 
 每个页面提供「下载 HTML 示例」。文件内有初始数据和交互代码，联网加载官网模块和演示资源。可替换为自己的托管路径。示例只做本机演示，不创建真实订单、发消息或上传照片。下载也不会带上你在网页里的输入。
 

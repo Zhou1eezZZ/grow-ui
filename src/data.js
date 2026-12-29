@@ -1,7 +1,7 @@
 import { svg, checkmark } from '../icons/internal.js'
 import { minus } from '../icons/paths/core.js'
 import { arrowUp, arrowDown, chevronsUpDown } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg, inheritedLocale } from './core.js'
 
 const base = `
   :host{display:block;min-width:0;width:100%;max-width:100%;font-size:var(--grow-type-label);
@@ -46,14 +46,18 @@ function flag(Type, ...keys) {
     })
 }
 function label(el, fallback) {
-  return el.getAttribute('label') || el.getAttribute('aria-label') || fallback
+  return el.getAttribute('label') || el.getAttribute('aria-label') || msg(el, fallback)
 }
 class DataElement extends HTMLElement {
   connectedCallback() {
+    bindLanguage(this, () => this.render())
     this.render()
   }
   attributeChangedCallback() {
     if (this.isConnected) this.render()
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 
@@ -232,6 +236,7 @@ export class GrowTable extends DataElement {
     this.#resize.observe(this.#table)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#resize.disconnect()
   }
   attributeChangedCallback(name, old, v) {
@@ -245,7 +250,7 @@ export class GrowTable extends DataElement {
     if (overflow) {
       box.tabIndex = 0
       box.setAttribute('role', 'region')
-      box.setAttribute('aria-label', label(this, '数据表') + '滚动区域')
+      box.setAttribute('aria-label', label(this, '数据表') + msg(this, '滚动区域'))
     } else {
       box.removeAttribute('tabindex')
       box.removeAttribute('role')
@@ -330,7 +335,7 @@ export class GrowTable extends DataElement {
       this.#rows,
       sorted,
       this.sortOrder,
-      this.getAttribute('locale') || this.ownerDocument.documentElement.lang || 'zh-CN'
+      this.getAttribute('locale') || inheritedLocale(this, this.ownerDocument.documentElement.lang || 'zh-CN')
     )
     this.#ordered = rows
     this.#checks = []
@@ -340,7 +345,7 @@ export class GrowTable extends DataElement {
     const header = make('tr'),
       body = document.createDocumentFragment()
     const selectable = this.selectable && columns.length > 0
-    if (selectable) this.#check(header, true, null, '选择当前列表全部可选行', false)
+    if (selectable) this.#check(header, true, null, msg(this, '选择当前列表全部可选行'), false)
     for (const column of columns) {
       const th = make('th', 'heading')
       th.scope = 'col'
@@ -371,8 +376,15 @@ export class GrowTable extends DataElement {
         const tr = make('tr', 'row')
         if (selectable) {
           const id = text(keyed(row, rowKey), '')
-          const name = text(keyed(row, columns[0].key), id || '此行')
-          this.#check(tr, false, id, '选择 ' + name, !id || ids.get(id) > 1 || row.disabled === true, row)
+          const name = text(keyed(row, columns[0].key), id || msg(this, '此行'))
+          this.#check(
+            tr,
+            false,
+            id,
+            msg(this, '选择 ') + name,
+            !id || ids.get(id) > 1 || row.disabled === true,
+            row
+          )
         }
         for (const [i, column] of columns.entries()) {
           const value = keyed(row, column.key)
@@ -386,7 +398,11 @@ export class GrowTable extends DataElement {
       }
     } else {
       const tr = make('tr')
-      const td = make('td', 'empty', this.loading ? '加载中' : this.getAttribute('empty-text') || '暂无记录')
+      const td = make(
+        'td',
+        'empty',
+        this.loading ? msg(this, '加载中') : this.getAttribute('empty-text') || msg(this, '暂无记录')
+      )
       td.colSpan = Math.max(1, columns.length + (selectable ? 1 : 0))
       tr.append(td)
       body.append(tr)
@@ -394,7 +410,10 @@ export class GrowTable extends DataElement {
     this.#table.tHead.replaceChildren(header)
     this.#table.tBodies[0].replaceChildren(body)
     this.#syncChecks()
-    const message = sorted ? sorted.label + (this.sortOrder === 'asc' ? '，升序' : '，降序') : '原始顺序'
+    this.#overflow()
+    const message = sorted
+      ? sorted.label + (this.sortOrder === 'asc' ? msg(this, '，升序') : msg(this, '，降序'))
+      : msg(this, '原始顺序')
     const live = this.shadowRoot.querySelector('[role=status]')
     if (live.textContent !== message) live.textContent = message
     if (focus) {
@@ -612,7 +631,7 @@ export class GrowStatistic extends DataElement {
   }
   render() {
     const pick = (name) => this.shadowRoot.querySelector('[part=' + name + ']')
-    const locale = this.locale || this.ownerDocument.documentElement.lang || 'zh-CN'
+    const locale = this.locale || inheritedLocale(this, this.ownerDocument.documentElement.lang || 'zh-CN')
     const amount = this.value,
       change = this.change
     const number = formatter(locale, {
@@ -628,7 +647,7 @@ export class GrowStatistic extends DataElement {
       el.hidden = !this[name] || amount === null
     }
     pick('comparison').hidden = amount === null || change === null
-    pick('comparison-label').textContent = this.getAttribute('compare-label') || '同比'
+    pick('comparison-label').textContent = this.getAttribute('compare-label') || msg(this, '同比')
     const trend = pick('change')
     const direction = this.inverse ? -1 : 1
     trend.dataset.trend = !change ? 'flat' : direction * change > 0 ? 'good' : 'bad'
@@ -637,14 +656,14 @@ export class GrowStatistic extends DataElement {
     const magnitude = formatter(locale, { maximumFractionDigits: 2 })
     const value = Math.abs(change)
     const formatted = value < 0.01 ? '<' + magnitude.format(0.01) : magnitude.format(value)
-    if (!change) trend.textContent = '持平'
+    if (!change) trend.textContent = msg(this, '持平')
     else {
       const up = change > 0
       trend.innerHTML = svg(up ? arrowUp : arrowDown, 15)
       const sign = make('span', null, up ? '↑' : '↓')
       sign.className = 'sr'
       sign.setAttribute('role', 'img')
-      sign.setAttribute('aria-label', up ? '上升' : '下降')
+      sign.setAttribute('aria-label', up ? msg(this, '上升') : msg(this, '下降'))
       trend.append(sign, ' ' + formatted + '%')
     }
   }
@@ -733,6 +752,7 @@ export class GrowWaterfall extends DataElement {
     for (const { row } of this.#records.values()) this.#resize.observe(row)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#children.disconnect()
     this.#resize.disconnect()
     cancelAnimationFrame(this.#frame)
@@ -853,6 +873,7 @@ export class GrowHighlight extends DataElement {
     this.#watch.observe(this, { subtree: true, childList: true, characterData: true })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#watch.disconnect()
   }
   attributeChangedCallback(key, old, v) {

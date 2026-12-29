@@ -2,6 +2,7 @@
 export const extensions = {
   choices: ['选择与菜单', '选择', 12],
   forms: ['表单与输入', '表单', 23],
+  flows: ['校验、上传与确认', '表单', 10],
   pickers: ['日期与筛选', '表单', 19],
   flyouts: ['气泡与通知', '反馈', 8.5],
   feedback: ['状态与反馈', '反馈', 8],

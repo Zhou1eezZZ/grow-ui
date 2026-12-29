@@ -1,5 +1,5 @@
 import { svg } from '../icons/internal.js'
-import { emit, mount } from './core.js'
+import { emit, mount, bindLanguage, message as msg, validation } from './core.js'
 import { fieldActions, fieldFrame } from './field-frame.js'
 
 const common = ['name', 'value', 'disabled', 'required', 'readonly', 'label', 'aria-label', 'hint', 'error']
@@ -85,7 +85,11 @@ class Picker extends HTMLElement {
       this._validate()
     })
   }
+  disconnectedCallback() {
+    bindLanguage(this)
+  }
   connectedCallback() {
+    bindLanguage(this, () => this._refresh())
     for (const key of [
       ...this.constructor.observedAttributes,
       'readOnly',
@@ -122,7 +126,7 @@ class Picker extends HTMLElement {
       Array.from(this._form.labels ?? [], (label) => label.textContent.trim())
         .join(' ')
         .trim() ||
-      this._fallback
+      msg(this, this._fallback)
     const c = this._control
     setAttr(c, 'aria-label', name)
     if (c.matches('input')) {
@@ -144,7 +148,7 @@ class Picker extends HTMLElement {
   }
   _problem() {
     const c = this._control
-    if (c.willValidate && !c.validity.valid) return [c.validity, c.validationMessage]
+    if (c.willValidate && !c.validity.valid) return [c.validity, validation(this, c)]
   }
   _validate() {
     const issue = this.error ? [{ customError: true }, this.error] : this._problem()

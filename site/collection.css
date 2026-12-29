@@ -201,6 +201,13 @@
 #collection [data-exhibits] {
   align-items: stretch;
 }
+#collection [data-demo='form-summary'] {
+  --preview-height: 230px;
+}
+#collection [data-demo='hold-confirm'] grow-hold-confirm,
+#collection [data-demo='uploader'] grow-uploader {
+  width: min(100%, 280px);
+}
 #collection [data-demo][hidden] {
   display: none;
 }

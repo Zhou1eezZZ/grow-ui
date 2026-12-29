@@ -572,6 +572,10 @@ ${indent(markup)}
 function angular({ source, script, disposer, markup, name, id }) {
   const symbols = script ? ', ElementRef, inject, AfterViewInit, OnDestroy' : ''
   const work = script
+    .replace(
+      /const queue\s*=\s*root\.querySelector\('grow-uploader'\)/,
+      "const queue: HTMLElementTagNameMap['grow-uploader'] | null = root.querySelector('grow-uploader')\nif (!queue) return"
+    )
     .replace(/function (\w+)\((delta|screen)\)/g, 'function $1($2: number)')
     .replace(/(^|\s)(el|event) =>/g, '$1($2: any) =>')
     .replace(

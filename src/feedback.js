@@ -1,7 +1,7 @@
 import { svg, setIcon } from '../icons/internal.js'
 import { close, pause, play } from '../icons/paths/core.js'
 import { circleCheck, circleX, alertCircle, info, inbox, megaphone } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 import { insetAction } from './field-frame.js'
 
 const base = `
@@ -11,6 +11,8 @@ const base = `
   :host([tone=info]){--tone:var(--grow-info)}
   :host([tone=success]){--tone:var(--grow-success)}
   :host([tone=warning]){--tone:var(--grow-warning)}
+  [part=message]{unicode-bidi:plaintext}
+  :host(:dir(rtl)) [part=message]{text-align:right}
   svg{display:block;flex:none;color:var(--tone);width:1.45em;height:1.45em}
   button{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;cursor:pointer;
     border:none;background:none;border-radius:var(--grow-radius-small);color:var(--grow-muted);
@@ -63,6 +65,7 @@ class Message extends HTMLElement {
     this.setAttribute('tone', v)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.sync())
     this.sync()
   }
   attributeChangedCallback() {
@@ -77,11 +80,14 @@ class Message extends HTMLElement {
         : this.localName === 'grow-result'
           ? { success: '操作成功', error: '操作失败', info: '提示', warning: '请注意' }[this.tone]
           : ''
-    const text = this.heading || fallback
+    const text = this.heading || msg(this, fallback)
     if (heading.textContent !== text) heading.textContent = text
     heading.hidden = !text
     const node = root.querySelector('[part=icon] svg')
     if (node) setIcon(node, paths[this.tone])
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 
@@ -188,11 +194,13 @@ function reportActivity(records) {
 }
 class Activity extends HTMLElement {
   connectedCallback() {
+    bindLanguage(this, () => this.sync(false))
     this.sync()
     viewport ??= new IntersectionObserver(reportActivity)
     viewport.observe(this)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     viewport.unobserve(this)
   }
   attributeChangedCallback() {
@@ -299,7 +307,7 @@ export class GrowProgress extends Activity {
       ratio = value === null ? 0.36 : value / max
     const busy = value === null
     const pct = busy ? '…' : (value === max ? 100 : Math.min(99, Math.round(ratio * 100))) + '%'
-    bar.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || '进度')
+    bar.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || msg(this, '进度'))
     bar.setAttribute('aria-valuemax', max)
     if (busy) bar.removeAttribute('aria-valuenow')
     else bar.setAttribute('aria-valuenow', value)
@@ -366,7 +374,7 @@ export class GrowSpinner extends Activity {
     box.style.setProperty('--width', Math.max(2, this.size / 10) + 'px')
     box.setAttribute('aria-hidden', String(this.decorative))
     text.classList.toggle('sr', !this.label)
-    text.textContent = this.label || this.getAttribute('aria-label') || '加载中'
+    text.textContent = this.label || this.getAttribute('aria-label') || msg(this, '加载中')
     if (reset) {
       clearTimeout(this.#timer)
       box.toggleAttribute('data-wait', this.delay > 0)
@@ -511,9 +519,9 @@ export class GrowNoticeBar extends Activity {
     cancelAnimationFrame(this.#frame)
   }
   sync() {
-    this.#bar.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || '公告')
+    this.#bar.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || msg(this, '公告'))
     setIcon(this.#button.querySelector('svg'), this.paused ? play : pause)
-    this.#button.setAttribute('aria-label', this.paused ? '继续滚动' : '暂停滚动')
+    this.#button.setAttribute('aria-label', this.paused ? msg(this, '继续滚动') : msg(this, '暂停滚动'))
     this.#measure()
   }
   #measure() {

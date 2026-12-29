@@ -19,7 +19,7 @@ export function compactStyles(text) {
 // Classic modules are separately bundled. The public export must refer to
 // the original registered class, even if a different bundle registered first.
 export function shareConstructors(text) {
-  return text.replace(/^define\('([^']+)', (Grow\w+)\)$/gm, (line, tag, name) => {
+  return text.replace(/^define\(\s*['"]([^'"]+)['"]\s*,\s*(Grow\w+)\s*\);?$/gm, (line, tag, name) => {
     if (!text.includes('export class ' + name + ' ')) return line
     return name + ' = ' + line
   })

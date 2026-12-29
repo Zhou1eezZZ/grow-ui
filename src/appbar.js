@@ -2,7 +2,7 @@ import { svg, dotStroke } from '../icons/internal.js'
 import { plus, close, dots, check, copy, download } from '../icons/paths/core.js'
 import { edit, camera, photo, chat, bookmark, scan } from '../icons/paths/more.js'
 import { chevronLeft, backspace, link } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 const styles = `
   :host{display:block;min-inline-size:0;max-inline-size:100%;color:var(--grow-fg);
@@ -118,12 +118,14 @@ export class GrowNavBar extends HTMLElement {
     root.addEventListener('slotchange', () => this._sync())
   }
   connectedCallback() {
+    bindLanguage(this, () => this._sync())
     upgrade(this, ['heading', 'label', 'back', 'disabled', 'sticky', 'safe'])
     for (const node of [this._bar, this._bar.firstElementChild, this._bar.lastElementChild])
       this._size.observe(node)
     this._sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._size.disconnect()
   }
   attributeChangedCallback() {
@@ -132,7 +134,7 @@ export class GrowNavBar extends HTMLElement {
   _sync() {
     this._back.hidden = !this.back
     this._back.disabled = this.disabled
-    this._back.setAttribute('aria-label', this.getAttribute('back-label') || '返回')
+    this._back.setAttribute('aria-label', this.getAttribute('back-label') || msg(this, '返回'))
     const slot = this._title.firstElementChild
     // Indentation around named slots also assigns text nodes to the default
     // slot. Do not let whitespace suppress a title provided by heading.
@@ -146,7 +148,7 @@ export class GrowNavBar extends HTMLElement {
     setText(slot.nextElementSibling, assigned ? '' : this.heading)
     this._title.hidden = !title
     this._title.title = title
-    this._bar.setAttribute('aria-label', this.label || title || '页面导航')
+    this._bar.setAttribute('aria-label', this.label || title || msg(this, '页面导航'))
     this._measure()
   }
   _measure() {
@@ -228,6 +230,7 @@ class Actions extends HTMLElement {
     return Array.from(this._list.querySelectorAll('button:enabled'))
   }
   connectedCallback() {
+    bindLanguage(this, () => this._sync())
     this._ready = true
     upgrade(this, ['actions', 'disabled', 'heading', 'label', 'open'])
     this._sync()
@@ -319,8 +322,8 @@ export class GrowFab extends Actions {
       return
     }
     this._trigger.disabled = this.disabled
-    this._trigger.setAttribute('aria-label', this.label || '新建')
-    this._list.setAttribute('aria-label', this.label || '新建')
+    this._trigger.setAttribute('aria-label', this.label || msg(this, '新建'))
+    this._list.setAttribute('aria-label', this.label || msg(this, '新建'))
     if (expandable) this._trigger.setAttribute('aria-expanded', String(this.open))
     else this._trigger.removeAttribute('aria-expanded')
     if (this._expanded === this.open) return
@@ -350,6 +353,7 @@ export class GrowFab extends Actions {
     emit(this, 'toggle', { open: this.open })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._listeners?.abort()
     this._ready = false
     this._expanded = false
@@ -504,9 +508,9 @@ export class GrowShareSheet extends Actions {
   }
   _sync() {
     const d = this._dialog
-    setText(this._root.querySelector('h2'), this.heading || '分享方式')
-    setText(this._cancel, this.getAttribute('cancel-label') || '取消')
-    this._list.setAttribute('aria-label', this.label || '可选操作')
+    setText(this._root.querySelector('h2'), this.heading || msg(this, '分享方式'))
+    setText(this._cancel, this.getAttribute('cancel-label') || msg(this, '取消'))
+    this._list.setAttribute('aria-label', this.label || msg(this, '可选操作'))
     this._list.hidden = !this._actions.length
     this._root.querySelector('[part=empty]').hidden = !!this._actions.length
     this._preview()
@@ -560,6 +564,7 @@ export class GrowShareSheet extends Actions {
     if (this.open) (this._enabled[0] || this._cancel).focus(options)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._ready = false
     this._finish(false)
     this.open = false
@@ -697,6 +702,7 @@ export class GrowKeypad extends HTMLElement {
     })
   }
   connectedCallback() {
+    bindLanguage(this, () => this._sync())
     upgrade(this, [
       'precision',
       'min',
@@ -718,6 +724,9 @@ export class GrowKeypad extends HTMLElement {
     if (before === value) return
     if (key === 'value') this.value = value
     else this._sync()
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
   get precision() {
     return Math.min(6, Math.floor(bounds(this.getAttribute('precision'), 2)))
@@ -741,7 +750,7 @@ export class GrowKeypad extends HTMLElement {
     else this.setAttribute('max', value)
   }
   get doneLabel() {
-    return this.getAttribute('done-label') || '完成'
+    return this.getAttribute('done-label') || msg(this, '完成')
   }
   set doneLabel(value) {
     this.setAttribute('done-label', value ?? '')
@@ -809,13 +818,16 @@ export class GrowKeypad extends HTMLElement {
 
   _problem() {
     if (this.error) return ['customError', this.error]
-    if (this.max != null && this.max < this.min) return ['customError', '上限必须大于或等于下限']
-    if (!this._draft) return this.required ? ['valueMissing', '请输入数值'] : null
+    if (this.max != null && this.max < this.min) return ['customError', msg(this, '上限必须大于或等于下限')]
+    if (!this._draft) return this.required ? ['valueMissing', msg(this, '请输入数值')] : null
     if (this._draft.includes('.') && (!this.precision || this._draft.split('.')[1].length > this.precision))
-      return ['stepMismatch', this.precision ? '最多保留 ' + this.precision + ' 位小数' : '请填写整数']
-    if (this.valueAsNumber < this.min) return ['rangeUnderflow', '数值不能小于 ' + this.min]
+      return [
+        'stepMismatch',
+        this.precision ? msg(this, '最多保留 {} 位小数', this.precision) : msg(this, '请填写整数')
+      ]
+    if (this.valueAsNumber < this.min) return ['rangeUnderflow', msg(this, '数值不能小于 ') + this.min]
     if (this.max != null && this.valueAsNumber > this.max)
-      return ['rangeOverflow', '数值不能大于 ' + this.max]
+      return ['rangeOverflow', msg(this, '数值不能大于 ') + this.max]
     return null
   }
   _sync(notice = '') {
@@ -835,7 +847,7 @@ export class GrowKeypad extends HTMLElement {
         Array.from(this.labels ?? [], (el) => el.textContent.trim())
           .join(' ')
           .trim() ||
-        '数值'
+        msg(this, '数值')
     )
     c.disabled = this._blocked
     c.required = this.required
@@ -874,10 +886,10 @@ export class GrowKeypad extends HTMLElement {
     ) {
       this._sync(
         next == null
-          ? '请输入不超过 15 位的非负数'
+          ? msg(this, '请输入不超过 15 位的非负数')
           : this.precision
-            ? '最多保留 ' + this.precision + ' 位小数'
-            : '请填写整数'
+            ? msg(this, '最多保留 {} 位小数', this.precision)
+            : msg(this, '请填写整数')
       )
       return false
     }

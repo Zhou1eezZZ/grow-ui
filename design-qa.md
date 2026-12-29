@@ -1,5 +1,13 @@
 # grow-ui 设计与交互验收
 
+## 0.6.0 · 移动端下单与操作恢复
+
+[试用完整下单](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout) · [试用语言切换](https://zhou1eezzz.github.io/grow-ui/#languages) · [表单与队列 API](./docs/flows.md)
+
+- [下单过程](./tests/checkout.mjs)从 799 元选配开始，领券后为 749 元。切换到 599 元版本暂停抵扣，数量改为 2 后自动更新为 1,148 元。测试库存变化、券过期、二次确认、回执失序、保留请求标识和离页取消。下载版重新从初始数据构建，输入过的地址不进文件。
+- [表单汇总](./tests/flows.mjs)在输入控件同步校验结果后再读取，问题可定位回原控件。上传连点只启动一次，超出限制的文件不进入队列，任务取消后旧回调无效。长按达到阈值并在范围内松手才确认，移出、Esc 可反悔，键盘可独立完成操作。
+- [语言与方向](./tests/i18n.mjs)核对英语包先加载和后加载、局部切换、数字格式、表单值、可访问名称与嵌套区域。原语言不显式加载额外词典。布局另以窄屏、深色和合成触摸验证。
+
 ## 0.5.0 · 按需引入与真实项目接入
 
 [![日期选择器的 TSX 导入与严格类型示例](./docs/assets/v05-tsx.png)](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)

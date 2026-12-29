@@ -1,6 +1,6 @@
 {
   "name": "grow-ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "会生长的 UI · 轻量、自然的 Web Components",
   "type": "module",
   "license": "UNLICENSED",
@@ -69,6 +69,10 @@
       "types": "./dist/colors.d.ts",
       "default": "./dist/esm/colors.js"
     },
+    "./i18n": {
+      "types": "./dist/i18n.d.ts",
+      "default": "./dist/esm/i18n.js"
+    },
     "./choices": {
       "types": "./dist/choices.d.ts",
       "default": "./dist/esm/choices.js"
@@ -76,6 +80,10 @@
     "./forms": {
       "types": "./dist/forms.d.ts",
       "default": "./dist/esm/forms.js"
+    },
+    "./flows": {
+      "types": "./dist/flows.d.ts",
+      "default": "./dist/esm/flows.js"
     },
     "./pickers": {
       "types": "./dist/pickers.d.ts",
@@ -182,6 +190,7 @@
     "esbuild": "0.28.2",
     "marked": "18.4.4",
     "playwright": "1.66.1",
+    "terser": "5.51.4",
     "typescript": "5.9.3"
   },
   "sideEffects": [
@@ -190,7 +199,8 @@
     "./dist/esm/register/*.js",
     "./dist/esm/lib/icon.js",
     "./dist/esm/lib/symbols.js",
-    "./dist/tokens.css"
+    "./dist/tokens.css",
+    "./dist/esm/lib/i18n.js"
   ],
   "customElements": "./dist/custom-elements.json"
 }

@@ -1,7 +1,16 @@
 import { svg, setIcon } from '../icons/internal.js'
 import { heart, close, down, chevron, check } from '../icons/paths/core.js'
 import { bookmark, person, photo } from '../icons/paths/more.js'
-import { playMotion, define, emit, mount, reduced } from './core.js'
+import {
+  playMotion,
+  define,
+  emit,
+  mount,
+  reduced,
+  bindLanguage,
+  message as msg,
+  inheritedLocale
+} from './core.js'
 
 const base = `
   :host{display:block;min-width:0;max-width:100%;color:var(--grow-fg);font-size:var(--grow-type-label);
@@ -40,10 +49,14 @@ function request(el, type, detail) {
 }
 class Component extends HTMLElement {
   connectedCallback() {
+    bindLanguage(this, () => this.sync())
     this.sync()
   }
   attributeChangedCallback(name) {
     if (this.isConnected) this.sync(name)
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 
@@ -93,6 +106,7 @@ class Asset extends Component {
     image.src = fresh ? url + '#grow-retry-' + ++this.#retry : url
   }
   disconnectedCallback() {
+    bindLanguage(this)
     if (this.#state === 'loading') {
       this.#image.onload = this.#image.onerror = null
       this.#image.remove()
@@ -168,7 +182,7 @@ export class GrowAvatar extends Asset {
     const name = this.name.trim()
     const text = initials(name)
     const group = this.shadowRoot.querySelector('[part=base]')
-    const status = Object.hasOwn(statuses, this.status) ? statuses[this.status] : ''
+    const status = Object.hasOwn(statuses, this.status) ? msg(this, statuses[this.status]) : ''
     const index = Array.from(name).reduce((sum, ch) => sum + ch.codePointAt(0), 0) % palettes.length
     group.dataset.color = palettes.includes(this.color) ? this.color : palettes[index]
     group.style.setProperty('--own-size', this.size + 'px')
@@ -176,7 +190,8 @@ export class GrowAvatar extends Asset {
     group.setAttribute('aria-hidden', String(this.decorative))
     group.setAttribute(
       'aria-label',
-      (this.getAttribute('aria-label') || name || '头像') + (status ? '，' + status : '')
+      (this.getAttribute('aria-label') || name || msg(this, '头像')) +
+        (status ? msg(this, '，') + status : '')
     )
     group.querySelector('[part=initials]').textContent = text
     group.querySelector('[part=status]').hidden = !status
@@ -199,7 +214,7 @@ export class GrowAvatarGroup extends Component {
     const root = mount(
       this,
       `<div role="group" part="base">
-      <div part="faces"><slot></slot><button part="more" type="button" aria-controls="names"></button></div>
+      <div part="faces"><slot></slot><button part="more" dir="ltr" type="button" aria-controls="names"></button></div>
       <ul part="list" id="names" hidden></ul>
     </div>`,
       base +
@@ -262,6 +277,7 @@ export class GrowAvatarGroup extends Component {
     })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#observer.disconnect()
   }
   #toggle() {
@@ -274,13 +290,13 @@ export class GrowAvatarGroup extends Component {
       count = Math.max(0, items.length - max)
     const group = this.shadowRoot.querySelector('[part=base]')
     group.style.setProperty('--grow-avatar-size', this.size + 'px')
-    group.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || '成员')
+    group.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || msg(this, '成员'))
     items.forEach((el, index) => el.toggleAttribute('data-grow-extra', index >= max))
     this.#button.hidden = !count
     this.#button.textContent = '+' + count
     this.#button.setAttribute(
       'aria-label',
-      (this.expanded ? '收起' : '展开') + '其余 ' + count + ' 位成员 +' + count
+      msg(this, this.expanded ? '收起其余 {} 位成员' : '展开其余 {} 位成员', count) + ' +' + count
     )
     this.#button.setAttribute('aria-expanded', String(this.expanded && !!count))
     this.#list.hidden = !this.expanded || !count
@@ -291,8 +307,8 @@ export class GrowAvatarGroup extends Component {
       const li = document.createElement('li')
       const state = item.getAttribute('status')
       li.textContent =
-        (item.getAttribute('name') || item.getAttribute('aria-label') || '未命名成员') +
-        (Object.hasOwn(statuses, state) ? ' · ' + statuses[state] : '')
+        (item.getAttribute('name') || item.getAttribute('aria-label') || msg(this, '未命名成员')) +
+        (Object.hasOwn(statuses, state) ? ' · ' + msg(this, statuses[state]) : '')
       this.#list.append(li)
     }
   }
@@ -360,6 +376,7 @@ export class GrowNumber extends Component {
     return this.#formatted
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#finish()
   }
   #finish() {
@@ -379,7 +396,7 @@ export class GrowNumber extends Component {
     if (!this.#formatter || name !== 'value') {
       try {
         this.#formatter = new Intl.NumberFormat(
-          this.locale || this.ownerDocument.documentElement.lang || 'zh-CN',
+          this.locale || inheritedLocale(this, this.ownerDocument.documentElement.lang || 'zh-CN'),
           settings
         )
       } catch {
@@ -501,6 +518,7 @@ export class GrowFavorite extends Component {
     this.#button.click()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#animation.forEach((a) => a.cancel())
   }
   #animate(checked) {
@@ -539,7 +557,8 @@ export class GrowFavorite extends Component {
     const saved = this.icon === 'bookmark'
     this.#button.disabled = this.disabled
     this.#button.setAttribute('aria-pressed', String(this.checked))
-    const label = this.label || this.getAttribute('aria-label') || (saved ? '收藏' : '喜欢')
+    const label =
+      this.label || this.getAttribute('aria-label') || (saved ? msg(this, '收藏') : msg(this, '喜欢'))
     for (const node of this.#button.querySelectorAll('svg')) setIcon(node, saved ? bookmark : heart)
     const text = this.#button.querySelector('[part=label]')
     text.textContent = this.label
@@ -549,10 +568,12 @@ export class GrowFavorite extends Component {
     // upgrade. Attributes arrive safely without shadowing its value setter.
     if (this.count !== null) count.setAttribute('value', this.count)
     count.hidden = this.count === null
-    let display = count.formatted
-    if (!display && !count.hidden) {
+    let display
+    if (!count.hidden) {
       try {
-        display = this.count.toLocaleString(this.ownerDocument.documentElement.lang || 'zh-CN')
+        display = this.count.toLocaleString(
+          inheritedLocale(this, this.ownerDocument.documentElement.lang || 'zh-CN')
+        )
       } catch {
         display = this.count.toLocaleString('zh-CN')
       }
@@ -617,6 +638,7 @@ export class GrowChip extends Component {
     this.#observer.observe(this, { subtree: true, characterData: true, childList: true })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#observer.disconnect()
   }
   requestRemove() {
@@ -659,7 +681,7 @@ export class GrowChip extends Component {
     }
     this.#remove.hidden = !this.removable
     this.#remove.disabled = this.disabled
-    this.#remove.setAttribute('aria-label', '移除' + name)
+    this.#remove.setAttribute('aria-label', msg(this, '移除{}', name))
   }
 }
 reflect(GrowChip, [], ['selectable', 'selected', 'removable', 'disabled'])
@@ -675,7 +697,7 @@ export class GrowChatBubble extends Component {
       `<div role="group" part="row">
       <slot name="avatar"></slot>
       <div part="body">
-        <div part="message"><slot></slot></div>
+        <div part="message" dir="auto"><slot></slot></div>
         <div part="meta"><span part="time"></span><span part="status" role="status"></span>
         <button part="retry" type="button">重试</button></div>
       </div></div>`,
@@ -710,8 +732,10 @@ export class GrowChatBubble extends Component {
   }
   sync() {
     const root = this.shadowRoot
-    root.querySelector('[part=row]').setAttribute('aria-label', this.name || (this.mine ? '我' : '对方'))
-    const status = Object.hasOwn(chatState, this.status) ? chatState[this.status] : ''
+    root
+      .querySelector('[part=row]')
+      .setAttribute('aria-label', this.name || (this.mine ? msg(this, '我') : msg(this, '对方')))
+    const status = Object.hasOwn(chatState, this.status) ? msg(this, chatState[this.status]) : ''
     const state = root.querySelector('[part=status]')
     if (state.textContent !== status) state.textContent = status
     const time = root.querySelector('[part=time]')
@@ -758,12 +782,13 @@ export class GrowTyping extends Component {
     typingObserver.observe(this)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     typingObserver.unobserve(this)
   }
   sync() {
     const root = this.shadowRoot
     const label = root.querySelector('[part=label]')
-    label.textContent = this.label || this.getAttribute('aria-label') || '对方正在输入'
+    label.textContent = this.label || this.getAttribute('aria-label') || msg(this, '对方正在输入')
     label.toggleAttribute('data-silent', !this.label)
     const grid = root.querySelector('[part=dots]'),
       count = this.dots ? 3 : 25
@@ -847,6 +872,7 @@ export class GrowReadMore extends Component {
     })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#observer.disconnect()
     this.#changes.disconnect()
     cancelAnimationFrame(this.#frame)
@@ -872,8 +898,8 @@ export class GrowReadMore extends Component {
     this.#button.hidden = !foldable
     this.#button.setAttribute('aria-expanded', String(this.expanded))
     this.#button.querySelector('span').textContent = this.expanded
-      ? this.getAttribute('less-label') || '收起全文'
-      : this.getAttribute('more-label') || '展开全文'
+      ? this.getAttribute('less-label') || msg(this, '收起全文')
+      : this.getAttribute('more-label') || msg(this, '展开全文')
   }
 }
 reflect(GrowReadMore, [], ['expanded'])
@@ -934,7 +960,7 @@ export class GrowImage extends Asset {
     frame.setAttribute('aria-busy', String(this.state === 'loading'))
     root.querySelector('[part=placeholder]').hidden = ready || error
     root.querySelector('[part=error]').hidden = !error
-    root.querySelector('[role=status]').textContent = error ? '图片加载失败' : ''
+    root.querySelector('[role=status]').textContent = error ? msg(this, '图片加载失败') : ''
     if (this.image) {
       this.image.alt = ready ? this.alt : ''
       this.image.hidden = error

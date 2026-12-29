@@ -1,7 +1,7 @@
 import { svg, setIcon } from '../icons/internal.js'
 import { copy, close, check, down } from '../icons/paths/core.js'
 import { undo } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
 function numeric(el, name, fallback, min, max) {
@@ -142,6 +142,7 @@ export class GrowEllipsis extends HTMLElement {
   }
 
   connectedCallback() {
+    bindLanguage(this, () => this.refresh())
     upgrade(this, ['text', 'mode', 'tail', 'expanded'])
     this.#resize.observe(this.#line)
     this.#resize.observe(this.#source)
@@ -150,6 +151,7 @@ export class GrowEllipsis extends HTMLElement {
     this.refresh()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#resize.disconnect()
     this.#text.disconnect()
     this.ownerDocument.fonts?.removeEventListener('loadingdone', this.#schedule)
@@ -196,7 +198,10 @@ export class GrowEllipsis extends HTMLElement {
     const overflow = width > 0 && this.#source.getBoundingClientRect().width > width + 0.1
     const collapsed = overflow && !this.expanded
     this.#button.hidden = !overflow
-    this.#button.setAttribute('aria-label', this.expanded ? '收起完整文本' : '展开完整文本')
+    this.#button.setAttribute(
+      'aria-label',
+      this.expanded ? msg(this, '收起完整文本') : msg(this, '展开完整文本')
+    )
     this.#button.setAttribute('aria-expanded', String(this.expanded))
     this.#line.toggleAttribute('data-short', collapsed)
     this.#preview.hidden = !collapsed
@@ -216,6 +221,7 @@ export class GrowCopy extends HTMLElement {
   #timer
   #version = 0
   #state = 'idle'
+  #notice = ''
   constructor() {
     super()
     const root = mount(
@@ -277,7 +283,7 @@ export class GrowCopy extends HTMLElement {
     else this.setAttribute('value', v)
   }
   get label() {
-    return this.getAttribute('label') || '复制'
+    return this.getAttribute('label') || msg(this, '复制')
   }
   set label(v) {
     this.setAttribute('label', v)
@@ -292,10 +298,12 @@ export class GrowCopy extends HTMLElement {
     this.toggleAttribute('disabled', !!v)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#set(this.#state, this.#notice))
     upgrade(this, ['value', 'htmlFor', 'label', 'disabled'])
     this.#reset()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#reset()
   }
   attributeChangedCallback() {
@@ -323,14 +331,15 @@ export class GrowCopy extends HTMLElement {
       pending = state === 'copying'
     const caption = this.#button.querySelector('span')
     caption.dataset.label = this.label
-    caption.textContent = success ? '已复制' : pending ? '复制中' : this.label
+    caption.textContent = success ? msg(this, '已复制') : pending ? msg(this, '复制中') : this.label
     this.#button.toggleAttribute('data-copied', success)
     this.#button.setAttribute('aria-busy', String(pending))
     setIcon(this.#button.querySelector('svg'), success ? check : copy)
     this.#manual.hidden = state !== 'fallback'
     if (this.#manual.hidden) this.#manual.querySelector('textarea').value = ''
     this.#status.classList.toggle('sr', success)
-    this.#status.textContent = message
+    this.#notice = message
+    this.#status.textContent = msg(this, message)
   }
   async copy() {
     if (this.disabled || !this.isConnected || this.#state === 'copying') return false
@@ -418,6 +427,7 @@ class Reader extends HTMLElement {
     return this._view ?? null
   }
   connectedCallback() {
+    bindLanguage(this, () => this.refresh())
     upgrade(this, ['target', 'article', 'offset'])
     this.#owner.observe(this.getRootNode(), {
       childList: true,
@@ -428,6 +438,7 @@ class Reader extends HTMLElement {
     this.refresh()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#events?.abort()
     this.#owner.disconnect()
     this.#resize.disconnect()
@@ -556,7 +567,7 @@ export class GrowReadingProgress extends Reader {
   _measure() {
     this.#bar.setAttribute(
       'aria-label',
-      this.getAttribute('label') || this.getAttribute('aria-label') || '阅读进度'
+      this.getAttribute('label') || this.getAttribute('aria-label') || msg(this, '阅读进度')
     )
     this.#readout.hidden = !this.showValue
     this.#start = 0
@@ -687,7 +698,7 @@ export class GrowAnchor extends Reader {
     const scope = this._scope
     this.#nav.setAttribute(
       'aria-label',
-      this.getAttribute('label') || this.getAttribute('aria-label') || '章节导航'
+      this.getAttribute('label') || this.getAttribute('aria-label') || msg(this, '章节导航')
     )
     const old = new Map(this.#records.map((entry) => [entry.id, entry.link]))
     const next = []

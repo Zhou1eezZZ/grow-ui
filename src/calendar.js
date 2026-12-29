@@ -1,3 +1,4 @@
+import { message as msg, inheritedLocale } from './core.js'
 import { svg } from '../icons/internal.js'
 import { chevron, down } from '../icons/paths/core.js'
 import { chevronLeft } from '../icons/paths/ui.js'
@@ -98,14 +99,14 @@ class CalendarControl extends Picker {
         </div>
       </div></div>
       <div part="footer">
-        <span role="status" class="muted" id="summary"></span>
+        <span role="status" class="muted" id="summary" dir="auto"></span>
         <button type="button" part="today" title="回到今天">今天</button>
         <button type="button" part="clear">清空</button>
         <slot name="actions"></slot>
       </div>
     </div>`,
       `
-      :host{inline-size:346px;container-type:inline-size}
+      :host{inline-size:min(100%,346px);container-type:inline-size}
       .calendar{display:flex;flex-direction:column;overflow:clip;max-height:var(--grow-calendar-height,none);min-width:0;padding:6px 8px 3px;border:1px solid var(--grow-line);
         background:var(--grow-surface);border-radius:var(--grow-radius-panel);font-variant-numeric:tabular-nums}
       .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
@@ -154,6 +155,7 @@ class CalendarControl extends Picker {
       [part=year-input]::placeholder{color:var(--grow-muted)}
       [part=go]{padding:0 12px;background:var(--grow-soft);color:var(--grow-focus)}
       [part=footer]{padding-inline-start:5px;gap:0;flex-wrap:wrap}
+      :host(:dir(rtl)) #summary{text-align:right}
       #summary{margin-inline-end:auto;overflow-wrap:anywhere;flex:1 1 58px}
       [part=footer] button{color:var(--grow-focus);font-size:13px;padding:0 6px}
       @container (max-width:275px){
@@ -299,10 +301,10 @@ class CalendarControl extends Picker {
     this._form.setFormValue(this.complete ? this.value : null)
   }
   _problem() {
-    if (this._invalid) return [{ customError: true }, '可选日期范围为空']
+    if (this._invalid) return [{ customError: true }, msg(this, '可选日期范围为空')]
     if (this.mode === 'range' && this._start != null && !this.complete)
-      return [{ customError: true }, '请选择结束日期']
-    if (this.required && !this.complete) return [{ valueMissing: true }, '请选择日期']
+      return [{ customError: true }, msg(this, '请选择结束日期')]
+    if (this.required && !this.complete) return [{ valueMissing: true }, msg(this, '请选择日期')]
   }
   _changed(detail, commit = true) {
     // The field owns an isolated draft. A partial range must never escape to
@@ -345,13 +347,14 @@ class CalendarControl extends Picker {
       (this._start == null ? null : monthOf(this._start))
   }
   _format() {
-    if (this._formatter === this.locale) return
-    this._formatter = this.locale
-    let locale = this.locale || 'zh-CN'
+    const requested = this.locale || inheritedLocale(this)
+    if (this._formatter === requested) return
+    this._formatter = requested
+    let locale = requested
     try {
       new Intl.DateTimeFormat(locale)
     } catch {
-      locale = 'zh-CN'
+      locale = /^en(?:-|$)/i.test(inheritedLocale(this)) ? 'en' : 'zh-CN'
     }
     const format = (options) =>
       new Intl.DateTimeFormat(locale, { calendar: 'gregory', timeZone: 'UTC', ...options })
@@ -401,7 +404,7 @@ class CalendarControl extends Picker {
       this._cursor = this._nearest(candidate, from, to)
     this._today.disabled = this._blocked || today < this._lo || today > this._hi || this._invalid
     this._clear.disabled = this._view === 'days' ? this._locked || this._start == null : this._blocked
-    text(this._clear, this._view === 'days' ? '清空' : '返回')
+    text(this._clear, this._view === 'days' ? msg(this, '清空') : msg(this, '返回'))
     this._grid.inert = this._view !== 'days'
     this._navigator.hidden = this._view === 'days'
     this._period.hidden = this._view !== 'years'
@@ -430,7 +433,13 @@ class CalendarControl extends Picker {
       setAttr(button, 'data-date', n < firstDay || n > lastDay ? null : iso(n))
       setAttr(button, 'aria-current', n === today ? 'date' : null)
       const status =
-        this.mode !== 'range' ? '' : n === this._start ? '，开始日期' : n === this._end ? '，结束日期' : ''
+        this.mode !== 'range'
+          ? ''
+          : n === this._start
+            ? msg(this, '，开始日期')
+            : n === this._end
+              ? msg(this, '，结束日期')
+              : ''
       setAttr(button, 'aria-label', this._name.format(d) + status)
       text(button, String(d.getUTCDate()))
     })
@@ -439,31 +448,31 @@ class CalendarControl extends Picker {
   _titles(month) {
     text(this._yearTrigger.firstElementChild, this._yearName.format(date(month)))
     text(this._monthTrigger.firstElementChild, this._monthName.format(date(month)))
-    setAttr(this._yearTrigger, 'aria-label', '选择年份，' + this._yearTrigger.textContent)
-    setAttr(this._monthTrigger, 'aria-label', '选择月份，' + this._monthTrigger.textContent)
+    setAttr(this._yearTrigger, 'aria-label', msg(this, '选择年份，') + this._yearTrigger.textContent)
+    setAttr(this._monthTrigger, 'aria-label', msg(this, '选择月份，') + this._monthTrigger.textContent)
     text(this._root.getElementById('caption'), this._title.format(date(month)))
   }
   _header(before, after, first, last) {
-    this._previous.setAttribute('aria-label', before)
-    this._next.setAttribute('aria-label', after)
+    this._previous.setAttribute('aria-label', msg(this, before))
+    this._next.setAttribute('aria-label', msg(this, after))
     this._previous.disabled = this._blocked || this._invalid || first
     this._next.disabled = this._blocked || this._invalid || last
   }
   _summaryText() {
     const summary =
       this._view === 'years'
-        ? '选择年份'
+        ? msg(this, '选择年份')
         : this._view === 'months'
-          ? '选择月份'
+          ? msg(this, '选择月份')
           : this._invalid
-            ? '暂无可选日期'
+            ? msg(this, '暂无可选日期')
             : this._start == null
-              ? '请选择日期'
+              ? msg(this, '请选择日期')
               : this.mode === 'single'
                 ? this.start
                 : this._end == null
-                  ? '请选择结束日期'
-                  : '相隔 ' + this.days + ' 天'
+                  ? msg(this, '请选择结束日期')
+                  : msg(this, '相隔 {} 天', this.days)
     text(this._summary, summary)
   }
   _paint() {
@@ -551,7 +560,7 @@ class CalendarControl extends Picker {
       )
       const label = this._pageYear + ' – ' + (this._pageYear + 11)
       text(this._period, label)
-      setAttr(this._period, 'aria-label', label + '，返回月历')
+      setAttr(this._period, 'aria-label', label + msg(this, '，返回月历'))
       text(this._root.getElementById('caption'), label)
     } else {
       this._header('上一年', '下一年', this._year <= yearOf(this._lo), this._year >= yearOf(this._hi))
@@ -576,7 +585,7 @@ class CalendarControl extends Picker {
       if (!button.disabled && (!current || value === preferred)) current = button
     })
     if (current) current.tabIndex = 0
-    this._choices[0].parentElement.setAttribute('aria-label', years ? '年份' : '月份')
+    this._choices[0].parentElement.setAttribute('aria-label', years ? msg(this, '年份') : msg(this, '月份'))
   }
   _page(delta) {
     if (this._view === 'days') return this._shift(delta, false)
@@ -622,7 +631,7 @@ class CalendarControl extends Picker {
       this._nearest(first, first, shiftMonth(first, 12) - 1) == null
     ) {
       this._jump.setAttribute('aria-invalid', 'true')
-      text(this._summary, '该年份不可选')
+      text(this._summary, msg(this, '该年份不可选'))
       this._jump.focus()
       return
     }

@@ -1,7 +1,16 @@
 import { svg } from '../icons/internal.js'
 import { check } from '../icons/paths/core.js'
 import { edit } from '../icons/paths/more.js'
-import { playMotion, define, emit, mount, reduced } from './core.js'
+import {
+  playMotion,
+  define,
+  emit,
+  mount,
+  reduced,
+  bindLanguage,
+  message as msg,
+  inheritedLocale
+} from './core.js'
 
 const shared = `
   :host{display:block;min-inline-size:0;max-inline-size:100%;color:var(--grow-fg);
@@ -80,7 +89,7 @@ function formatter(el) {
     options.minimumFractionDigits = options.maximumFractionDigits = Math.min(6, Math.floor(el.precision))
   }
   try {
-    return new Intl.NumberFormat(el.locale || 'zh-CN', options)
+    return new Intl.NumberFormat(el.locale || inheritedLocale(el), options)
   } catch {
     return new Intl.NumberFormat('zh-CN', options)
   }
@@ -103,6 +112,7 @@ class Commerce extends HTMLElement {
     this._price = this._root.querySelector('grow-price')
   }
   connectedCallback() {
+    bindLanguage(this, () => this._sync())
     // Restore assignments made before customElements.define(), notably options and variants.
     for (const key of this.constructor.observedAttributes) {
       if (!Object.hasOwn(this, key)) continue
@@ -114,6 +124,9 @@ class Commerce extends HTMLElement {
   }
   attributeChangedCallback(_, old, value) {
     if (this.isConnected && old !== value) this._sync()
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 
@@ -169,6 +182,7 @@ export class GrowPrice extends Commerce {
     this._last = amount
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._motion?.cancel()
     this._last = null
   }
@@ -186,7 +200,7 @@ export class GrowCountdown extends Commerce {
   constructor() {
     super(
       `<span class="muted" part="label" hidden></span>
-      <span role="timer" part="timer" aria-live="off">
+      <span role="timer" dir="ltr" part="timer" aria-live="off">
         <bdi part="hours"></bdi><i>:</i><bdi part="minutes"></bdi><i>:</i><bdi part="seconds"></bdi>
       </span><span class="sr" role="status"></span>`,
       `
@@ -226,6 +240,7 @@ export class GrowCountdown extends Commerce {
     super.connectedCallback()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.ownerDocument.removeEventListener('visibilitychange', this._tick)
     this.ownerDocument.defaultView.removeEventListener('pageshow', this._tick)
     clearTimeout(this._timer)
@@ -255,13 +270,16 @@ export class GrowCountdown extends Commerce {
     this._clock.toggleAttribute('data-expired', end != null && !ms)
     this._clock.setAttribute(
       'aria-label',
-      end == null ? '未设置截止时间' : units[0] + ' 小时 ' + units[1] + ' 分 ' + units[2] + ' 秒'
+      end == null
+        ? msg(this, '未设置截止时间')
+        : msg(this, '{} 小时 ', units[0]) + msg(this, '{} 分 ', units[1]) + msg(this, '{} 秒', units[2])
     )
     if (end == null) return
     if (ms > 0) this._timer = setTimeout(this._tick, Math.max(10, ms - (total - 1) * 1000))
-    else if (!this._announced) {
+    else {
+      setText(this._status, (this.label || msg(this, '倒计时')) + msg(this, '已结束'))
+      if (this._announced) return
       this._announced = true
-      setText(this._status, (this.label || '倒计时') + '已结束')
       emit(this, 'expire', { target: end })
     }
   }
@@ -324,14 +342,14 @@ export class GrowCoupon extends ActionCard {
     this._button.addEventListener('click', () => this.claim())
   }
   _sync() {
-    caption(this._root.querySelector('h3'), this.heading || '优惠券')
+    caption(this._root.querySelector('h3'), this.heading || msg(this, '优惠券'))
     syncPrice(this, this.amount, null)
     setText(
       this._root.querySelector('p'),
-      this.threshold ? '满 ' + formatter(this).format(this.threshold) + ' 可用' : '无门槛'
+      this.threshold ? msg(this, '满 {} 可用', formatter(this).format(this.threshold)) : msg(this, '无门槛')
     )
     this._buttonState(
-      this.claimed ? '已领取' : '领取',
+      this.claimed ? msg(this, '已领取') : msg(this, '领取'),
       this.claimed || this.disabled || this.amount == null || this.amount <= 0
     )
   }
@@ -483,6 +501,7 @@ export class GrowSkuPicker extends Commerce {
       `
       [part=panel]{min-width:0;outline-offset:4px}
       .total{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+      :host(:dir(rtl)) .total{flex-direction:row-reverse;justify-content:flex-end}
       fieldset{box-sizing:border-box;display:block;border:none;padding:0;margin:14px 0 0;min-inline-size:0}
       legend{padding:0;margin:0 0 7px;font-weight:590;max-width:100%;overflow-wrap:anywhere}
       fieldset div{display:flex;gap:8px;flex-wrap:wrap}
@@ -640,7 +659,7 @@ export class GrowSkuPicker extends Commerce {
     const candidates = this._available.filter((v) => matches(v, this._choice))
     this._selected =
       this._choice.length && this._choice.every((v) => v != null) ? (candidates[0] ?? null) : null
-    this._panel.setAttribute('aria-label', this.label || '选择规格')
+    this._panel.setAttribute('aria-label', this.label || msg(this, '选择规格'))
     this._panel.setAttribute('aria-disabled', String(this._blocked))
     for (const { i, value, button } of this._buttons) {
       const viable = this._available.some(
@@ -651,7 +670,7 @@ export class GrowSkuPicker extends Commerce {
       button.disabled = this._blocked || !viable
       button.setAttribute('aria-pressed', String(value === this._choice[i]))
       button.toggleAttribute('data-unavailable', !viable)
-      setAttr(button, 'title', viable ? null : '该组合暂时无货')
+      setAttr(button, 'title', viable ? null : msg(this, '该组合暂时无货'))
     }
 
     let low = Infinity,
@@ -665,14 +684,14 @@ export class GrowSkuPicker extends Commerce {
     syncPrice(this, candidates.length ? low : null, this._selected?.original ?? null)
     const open = this._options.filter((_, i) => this._choice[i] == null).map((row) => row.name)
     const message = this._invalid
-      ? '规格数据有误，请检查选项与库存'
+      ? msg(this, '规格数据有误，请检查选项与库存')
       : !this._options.length || !this._variants.length
-        ? '暂无规格'
+        ? msg(this, '暂无规格')
         : !candidates.length
-          ? '暂时无货'
+          ? msg(this, '暂时无货')
           : this._selected
-            ? '库存 ' + this._selected.stock + ' 件'
-            : '请选择' + open.join('、')
+            ? msg(this, '库存 {} 件', this._selected.stock)
+            : msg(this, '请选择{}', open.join(msg(this, '、')))
     setText(this._status, message)
     this._internals.setFormValue(this.value || null)
     if (this.required && !this.complete && !this._blocked)
@@ -766,8 +785,8 @@ export class GrowCartBar extends ActionCard {
   }
   _sync() {
     syncPrice(this)
-    setText(this._root.querySelector('p'), '合计 · ' + this.count + ' 件')
-    this._buttonState(this.label || '去结算', this._unavailable)
+    setText(this._root.querySelector('p'), msg(this, '合计 · {} 件', this.count))
+    this._buttonState(this.label || msg(this, '去结算'), this._unavailable)
   }
   checkout() {
     if (this._unavailable || this.loading) return false
@@ -900,7 +919,7 @@ export class GrowOrderStatus extends Commerce {
   }
   _sync() {
     const current = this.current
-    this._list.setAttribute('aria-label', this.label || '订单进度')
+    this._list.setAttribute('aria-label', this.label || msg(this, '订单进度'))
     this._list.hidden = !this._rows.length
     this._root.querySelector('[part=empty]').hidden = !!this._rows.length
     Array.from(this._list.children).forEach((row, i) => {
@@ -909,12 +928,12 @@ export class GrowOrderStatus extends Commerce {
       setAttr(row, 'aria-current', i === current ? 'step' : null)
       setText(
         row.querySelector('.sr'),
-        { current: '当前步骤，', done: '已完成，', pending: '待处理，' }[state]
+        msg(this, { current: '当前步骤，', done: '已完成，', pending: '待处理，' }[state])
       )
     })
     setText(
       this._root.querySelector('[role=status]'),
-      current >= 0 ? '当前进度，' + this._rows[current].title : ''
+      current >= 0 ? msg(this, '当前进度，') + this._rows[current].title : ''
     )
   }
 }

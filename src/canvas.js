@@ -2,7 +2,7 @@ import { svg } from '../icons/internal.js'
 import { minus, plus, replay, spark } from '../icons/paths/core.js'
 import { edit, photo } from '../icons/paths/more.js'
 import { undo } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n))
 const finite = (value, fallback) =>
@@ -23,11 +23,11 @@ function surface(host, width, height = width) {
   canvas.height = height
   return canvas
 }
-function encode(canvas) {
+function encode(el, canvas) {
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => {
       if (blob) resolve(blob)
-      else reject(new Error('无法生成图片，请减小导出尺寸。'))
+      else reject(new Error(msg(el, '无法生成图片，请减小导出尺寸。')))
     }, 'image/png')
   )
 }
@@ -198,7 +198,7 @@ export class GrowCropper extends HTMLElement {
       <div part="frame">
         <canvas part="canvas" role="group" tabindex="0" aria-describedby="directions"></canvas>
         <div part="mask" aria-hidden="true"></div>
-        <span part="status" role="status"></span>
+        <span part="status" dir="auto" role="status"></span>
       </div>
       <div part="zoom">
         <button type="button" part="minus" aria-label="缩小">${icons.minus}</button>
@@ -377,15 +377,17 @@ export class GrowCropper extends HTMLElement {
     return !!this.#pending
   }
   get error() {
-    return this.#error
+    return msg(this, this.#error)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#draw())
     upgrade(this, ['label', 'disabled', 'shape', 'zoom', 'src'])
     this.#resize.observe(this.#canvas.parentElement)
     if (!this.ready && !this.loading && (this.#source || this.src)) this.#read(this.#source || this.src)
     else this.#draw()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     this.#resize.disconnect()
     this.#pending?.()
@@ -446,7 +448,7 @@ export class GrowCropper extends HTMLElement {
         else this.#error = '图片无法读取。请换一张本地图片，或使用允许跨域读取的地址。'
         this.#draw()
         if (this.ready) emit(this, 'ready', { width: image.naturalWidth, height: image.naturalHeight })
-        else emit(this, 'grow-error', { message: this.#error })
+        else emit(this, 'grow-error', { message: this.error })
         resolve(status === 'success')
       }
       this.#pending = () => complete('cancel')
@@ -527,12 +529,12 @@ export class GrowCropper extends HTMLElement {
     this.#value.textContent = Math.round(this.zoom * 100) + '%'
     this.#range.setAttribute('aria-valuetext', this.#value.textContent)
     canvas.tabIndex = locked ? -1 : 0
-    canvas.setAttribute('aria-label', this.getAttribute('label') || '裁剪区域')
+    canvas.setAttribute('aria-label', this.getAttribute('label') || msg(this, '裁剪区域'))
     canvas.parentElement.toggleAttribute('data-ready', this.ready)
     this.#info.toggleAttribute('data-error', !!this.#error)
     this.#info.textContent = this.loading
-      ? '正在读取图片…'
-      : this.#error || (this.ready ? '' : '请选择本地图片')
+      ? msg(this, '正在读取图片…')
+      : this.error || (this.ready ? '' : msg(this, '请选择本地图片'))
     const size = Math.min(1280, Math.max(1, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio))))
     if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
     const ctx = canvas.getContext('2d')
@@ -545,7 +547,7 @@ export class GrowCropper extends HTMLElement {
     ctx.drawImage(img, size / 2 - this.#x * w, size / 2 - this.#y * h, w, h)
   }
   async toBlob(size = 512) {
-    if (!this.ready) throw new DOMException('请先选择可读取的图片。', 'InvalidStateError')
+    if (!this.ready) throw new DOMException(msg(this, '请先选择可读取的图片。'), 'InvalidStateError')
     const n = pixels(size, 512)
     const canvas = surface(this, n)
     const ctx = canvas.getContext('2d')
@@ -568,7 +570,7 @@ export class GrowCropper extends HTMLElement {
       n,
       n
     )
-    return encode(canvas)
+    return encode(this, canvas)
   }
 }
 define('grow-cropper', GrowCropper)
@@ -634,7 +636,7 @@ export class GrowSignature extends HTMLElement {
       <input part="name" type="text" maxlength="48" placeholder="输入姓名" aria-label="姓名"
         autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
       <div part="tools">
-        <span part="status" role="status"></span>
+        <span part="status" dir="auto" role="status"></span>
         <button type="button" part="undo">${icons.undo}撤销</button>
         <button type="button" part="clear">清空</button>
       </div>
@@ -756,6 +758,7 @@ export class GrowSignature extends HTMLElement {
     return this.mode === 'draw' && this.strokeCount > 0
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     upgrade(this, ['label', 'disabled', 'pressure', 'mode', 'text'])
     for (let el = this; el; el = el.assignedSlot || el.parentElement || el.getRootNode().host)
       this.#theme.observe(el, { attributes: true, attributeFilter: ['data-grow-theme'] })
@@ -763,6 +766,7 @@ export class GrowSignature extends HTMLElement {
     this.#redraw()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     this.#theme.disconnect()
     this.#scheme.removeEventListener('change', this.#redraw)
@@ -818,14 +822,25 @@ export class GrowSignature extends HTMLElement {
     draw.disabled = type.disabled = this.#input.disabled = this.disabled
     this.#input.hidden = !typed
     this.#canvas.tabIndex = typed || this.disabled ? -1 : 0
-    this.#canvas.setAttribute('aria-label', typed ? '文字预览' : this.getAttribute('label') || '手写签名区')
+    this.#canvas.setAttribute(
+      'aria-label',
+      typed ? msg(this, '文字预览') : this.getAttribute('label') || msg(this, '手写签名区')
+    )
     this.#placeholder.hidden = !this.empty || !!this.#pending
-    this.#placeholder.textContent = typed ? '姓名预览' : this.disabled ? '手写或输入姓名' : '在此手写'
+    this.#placeholder.textContent = typed
+      ? msg(this, '姓名预览')
+      : this.disabled
+        ? msg(this, '手写或输入姓名')
+        : msg(this, '在此手写')
     const undo = r.querySelector('[part=undo]')
     undo.hidden = typed
     undo.disabled = this.disabled || !this.canUndo
     r.querySelector('[part=clear]').disabled = this.disabled || (!this.strokeCount && !this.text)
-    const status = typed ? (this.empty ? '尚未输入' : '已输入姓名') : '已写 ' + this.strokeCount + ' 笔'
+    const status = typed
+      ? this.empty
+        ? msg(this, '尚未输入')
+        : msg(this, '已输入姓名')
+      : msg(this, '已写 {} 笔', this.strokeCount)
     if (this.#status.textContent !== status) this.#status.textContent = status
   }
   #notify(type = 'change') {
@@ -848,11 +863,12 @@ export class GrowSignature extends HTMLElement {
     this.#notify()
   }
   async toBlob(width = 960) {
-    if (this.empty || this.#pending) throw new DOMException('请先完成手写或输入姓名。', 'InvalidStateError')
+    if (this.empty || this.#pending)
+      throw new DOMException(msg(this, '请先完成手写或输入姓名。'), 'InvalidStateError')
     const w = pixels(width, 960)
     const output = surface(this, w, Math.max(1, Math.round(w / 2)))
     this.#paint(output, '#102431')
-    return encode(output)
+    return encode(this, output)
   }
 }
 define('grow-signature', GrowSignature)
@@ -1027,11 +1043,13 @@ export class GrowScratch extends HTMLElement {
     this.toggleAttribute('disabled', !!v)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#paint())
     this.#overlay ??= film(this)
     upgrade(this, ['label', 'disabled', 'threshold', 'progress'])
     this.#paint()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     cancelAnimationFrame(this.#frame)
     this.#frame = 0
@@ -1094,11 +1112,13 @@ export class GrowScratch extends HTMLElement {
     this.#content.setAttribute('aria-hidden', String(!this.revealed))
     this.#meter.textContent = this.progress + '%'
     this.#meter.setAttribute('aria-valuenow', String(this.progress))
-    this.#label.textContent = this.getAttribute('label') || '刮开明信片'
+    this.#label.textContent = this.getAttribute('label') || msg(this, '刮开明信片')
     this.#button.disabled = this.disabled
-    this.#button.textContent = this.revealed ? '重新覆盖' : '直接揭晓'
+    this.#button.textContent = this.revealed ? msg(this, '重新覆盖') : msg(this, '直接揭晓')
     this.#button.setAttribute('aria-expanded', String(this.revealed))
-    this.shadowRoot.querySelector('[role=status]').textContent = this.revealed ? '明信片已揭晓' : ''
+    this.shadowRoot.querySelector('[role=status]').textContent = this.revealed
+      ? msg(this, '明信片已揭晓')
+      : ''
   }
   #commit(percent, before) {
     this.#percent = percent

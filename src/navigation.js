@@ -1,7 +1,7 @@
 import { svg, checkmark, dotStroke } from '../icons/internal.js'
 import { check, chevron, down, dots } from '../icons/paths/core.js'
 import { chevronLeft, exclamation } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 const block = `
   :host{display:block;min-width:0;max-width:100%;font-size:var(--grow-type-label);line-height:1.5;color:var(--grow-fg)}
@@ -25,7 +25,7 @@ function flags(Type, ...names) {
 }
 
 function label(el, fallback) {
-  return el.getAttribute('label') || el.getAttribute('aria-label') || fallback
+  return el.getAttribute('label') || el.getAttribute('aria-label') || msg(el, fallback)
 }
 
 function move(event, source, items, vertical) {
@@ -45,10 +45,12 @@ function move(event, source, items, vertical) {
 class Group extends HTMLElement {
   #children = new MutationObserver(() => this.sync())
   connectedCallback() {
+    bindLanguage(this, () => this.sync())
     this.#children.observe(this, { childList: true })
     this.sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#children.disconnect()
   }
   attributeChangedCallback() {
@@ -212,7 +214,7 @@ export class GrowTabs extends Group {
       if (this.#list.children[index] !== trigger) this.#list.insertBefore(trigger, this.#list.children[index])
       tab._trigger = trigger
       if (tab.slot !== slot.name) tab.slot = slot.name
-      trigger.textContent = tab.label || '标签 ' + (index + 1)
+      trigger.textContent = tab.label || msg(this, '标签 ') + (index + 1)
       trigger.disabled = tab.disabled || this.disabled
       trigger.tabIndex = active && !trigger.disabled ? 0 : -1
       trigger.setAttribute('aria-selected', String(active))
@@ -315,6 +317,7 @@ export class GrowDisclosure extends HTMLElement {
     this.#button.click()
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#sync()
   }
   attributeChangedCallback(name, old, value) {
@@ -339,6 +342,9 @@ export class GrowDisclosure extends HTMLElement {
     if (!this.open && this.contains(this.getRootNode().activeElement)) this.focus()
     this.#body.inert = !this.open
     this.#body.setAttribute('aria-hidden', String(!this.open))
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 flags(GrowDisclosure, 'open', 'disabled')
@@ -521,7 +527,13 @@ export class GrowSteps extends Sequence {
         done ? '<title>✓</title>' : '<title>!</title>'
       )
     } else marker.textContent = String(index + 1)
-    status.textContent = done ? '已完成 ' : failed ? '未通过 ' : active ? '当前步骤 ' : '未开始 '
+    status.textContent = done
+      ? msg(this, '已完成 ')
+      : failed
+        ? msg(this, '未通过 ')
+        : active
+          ? msg(this, '当前步骤 ')
+          : msg(this, '未开始 ')
   }
 }
 flags(GrowSteps, 'complete', 'error', 'vertical')
@@ -603,7 +615,7 @@ export class GrowPagination extends HTMLElement {
       <div part="controls">
         <button part="previous" type="button" aria-label="上一页">${svg(chevronLeft, 18)}</button>
         <div part="pages"></div>
-        <span part="jump"><input type="number" min="1" inputmode="numeric" aria-label="跳至页码"><span></span></span>
+        <span part="jump" dir="ltr"><input type="number" min="1" inputmode="numeric" aria-label="跳至页码"><span></span></span>
         <button part="next" type="button" aria-label="下一页">${svg(chevron, 18)}</button>
       </div>
       <div part="range" role="status" aria-atomic="true"></div>
@@ -690,6 +702,11 @@ export class GrowPagination extends HTMLElement {
     return !this.total ? null : Math.min(this.page * this.pageSize, this.total)
   }
   connectedCallback() {
+    bindLanguage(this, () => {
+      const draft = this.shadowRoot.activeElement === this.#field ? this.#field.value : null
+      this.#sync()
+      if (draft != null) this.#field.value = draft
+    })
     this.#sync()
     this.#resize.observe(this)
     // In a nested custom element the parent slot can acquire its real width
@@ -699,6 +716,7 @@ export class GrowPagination extends HTMLElement {
     })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#resize.disconnect()
   }
   attributeChangedCallback() {
@@ -765,7 +783,7 @@ export class GrowPagination extends HTMLElement {
         el.dataset.page = number
         el.part.add('page')
         el.disabled = this.disabled
-        el.setAttribute('aria-label', '第 ' + number + ' 页')
+        el.setAttribute('aria-label', msg(this, '第 {} 页', number))
         if (number === page) el.setAttribute('aria-current', 'page')
         else el.removeAttribute('aria-current')
       }
@@ -775,13 +793,17 @@ export class GrowPagination extends HTMLElement {
     this.#field.max = String(count || 1)
     this.#field.value = String(page)
     this.#count.textContent =
-      count === null ? '第 ' + page + ' 页' : count === 0 ? '暂无记录' : '/ ' + count + ' 页'
+      count === null
+        ? msg(this, '第 {} 页', page)
+        : count === 0
+          ? msg(this, '暂无记录')
+          : msg(this, '/ {} 页', count)
     this.#range.textContent =
       count === null
-        ? '第 ' + page + ' 页'
+        ? msg(this, '第 {} 页', page)
         : count === 0
-          ? '共 0 条'
-          : '第 ' + this.from + '–' + this.to + ' 条，共 ' + this.total + ' 条'
+          ? msg(this, '共 0 条')
+          : msg(this, '第 {}–', this.from) + this.to + msg(this, ' 条，共 {} 条', this.total)
     this.#range.hidden = count === null
     this.#fit()
     if (!this.disabled && active) {
@@ -849,6 +871,7 @@ export class GrowTree extends HTMLElement {
     })
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#name())
     this.#name()
   }
   attributeChangedCallback(name, old, v) {
@@ -1026,6 +1049,9 @@ export class GrowTree extends HTMLElement {
     } else return
     e.preventDefault()
     this.#focus(next)
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 define('grow-tree', GrowTree)

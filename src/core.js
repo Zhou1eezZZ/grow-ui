@@ -77,3 +77,25 @@ export function playMotion(element, keyframes, options) {
   effect.finished.then(clean, clean)
   return effect
 }
+
+// Group bundles share the same document, even when loaded from different URLs.
+// The optional i18n entry supplies the language observer and English strings.
+const language = Symbol.for('grow-ui.i18n')
+export function bindLanguage(el, refresh) {
+  el[language]?.delete(el)
+  if (!refresh) el[language] = null
+  if (refresh) {
+    const registry = (el.ownerDocument[language] ??= new Map())
+    el[language] = registry
+    registry.set(el, refresh)
+    registry.observe?.(el)
+  }
+}
+export function message(el, source, value) {
+  const phrase = el.ownerDocument[language]?.text?.(el, source, value) ?? source
+  return value === undefined ? phrase : phrase.replace('{}', () => value)
+}
+export const validation = (el, input) =>
+  el.ownerDocument[language]?.error?.(el, input) || input.validationMessage
+export const inheritedLocale = (el, fallback = 'zh-CN') =>
+  el.ownerDocument[language]?.locale?.(el) || fallback

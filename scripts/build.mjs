@@ -1,4 +1,5 @@
 import { build, transform } from 'esbuild'
+import { minify } from 'terser'
 import { extensions, core, tags } from './modules.mjs'
 import { cp, mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 import { resolve, posix as path } from 'node:path'
@@ -8,6 +9,7 @@ import { tokenSheet } from '../src/palette.js'
 import { exportNative } from './native.mjs'
 import { buildIcons } from './icons.mjs'
 import { optimize } from './optimize.mjs'
+import { groupNames } from './entries.mjs'
 import { buildModules } from './esm.mjs'
 import { describeElements } from './element-manifest.mjs'
 
@@ -17,7 +19,7 @@ const write = (file, data) => writeFile(file, data, 'utf8')
 await mkdir('dist', { recursive: true })
 const fast = process.argv.includes('--fast')
 const optional = Object.keys(extensions)
-const modules = [...core, 'bloom', 'symbols', 'colors', ...optional]
+const modules = groupNames
 const entryPoints = Object.fromEntries(modules.map((key) => [key, 'src/' + key + '.js']))
 const declarations = ['grow-ui', 'bloom', 'symbols', 'colors', ...optional]
 const exportsOf = (list) => list.map((group) => "export * from './" + group + ".js'").join('\n') + '\n'
@@ -50,7 +52,7 @@ for (const group of declarations) {
   named.push('export { ' + [...new Set(api)].join(', ') + " } from './" + group + ".js'")
 }
 await write('dist/all.d.ts', named.join('\n') + '\n')
-for (const key of [...optional, 'auto', 'symbols', 'colors', 'events'])
+for (const key of [...optional, 'auto', 'symbols', 'colors', 'i18n', 'events'])
   await copyFile('src/' + key + '.d.ts', 'dist/' + key + '.d.ts')
 await build({
   stdin: {
@@ -78,6 +80,16 @@ const compilation = await build({
   charset: 'utf8',
   legalComments: 'none'
 })
+// The flat, directly served entry has a strict cold-load budget. Only compact
+// this final file; keep the ESM graph unbundled for the consumer's optimizer.
+const entry = await minify(await readFile('dist/grow-ui.js', 'utf8'), {
+  module: true,
+  ecma: 2022,
+  compress: { passes: 3 },
+  mangle: true
+})
+if (!entry.code) throw Error('Missing browser entry')
+await write('dist/grow-ui.js', entry.code + '\n')
 await write('dist/tokens.css', tokenSheet())
 await exportNative(resolve('dist/native'))
 await copyFile('src/grow-ui.d.ts', 'dist/grow-ui.d.ts')
@@ -159,6 +171,7 @@ if (!libraryOnly) {
   await build({
     entryPoints: [
       'app.js',
+      'languages.js',
       'motion.js',
       'icons.js',
       'icon-native.js',
@@ -173,6 +186,7 @@ if (!libraryOnly) {
       'spring.js',
       'style.css',
       'collection.css',
+      'checkout.css',
       'scenes.css'
     ].map((name) => 'site/' + name),
     outdir: 'public',
@@ -185,11 +199,13 @@ if (!libraryOnly) {
   })
   // Scene downloads embed their actual handler as readable source.
   await copyFile('site/scenes.js', 'public/scenes.js')
+  await copyFile('site/checkout.js', 'public/checkout.js')
   await copyFile('tokens.json', 'public/tokens.json')
   await write('public/.nojekyll', '')
   // Markdown files are reviewed sources, never user queries.
   const docs = [
     ['start', '快速开始', 'docs/start.md'],
+    ['languages', '语言与书写方向', 'docs/i18n.md'],
     ['delivery', '按需引入与类型', 'docs/delivery.md'],
     ['api', '接口手册', 'docs/api.md'],
     ['colors', '主题与颜色变量', 'docs/colors.md'],
@@ -197,6 +213,7 @@ if (!libraryOnly) {
     ['icon-motion', '图标语义动效', 'docs/icon-motion.md'],
     ['snippets', '多平台示例', 'docs/snippets.md'],
     ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
+    ['checkout', '订单全流程', 'docs/checkout.md'],
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],
     ['guide', '设计理念与指南', 'docs/design/README.md'],
     ['motion-guide', '动效与可访问性', 'docs/design/motion.md'],

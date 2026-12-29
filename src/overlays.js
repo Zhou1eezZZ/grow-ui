@@ -1,7 +1,7 @@
 import { svg, setIcon } from '../icons/internal.js'
 import { close } from '../icons/paths/core.js'
 import { circleCheck, alertCircle, info } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 // One scroll lock and one active announcement per document, even with nested dialogs.
 const stateKey = Symbol.for('grow-ui/overlays/v1')
@@ -230,17 +230,22 @@ export class GrowDialog extends HTMLElement {
   }
 
   connectedCallback() {
+    bindLanguage(this, () => {
+      this.#sync()
+      this._updateText?.()
+    })
     this.#sync()
   }
   attributeChangedCallback() {
     if (this.isConnected) this.#sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#finish(false)
   }
 
   #sync() {
-    this.#title.textContent = this.heading || this.getAttribute('aria-label') || '对话框'
+    this.#title.textContent = this.heading || this.getAttribute('aria-label') || msg(this, '对话框')
     this.#title.hidden = !this.heading
     if (!this.open) return this.#finish(true)
     const d = this.#dialog
@@ -360,9 +365,11 @@ export class GrowToast extends HTMLElement {
   }
 
   connectedCallback() {
+    bindLanguage(this, () => {})
     if (this.open) this.#activate()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.hide()
   }
 

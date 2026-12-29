@@ -1,6 +1,6 @@
 import { svg } from '../icons/internal.js'
 import { close } from '../icons/paths/core.js'
-import { playMotion, define, emit, mount } from './core.js'
+import { playMotion, define, emit, mount, bindLanguage, message as msg } from './core.js'
 import { bounds, basePlacement, clamp, floatingCSS, watchLayer } from './anchor.js'
 
 const tips = Symbol.for('grow-ui.tooltip.related')
@@ -147,11 +147,16 @@ class Flyout extends HTMLElement {
     }
   }
   connectedCallback() {
+    bindLanguage(this, () => {
+      this._sync()
+      if (this.open) this._place()
+    })
     this.toggleAttribute('data-tip', this.tip)
     this._sync()
     if (this.hasAttribute('open')) this.show()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.hide(false)
   }
   _cancelTimers() {
@@ -185,7 +190,9 @@ class Flyout extends HTMLElement {
   }
   _sync() {
     const attr = (name) => this.getAttribute(name) || ''
-    const label = attr('label') || (this.tip ? '提示' : this.confirming ? '确认' : '更多')
+    const label =
+      attr('label') ||
+      (this.tip ? msg(this, '提示') : this.confirming ? msg(this, '确认') : msg(this, '更多'))
     this._button.querySelector('span').textContent = label
     if (attr('label')) this._button.setAttribute('aria-label', label)
     else this._button.removeAttribute('aria-label')
@@ -197,9 +204,9 @@ class Flyout extends HTMLElement {
       title.hidden = !title.textContent
       this._panel.setAttribute('aria-label', title.textContent || label)
       if (this.confirming) {
-        this._panel.querySelector('p').textContent = attr('prompt') || '要继续吗？'
-        this._accept.textContent = attr('confirm-text') || '确认'
-        this._reject.textContent = attr('cancel-text') || '取消'
+        this._panel.querySelector('p').textContent = attr('prompt') || msg(this, '要继续吗？')
+        this._accept.textContent = attr('confirm-text') || msg(this, '确认')
+        this._reject.textContent = attr('cancel-text') || msg(this, '取消')
       }
     }
   }
@@ -390,7 +397,11 @@ export class GrowInbox extends HTMLElement {
   get unread() {
     return this.#items.filter((x) => !x.read).length
   }
+  disconnectedCallback() {
+    bindLanguage(this)
+  }
   connectedCallback() {
+    bindLanguage(this, () => this.#paint())
     this.#paint()
   }
   attributeChangedCallback(k, old, v) {
@@ -406,7 +417,7 @@ export class GrowInbox extends HTMLElement {
   add(item) {
     const id = this.#insert(item)
     this.#paint()
-    this.#status.textContent = String(item.title ?? '新消息')
+    this.#status.textContent = String(item.title ?? msg(this, '新消息'))
     emit(this, 'change', { id, unread: this.unread })
     return id
   }
@@ -436,14 +447,14 @@ export class GrowInbox extends HTMLElement {
     const wasFocused = focused?.closest('section')
     const index = wasFocused ? [...this.#list.children].indexOf(wasFocused) : -1
     let count = this.#items.length
-    this.#root.querySelector('strong').textContent = this.getAttribute('heading') || '通知'
+    this.#root.querySelector('strong').textContent = this.getAttribute('heading') || msg(this, '通知')
     this.#count.textContent = this.unread > 99 ? '99+' : String(this.unread)
     this.#count.hidden = !this.unread
     this.#root.getElementById('read').disabled = !this.unread
     const empty = this.#root.querySelector('[part=empty]')
     empty.hidden = !!count
-    empty.textContent = this.getAttribute('empty') || '暂无新通知'
-    this.#toggle.textContent = this.expanded ? '收起通知' : '展开全部 ' + count + ' 条通知'
+    empty.textContent = this.getAttribute('empty') || msg(this, '暂无新通知')
+    this.#toggle.textContent = this.expanded ? msg(this, '收起通知') : msg(this, '展开全部 {} 条通知', count)
     this.#toggle.hidden = count <= 1
     this.#toggle.setAttribute('aria-expanded', String(this.expanded))
     this.#list.style.setProperty(
@@ -469,7 +480,9 @@ export class GrowInbox extends HTMLElement {
       const action = node.querySelector('[part=action]')
       action.hidden = !item.action
       action.textContent = item.action ?? ''
-      node.querySelector('[part=close]').setAttribute('aria-label', '移除 ' + (item.title ?? '通知'))
+      node
+        .querySelector('[part=close]')
+        .setAttribute('aria-label', msg(this, '移除 ') + (item.title ?? msg(this, '通知')))
       if (node !== this.#list.children[i]) this.#list.insertBefore(node, this.#list.children[i] || null)
     }
     for (const node of [...this.#list.children].slice(visible.length)) node.remove()

@@ -1,7 +1,7 @@
 import { svg } from '../icons/internal.js'
 import { chevron, down, check, close } from '../icons/paths/core.js'
 import { chevronLeft, chevronUp, gripVertical } from '../icons/paths/ui.js'
-import { define, emit, mount, reduced } from './core.js'
+import { define, emit, mount, reduced, bindLanguage, message as msg } from './core.js'
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const wrap = (x, n) => (n ? ((x % n) + n) % n : 0)
@@ -313,7 +313,7 @@ export class GrowTiltCard extends HTMLElement {
     this.#button.addEventListener('click', () => this.flip())
   }
   get label() {
-    return this.getAttribute('label') || this.getAttribute('aria-label') || '翻转卡片'
+    return this.getAttribute('label') || this.getAttribute('aria-label') || msg(this, '翻转卡片')
   }
   set label(v) {
     this.setAttribute('label', v)
@@ -348,11 +348,13 @@ export class GrowTiltCard extends HTMLElement {
     emit(this, 'change', { flipped: this.flipped })
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#sync()
     this.#render(0, true)
     this.#motion.connect()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     this.#motion.disconnect()
     this.#rest()
@@ -755,7 +757,7 @@ export class GrowOrbit extends HTMLElement {
     this.setAttribute('mode', v)
   }
   get label() {
-    return this.getAttribute('label') || this.getAttribute('aria-label') || '作品'
+    return this.getAttribute('label') || this.getAttribute('aria-label') || msg(this, '作品')
   }
   set label(v) {
     this.setAttribute('label', v)
@@ -772,6 +774,7 @@ export class GrowOrbit extends HTMLElement {
     this.#select(this.#position.goal + (delta > this.count / 2 ? delta - this.count : delta))
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#status())
     this.#size.observe(this.#stage)
     this.#labels.observe(this, {
       subtree: true,
@@ -782,6 +785,7 @@ export class GrowOrbit extends HTMLElement {
     this.#motion.connect()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     this.#size.disconnect()
     this.#labels.disconnect()
@@ -861,7 +865,7 @@ export class GrowOrbit extends HTMLElement {
       ''
     this.#caption.querySelector('span').textContent = this.count
       ? this.index + 1 + ' / ' + this.count
-      : '暂无内容'
+      : msg(this, '暂无内容')
     for (const button of this.#root.querySelectorAll('button')) button.disabled = this.count < 2
   }
   #render(dt, snap) {
@@ -1196,7 +1200,7 @@ export class GrowLoader extends HTMLElement {
     this.setAttribute('shape', v)
   }
   get label() {
-    return this.getAttribute('label') || labels[this.state]
+    return this.getAttribute('label') || msg(this, labels[this.state])
   }
   set label(v) {
     if (v) this.setAttribute('label', v)
@@ -1217,11 +1221,13 @@ export class GrowLoader extends HTMLElement {
     this.setAttribute('size', String(v))
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#sync()
     this.#draw(0, true)
     this.#motion.connect()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#motion.disconnect()
   }
   attributeChangedCallback(name, old, next) {
@@ -1352,7 +1358,7 @@ export class GrowSortable extends HTMLElement {
     this.#list.addEventListener('keydown', (e) => this.#key(e))
   }
   get label() {
-    return this.getAttribute('label') || '可排序列表'
+    return this.getAttribute('label') || msg(this, '可排序列表')
   }
   set label(v) {
     this.setAttribute('label', v)
@@ -1373,6 +1379,7 @@ export class GrowSortable extends HTMLElement {
     return Array.from(this.children)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#translate())
     this.#observer.observe(this, {
       childList: true,
       subtree: true,
@@ -1383,6 +1390,7 @@ export class GrowSortable extends HTMLElement {
     this.#sync(true)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#motion.removeEventListener('change', this.#motionChange)
     this.#observer.disconnect()
     this.#release()
@@ -1478,6 +1486,44 @@ export class GrowSortable extends HTMLElement {
     const from = this.#rows.indexOf(entry)
     this.move(from, from + amount)
   }
+  #announcement
+  #say(phrase, value, position) {
+    this.#announcement = [phrase, value, position]
+    this.#status.textContent =
+      position == null
+        ? msg(this, phrase, value)
+        : msg(this, phrase) + value + msg(this, ' 移到第 {} 位', position)
+  }
+  #translate() {
+    // Updating labels must not cancel a hand- or keyboard-held row.
+    this.#list.setAttribute('aria-label', this.label)
+    this.#rows.forEach((entry, i) => this.#buttons(entry, i, this.#rows.length))
+    if (this.#announcement) this.#say(...this.#announcement)
+  }
+  #buttons(entry, i, length) {
+    const { item } = entry
+    const label =
+      item.getAttribute('data-label') ||
+      item.getAttribute('aria-label') ||
+      item.textContent.trim() ||
+      msg(this, '第 {} 项', i + 1)
+    entry.label = label
+    entry.handle.disabled = this.disabled || length < 2
+    entry.handle.setAttribute('aria-label', msg(this, '调整 {} 的顺序', label))
+    const rtl = this.horizontal && direction(this) < 0
+    for (const [btn, up] of [
+      [entry.prev, true],
+      [entry.next, false]
+    ]) {
+      const key = this.horizontal ? (up !== rtl ? 'left' : 'right') : up ? 'up' : 'down'
+      btn.innerHTML = icon(key)
+      btn.setAttribute(
+        'aria-label',
+        msg(this, { left: '左移', right: '右移', up: '上移', down: '下移' }[key]) + ' ' + label
+      )
+      btn.disabled = this.disabled || (up ? i === 0 : i === length - 1)
+    }
+  }
   #sync(force = false) {
     const items = this.items
     if (!force && items.length === this.#rows.length && this.#rows.every((x, i) => x.item === items[i]))
@@ -1488,27 +1534,7 @@ export class GrowSortable extends HTMLElement {
     const rows = items.map((item, i) => {
       const entry = existing.get(item) ?? this.#build(item)
       existing.delete(item)
-      const label =
-        item.getAttribute('data-label') ||
-        item.getAttribute('aria-label') ||
-        item.textContent.trim() ||
-        '第 ' + (i + 1) + ' 项'
-      entry.label = label
-      entry.handle.disabled = this.disabled || items.length < 2
-      entry.handle.setAttribute('aria-label', '调整 ' + label + ' 的顺序')
-      const rtl = this.horizontal && direction(this) < 0
-      for (const [btn, up] of [
-        [entry.prev, true],
-        [entry.next, false]
-      ]) {
-        const key = this.horizontal ? (up !== rtl ? 'left' : 'right') : up ? 'up' : 'down'
-        btn.innerHTML = icon(key)
-        btn.setAttribute(
-          'aria-label',
-          { left: '左移', right: '右移', up: '上移', down: '下移' }[key] + ' ' + label
-        )
-        btn.disabled = this.disabled || (up ? i === 0 : i === items.length - 1)
-      }
+      this.#buttons(entry, i, items.length)
       if (entry.row !== this.#list.children[i + 1])
         this.#list.insertBefore(entry.row, this.#list.children[i + 1] || null)
       return entry
@@ -1536,7 +1562,7 @@ export class GrowSortable extends HTMLElement {
     if (drag?.keyboard) {
       drag.to = clamp(target, 0, this.#rows.length - 1)
       this.#preview()
-      this.#status.textContent = '准备移到第 ' + (drag.to + 1) + ' 位'
+      this.#say('准备移到第 {} 位', drag.to + 1)
     } else this.move(from, target)
   }
   #begin(entry, e) {
@@ -1601,7 +1627,7 @@ export class GrowSortable extends HTMLElement {
       { capture: true, signal: controller.signal }
     )
     if (!e) {
-      this.#status.textContent = '已拿起 ' + entry.label + '。用方向键移动，空格放下，Esc 取消。'
+      this.#say('已拿起 {}。用方向键移动，空格放下，Esc 取消。', entry.label)
       this.#preview()
     }
   }
@@ -1716,7 +1742,7 @@ export class GrowSortable extends HTMLElement {
     this.#release()
     if (before) {
       this.#settle(before)
-      this.#status.textContent = '已取消排序'
+      this.#say('已取消排序')
     }
   }
   move(from, to) {
@@ -1748,7 +1774,7 @@ export class GrowSortable extends HTMLElement {
       )
     ) {
       this.#settle(before)
-      this.#status.textContent = '已取消排序'
+      this.#say('已取消排序')
       return false
     }
     if (!this.isConnected || this.children[from] !== entry.item || this.children[to] !== this.#rows[to]?.item)
@@ -1759,7 +1785,7 @@ export class GrowSortable extends HTMLElement {
     this.#sync()
     this.#settle(before)
     if (focus) entry.handle.focus()
-    this.#status.textContent = '已将 ' + entry.label + ' 移到第 ' + (to + 1) + ' 位'
+    this.#say('已将 ', entry.label, to + 1)
     emit(this, 'change', { ...detail, order: this.items })
     return true
   }

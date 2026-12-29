@@ -29,7 +29,7 @@ GROW_BROWSERS=chromium,webkit,firefox npm run test:tsx
 GROW_BROWSERS=chromium,webkit,firefox npm run test:delivery
 ```
 
-`generated.mjs` 从官网的实际示例生成器取得 110 份源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，并核对表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
+`generated.mjs` 从官网的实际示例生成器取得所有示例源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，并核对表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
 
 可选传入 `GROW_IOS=1`，使用已安装的 Xcode、Swift 6 与 iOS SDK 类型检查全部 SwiftUI 文件。设置 `ANDROID_JAR` 指向 Android SDK 中的 `android.jar`，再设置 `KOTLINC` 为编译器路径，会同时编译所有 Kotlin 示例。WebView 示例需要应用提供网络、文件等宿主能力。上述编译检查不覆盖真机。
 
@@ -106,7 +106,7 @@ GROW_BROWSERS=chromium,webkit,firefox npm run test:delivery
 
 **React 19 与 TypeScript**　安装 React 19 和对应的类型。直接写 `import type {} from 'grow-ui/react-types'`，不需要复制第三方声明。参考 [RegionForm.tsx](./RegionForm.tsx)。
 
-[可选声明](../../src/react-types.d.ts)覆盖 114 个标签、可写属性、DOM 引用和事件。框架测试用实际变更事件和错误样例验证类型。
+[可选声明](../../src/react-types.d.ts)覆盖所有公开标签、可写属性、DOM 引用和事件。框架测试用实际变更事件和错误样例验证类型。
 
 ```jsx
 import { useState } from 'react'

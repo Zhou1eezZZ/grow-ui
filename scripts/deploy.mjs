@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { core, extensions, assetNames } from './modules.mjs'
 import { collect } from '../icons/catalog.js'
 const groups = Object.keys(extensions)
-const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', 'colors', ...core, ...groups]
+const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', 'colors', 'i18n', ...core, ...groups]
 const nameList = new Set([
   ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
   ...groups.map((name) => 'examples/' + name + '.js'),
@@ -29,6 +29,9 @@ const nameList = new Set([
   'guide-code.css',
   'themes.css',
   'scenes.js',
+  'checkout.js',
+  'languages.js',
+  'checkout.css',
   'manifest.json',
   'custom-elements.json',
   'registry.js'

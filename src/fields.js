@@ -1,6 +1,6 @@
 import { svg } from '../icons/internal.js'
 import { check } from '../icons/paths/core.js'
-import { define, emit, mount, focusByInput } from './core.js'
+import { define, emit, mount, focusByInput, bindLanguage, validation } from './core.js'
 
 const common = `
   :host { display: block; min-width: 0; color: var(--grow-fg); font-size: 14px; line-height: 1.45 }
@@ -49,7 +49,11 @@ class Field extends HTMLElement {
     control.addEventListener('change', edit)
   }
 
+  disconnectedCallback() {
+    bindLanguage(this)
+  }
   connectedCallback() {
+    bindLanguage(this, () => this._sync())
     this._caption()
     this._sync()
   }
@@ -108,7 +112,7 @@ class Field extends HTMLElement {
       this._form.setFormValue(input.checked ? input.value : null, input.checked ? '1' : '0')
     } else this._form.setFormValue(input.value, input.type === 'password' ? null : input.value)
     if (input.willValidate && !input.validity.valid)
-      this._form.setValidity(input.validity, input.validationMessage, input)
+      this._form.setValidity(input.validity, validation(this, input), input)
     else this._form.setValidity({})
   }
 

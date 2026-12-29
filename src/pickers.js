@@ -1,7 +1,7 @@
 import { setIcon } from '../icons/internal.js'
 import { copy, close } from '../icons/paths/core.js'
 import { eye, eyeOff } from '../icons/paths/more.js'
-import { define, emit } from './core.js'
+import { define, emit, bindLanguage, message as msg } from './core.js'
 import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
 import { Picker, action, common, control, number, reflect, setAttr, text } from './picker-core.js'
 import { GrowCalendar } from './calendar.js'
@@ -143,7 +143,7 @@ export class GrowRange extends Picker {
     this._pair = [Math.min(a, b), Math.max(a, b)]
   }
   _problem() {
-    if (this.max <= this.min) return [{ customError: true }, '上界必须大于下界']
+    if (this.max <= this.min) return [{ customError: true }, msg(this, '上界必须大于下界')]
   }
   _draw() {
     const { min, max, step } = this
@@ -159,7 +159,11 @@ export class GrowRange extends Picker {
       setAttr(input, 'max', i ? max : this.high)
       setAttr(input, 'step', step)
       if (input.valueAsNumber !== value) input.value = String(value)
-      setAttr(input, 'aria-label', this.getAttribute(i ? 'high-label' : 'low-label') || (i ? '上限' : '下限'))
+      setAttr(
+        input,
+        'aria-label',
+        this.getAttribute(i ? 'high-label' : 'low-label') || (i ? msg(this, '上限') : msg(this, '下限'))
+      )
       setAttr(input, 'aria-valuetext', formatted)
       text(this._numbers[i], formatted)
       const ratio = max > min ? clamp((value - min) / (max - min), 0, 1) : 0
@@ -245,6 +249,7 @@ export class GrowRange extends Picker {
     if (this._rail.hasPointerCapture(drag.id)) this._rail.releasePointerCapture(drag.id)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._finish(null, false)
   }
   focus(options) {
@@ -365,7 +370,7 @@ export class GrowColorPicker extends Picker {
   }
   _problem() {
     if (this._control.value && !this.value)
-      return [{ patternMismatch: true }, '请输入 3 位或 6 位十六进制颜色']
+      return [{ patternMismatch: true }, msg(this, '请输入 3 位或 6 位十六进制颜色')]
     return super._problem()
   }
   _draw() {
@@ -379,6 +384,7 @@ export class GrowColorPicker extends Picker {
     this._swatch.style.setProperty('--color', color || 'transparent')
     if (color && this._native.value.toUpperCase() !== color) this._native.value = color
     this._native.disabled = this._locked
+    if (this._status.textContent) this._copyStatus(this._copied)
     this._copy.disabled = this._blocked || !color
     if (this._painted !== this._colors) {
       this._painted = this._colors
@@ -402,6 +408,13 @@ export class GrowColorPicker extends Picker {
       setAttr(item, 'aria-pressed', String(item.dataset.color === color))
     }
   }
+  _copyStatus(success) {
+    this._copied = success
+    text(
+      this._status,
+      success ? msg(this, '已复制 ') + this.value : msg(this, '已选中色值，请用系统复制命令')
+    )
+  }
   async copy() {
     const value = this.value
     if (this._blocked || !value) return false
@@ -410,7 +423,7 @@ export class GrowColorPicker extends Picker {
     try {
       await navigator.clipboard.writeText(value)
       if (this._revision === revision && this.isConnected) {
-        text(this._status, '已复制 ' + value)
+        this._copyStatus(true)
         this._timer = setTimeout(() => text(this._status, ''), 1800)
         emit(this, 'grow-copy', { value, code: value })
       }
@@ -419,12 +432,13 @@ export class GrowColorPicker extends Picker {
       if (this._revision === revision && this.isConnected) {
         this._control.value = value
         this._control.select()
-        text(this._status, '已选中色值，请用系统复制命令')
+        this._copyStatus(false)
       }
       return false
     }
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._revision++
     clearTimeout(this._timer)
     text(this._status, '')
@@ -552,7 +566,7 @@ export class GrowPassword extends TextPicker {
     const { selectionStart, selectionEnd, selectionDirection } = c
     c.type = enabled ? 'text' : 'password'
     c.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
-    this._toggle.setAttribute('aria-label', enabled ? '隐藏密码' : '显示密码')
+    this._toggle.setAttribute('aria-label', msg(this, enabled ? '隐藏密码' : '显示密码'))
     setIcon(this._toggle.querySelector('svg'), enabled ? eyeOff : eye)
   }
   get score() {
@@ -570,17 +584,19 @@ export class GrowPassword extends TextPicker {
   }
   _draw() {
     if (this._blocked) this.visible = false
+    this._toggle.setAttribute('aria-label', msg(this, this.visible ? '隐藏密码' : '显示密码'))
     this._toggle.disabled = this._blocked
     this._meter.hidden = !this.strength
     if (!this.strength) return
     const score = this.score
-    const phrase = ['等待输入', '偏弱', '一般', '较好', '较高'][score]
+    const phrase = msg(this, ['等待输入', '偏弱', '一般', '较好', '较高'][score])
     setAttr(this._meter, 'aria-valuenow', String(score))
     setAttr(this._meter, 'aria-valuetext', phrase)
     this._meter.querySelectorAll('i').forEach((bar, i) => bar.toggleAttribute('data-on', i < score))
     text(this._meter.lastElementChild, phrase)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.visible = false
   }
   formResetCallback() {
@@ -684,6 +700,7 @@ export class GrowAutocomplete extends TextPicker {
     this._readOptions()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._watch.disconnect()
     this._composing = false
     this.hide()
@@ -731,6 +748,8 @@ export class GrowAutocomplete extends TextPicker {
   _draw() {
     this._clear.hidden = !this.clearable || this._locked || !this.value
     if (this._locked) this.hide()
+    else if (this.open && !this._filtered.length)
+      text(this._empty, this.getAttribute('empty-text') || msg(this, '没有匹配项，可保留当前输入'))
   }
   _write(value) {
     super._write(value)
@@ -772,7 +791,7 @@ export class GrowAutocomplete extends TextPicker {
     this._empty.hidden = !!this._filtered.length
     text(
       this._empty,
-      this._filtered.length ? '' : this.getAttribute('empty-text') || '没有匹配项，可保留当前输入'
+      this._filtered.length ? '' : this.getAttribute('empty-text') || msg(this, '没有匹配项，可保留当前输入')
     )
     this._panel.scrollTop = 0
     if (this.open) this._layout()

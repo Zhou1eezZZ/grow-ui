@@ -1,7 +1,7 @@
 import { svg, setIcon, dotStroke } from '../icons/internal.js'
 import { chevron, pause, play, dots, replay, minus, plus, close } from '../icons/paths/core.js'
 import { chevronLeft, arrowUp } from '../icons/paths/ui.js'
-import { define, emit, mount, reduced } from './core.js'
+import { define, emit, mount, reduced, bindLanguage, message as msg } from './core.js'
 import { GrowDialog } from './overlays.js'
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
@@ -213,7 +213,7 @@ export class GrowCarousel extends HTMLElement {
         <div part="viewport" tabindex="0" role="group" aria-label="左右方向键切换">
           <div part="track"><slot></slot></div>
         </div>
-        <div part="controls">${control('previous', '上一张')}<div part="dots"></div>${control('next', '下一张')}${control('pause', '暂停轮播')}</div>
+        <div part="controls">${control('previous', '上一张')}<div part="dots"></div>${control('next', '下一张')}${control('pause', msg(this, '暂停轮播'))}</div>
         <span part="status" class="sr" aria-atomic="true"></span>
       </div>
     `,
@@ -310,6 +310,7 @@ export class GrowCarousel extends HTMLElement {
     })
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#abort = new AbortController()
     const options = { signal: this.#abort.signal }
     this.ownerDocument.addEventListener('visibilitychange', this.#schedule, options)
@@ -318,6 +319,7 @@ export class GrowCarousel extends HTMLElement {
     this.#syncSlides()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#abort?.abort()
     this.#stop()
     this.#watch.disconnect()
@@ -433,7 +435,6 @@ export class GrowCarousel extends HTMLElement {
         dot.type = 'button'
         dot.value = String(i)
         dot.part.add('dot')
-        dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张')
         this.#dots.append(dot)
       }
     this.#track.setAttribute('data-jump', '')
@@ -444,7 +445,10 @@ export class GrowCarousel extends HTMLElement {
     const n = this.count,
       i = this.index
     const r = this.shadowRoot
-    r.querySelector('[role=region]').setAttribute('aria-label', this.getAttribute('label') || '轮播')
+    r.querySelector('[role=region]').setAttribute(
+      'aria-label',
+      this.getAttribute('label') || msg(this, '轮播')
+    )
     r.querySelector('[part=controls]').hidden = n < 2
     for (const [j, slide] of this.#slides.entries()) slide.inert = i !== j || this.#inert.get(slide)
     if (!this.#dragging) {
@@ -454,14 +458,18 @@ export class GrowCarousel extends HTMLElement {
       this.#track.style.transform = 'translateX(' + -i * direction(this) * 100 + '%)'
     }
     if (n > 3) this.#dots.textContent = i + 1 + ' / ' + n
-    else Array.from(this.#dots.children).forEach((b, j) => b.setAttribute('aria-current', String(i === j)))
+    else
+      Array.from(this.#dots.children).forEach((b, j) => {
+        b.setAttribute('aria-current', String(i === j))
+        b.setAttribute('aria-label', msg(this, '第 {} 张', j + 1))
+      })
     this.#status.setAttribute(
       'aria-live',
       this.autoplay && !this.paused && !this.#media.matches ? 'off' : 'polite'
     )
-    const text = n ? '第 ' + (i + 1) + ' 张，共 ' + n + ' 张' : ''
+    const text = n ? msg(this, '第 {} 张', i + 1) + msg(this, '，共 {} 张', n) : ''
     if (this.#status.textContent !== text) this.#status.textContent = text
-    const label = this.paused ? '播放轮播' : '暂停轮播'
+    const label = this.paused ? msg(this, '播放轮播') : msg(this, '暂停轮播')
     this.#toggle.hidden = !this.autoplay || this.#media.matches
     this.#toggle.title = label
     this.#toggle.setAttribute('aria-label', label)
@@ -589,10 +597,12 @@ export class GrowSwipeAction extends HTMLElement {
     )
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#resize.observe(this.#actions)
     this.#sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#cancel()
     this.#resize.disconnect()
     this.#outside?.abort()
@@ -632,7 +642,7 @@ export class GrowSwipeAction extends HTMLElement {
     if (this.open && (this.disabled || empty)) this.open = false
     this.#toggle.hidden = empty
     this.#toggle.disabled = this.disabled
-    const label = this.open ? '收起操作' : '显示操作'
+    const label = this.open ? msg(this, '收起操作') : msg(this, '显示操作')
     this.#toggle.title = label
     this.#toggle.setAttribute('aria-label', label)
     this.#toggle.setAttribute('aria-expanded', String(this.open))
@@ -745,6 +755,7 @@ class GrowRequest extends HTMLElement {
     this._render()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._abort()
   }
 }
@@ -788,7 +799,7 @@ export class GrowPullRefresh extends GrowRequest {
         const stretch = 58 * (1 - Math.exp(-distance / 88))
         this._surface.style.transform = 'translateY(' + stretch + 'px)'
         this.#handle.style.transform = 'rotate(' + Math.round(progress * 180) + 'deg)'
-        this.#text.textContent = progress === 1 ? '松开刷新' : '继续下拉'
+        this.#text.textContent = progress === 1 ? msg(this, '松开刷新') : msg(this, '继续下拉')
       },
       end: (_dy, _v, cancel) => {
         this._surface.removeAttribute('data-drag')
@@ -809,6 +820,7 @@ export class GrowPullRefresh extends GrowRequest {
     this.setAttribute('threshold', String(v))
   }
   connectedCallback() {
+    bindLanguage(this, () => this._render())
     this._render()
   }
   disconnectedCallback() {
@@ -825,12 +837,17 @@ export class GrowPullRefresh extends GrowRequest {
     return this._start('refresh')
   }
   _settled() {
-    if (!this.error) this._status.textContent = '已刷新'
+    if (!this.error) this._status.textContent = msg(this, '已刷新')
   }
   _render() {
     this._button.disabled = this.disabled
     this._button.setAttribute('aria-disabled', String(this.loading || this.disabled))
-    this.#text.textContent = this.loading ? '正在刷新' : this.error ? '重试' : '下拉刷新'
+    if (!this.error && this._status.textContent) this._status.textContent = msg(this, '已刷新')
+    this.#text.textContent = this.loading
+      ? msg(this, '正在刷新')
+      : this.error
+        ? msg(this, '重试')
+        : msg(this, '下拉刷新')
   }
 }
 define('grow-pull-refresh', GrowPullRefresh)
@@ -884,6 +901,7 @@ export class GrowInfiniteList extends GrowRequest {
     this.setAttribute('distance', String(v))
   }
   connectedCallback() {
+    bindLanguage(this, () => this._render())
     this._render()
     this.#observe()
   }
@@ -941,6 +959,7 @@ export class GrowInfiniteList extends GrowRequest {
     ))
     observer.observe(this._button)
   }
+  #added = 0
   _settled(done) {
     if (this.error) return
     const count = this.childElementCount - this.#before
@@ -949,7 +968,8 @@ export class GrowInfiniteList extends GrowRequest {
       this.ownerDocument.activeElement === this.ownerDocument.body
     if (done) this.done = true
     if (count > 0) {
-      this._status.textContent = '已加载 ' + count + ' 条' + (this.done ? '，已到底' : '')
+      this.#added = count
+      this._status.textContent = msg(this, '已加载 {} 条', count)
       if (this.#manual && focused) {
         const first = this.children[this.#before]
         if (first.tabIndex < 0 && !first.hasAttribute('tabindex')) first.tabIndex = -1
@@ -965,14 +985,18 @@ export class GrowInfiniteList extends GrowRequest {
     this._button.hidden = this.done
     this._button.setAttribute('aria-disabled', String(this.disabled || this.loading))
     this._button.textContent = this.loading
-      ? '加载中…'
+      ? msg(this, '加载中…')
       : this.error
-        ? '重试'
+        ? msg(this, '重试')
         : n > 0
-          ? '再加载 ' + n + ' 条'
-          : '加载更多'
-    if (this.done && !this._status.textContent)
-      this._status.textContent = this.childElementCount ? '已到底' : '暂无内容'
+          ? msg(this, '再加载 {} 条', n)
+          : msg(this, '加载更多')
+    if (this.loading || this.error || (!this.done && !this._status.textContent)) this.#added = 0
+    if (this.#added)
+      this._status.textContent =
+        msg(this, '已加载 {} 条', this.#added) + (this.done ? msg(this, '，已到底') : '')
+    else if (this.done && !this.error)
+      this._status.textContent = this.childElementCount ? msg(this, '已到底') : msg(this, '暂无内容')
   }
 }
 define('grow-infinite-list', GrowInfiniteList)
@@ -1011,9 +1035,15 @@ export class GrowBackTop extends HTMLElement {
     this.setAttribute('threshold', String(v))
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#label())
+    this.#label()
     this.#bind()
   }
+  #label() {
+    this.shadowRoot.querySelector('button').lastChild.textContent = msg(this, '回到顶部')
+  }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#listener?.abort()
   }
   attributeChangedCallback() {
@@ -1140,6 +1170,7 @@ export class GrowTabBar extends HTMLElement {
     return items.find((item) => valueOf(item) === this.getAttribute('value')) ?? items[0]
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#items.observe(this, {
       subtree: true,
       childList: true,
@@ -1150,6 +1181,7 @@ export class GrowTabBar extends HTMLElement {
     this.#sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#size.disconnect()
     this.#items.disconnect()
     for (const item of this.#before.keys()) this.#release(item)
@@ -1169,7 +1201,7 @@ export class GrowTabBar extends HTMLElement {
     const current = this.#active()
     this.#track.setAttribute(
       'aria-label',
-      this.getAttribute('label') || this.getAttribute('aria-label') || '底部导航'
+      this.getAttribute('label') || this.getAttribute('aria-label') || msg(this, '底部导航')
     )
     this.#size.disconnect()
     this.#size.observe(this.#track)
@@ -1564,8 +1596,14 @@ export class GrowPicker extends GrowSheet {
     if (i < 0) i = available.findIndex((opt) => !blocked(opt))
     return i
   }
+  _updateText() {
+    this.#label()
+  }
   #label() {
-    this.#control.setAttribute('aria-label', this.heading || this.getAttribute('aria-label') || '选择一项')
+    this.#control.setAttribute(
+      'aria-label',
+      this.heading || this.getAttribute('aria-label') || msg(this, '选择一项')
+    )
   }
   #read() {
     if (!this.isConnected) return
@@ -1627,6 +1665,7 @@ export class GrowImageViewer extends MobileDialog {
   #stage
   #image
   #message
+  #notice = ''
   #caption
   #buttons
   #items = []
@@ -1708,12 +1747,12 @@ export class GrowImageViewer extends MobileDialog {
     this.#buttons.plus.onclick = () => this.zoomTo(this.#scale + 0.5)
     this.#buttons.reset.onclick = () => this.zoomTo(1)
     this.#image.onload = () => {
-      this.#message.textContent = ''
+      this.#setNotice('')
       this.#image.style.opacity = '1'
       this.#draw()
     }
     this.#image.onerror = () => {
-      this.#message.textContent = '图片加载失败'
+      this.#setNotice('图片加载失败')
       this.#image.style.opacity = '0'
       this.#draw()
     }
@@ -1838,6 +1877,18 @@ export class GrowImageViewer extends MobileDialog {
     this.#items = Array.from(this.children).filter((el) => el.localName === 'img')
     this.#load()
   }
+  #setNotice(key) {
+    this.#notice = key
+    this.#message.textContent = msg(this, key)
+  }
+  _updateText() {
+    this.#setNotice(this.#notice)
+    const percent = this.#buttons.reset.textContent
+    this.#buttons.reset.setAttribute(
+      'aria-label',
+      percent ? percent + msg(this, '，恢复原始大小') : msg(this, '恢复原始大小')
+    )
+  }
   #load() {
     this.#cancel()
     this.#scale = 1
@@ -1851,12 +1902,12 @@ export class GrowImageViewer extends MobileDialog {
       ? this.index + 1 + ' / ' + this.count + (item.alt ? ' · ' + item.alt : '')
       : ''
     if (!url) {
-      this.#message.textContent = '暂无图片'
+      this.#setNotice('暂无图片')
       this.#image.removeAttribute('src')
       this.#image.style.opacity = '0'
     } else if (this.#image.getAttribute('src') !== url) {
       this.#image.style.opacity = '0'
-      this.#message.textContent = '加载中…'
+      this.#setNotice('加载中…')
       this.#image.src = url
     }
     this.#draw()
@@ -1934,7 +1985,7 @@ export class GrowImageViewer extends MobileDialog {
     const percent = Math.round(this.#scale * 100) + '%'
     if (this.#buttons.reset.textContent !== percent) {
       this.#buttons.reset.textContent = percent
-      this.#buttons.reset.setAttribute('aria-label', percent + '，恢复原始大小')
+      this.#buttons.reset.setAttribute('aria-label', percent + msg(this, '，恢复原始大小'))
     }
     this.#buttons.minus.disabled = this.#scale <= 1 || !image.naturalWidth
     this.#buttons.plus.disabled = this.#scale >= 4 || !image.naturalWidth

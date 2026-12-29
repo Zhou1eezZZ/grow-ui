@@ -83,6 +83,9 @@ type Options = {
     'ongrow-motion-error'?: (event: Event) => void
   }
   'grow-code': { language?: string }
+  'grow-form-summary': { for?: string }
+  'grow-uploader': Label & { 'max-bytes'?: Numeric }
+  'grow-hold-confirm': Label & { 'done-label'?: string }
   'grow-input': TextInput
   'grow-segmented': Label & { name?: string; form?: string }
   'grow-cascader': ChoiceProps & { path?: readonly string[] }

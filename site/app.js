@@ -108,11 +108,11 @@ function home() {
   <section id="sceneTeasers" aria-labelledby="sceneTitle">
     <grow-stack row spread data-sectionhead>
       <h2 id="sceneTitle">消费场景</h2>
-      ${link('scenes', '全部 6 个场景 ' + icon('arrow', 17, 'animated'))}
+      ${link('scenes', '全部 7 个场景 ' + icon('arrow', 17, 'animated'))}
     </grow-stack>
     <grow-grid columns="3" gap="16">
       ${[
-        ['shop', 'pods', '购物', '选规格到结算'],
+        ['checkout', 'pods', '购物', '从选规格到提交订单'],
         ['post', 'tide', '创作', '把照片做成动态'],
         ['stay', 'dune', '出行', '选日期算房费']
       ]
@@ -344,6 +344,7 @@ async function showSearch() {
     ['themes', '主题配色', '调色与外观'],
     ...[
       ['shop', '购物 · 选规格到结算'],
+      ['checkout', '下单 · 订单全流程'],
       ['post', '创作 · 裁剪和预览动态'],
       ['album', '相册 · 看图与归档'],
       ['stay', '出行 · 住宿预算'],
@@ -539,6 +540,11 @@ async function route() {
       const response = await fetch('./reading/' + slug + '.html', { signal })
       if (!response.ok) throw Error(slug)
       let body = await response.text()
+      let demo
+      if (slug === 'languages') {
+        demo = await import('./languages.js')
+        body = body.replace('</p>', '</p>' + demo.languagePreview())
+      }
       if (slug === 'research') {
         const { sourcesView } = await import('./sources.js')
         const data = await fetch('./reading/sources.json', { signal }).then((r) => r.json())
@@ -550,12 +556,23 @@ async function route() {
       html = wrapReading(index, slug, body)
       title = article.title
       active =
-        ['start', 'delivery', 'api', 'colors', 'snippets', 'platforms', 'icon-api', 'icon-motion'].includes(
-          slug
-        ) || entries.some((i) => i.module === slug)
+        [
+          'start',
+          'languages',
+          'delivery',
+          'api',
+          'colors',
+          'snippets',
+          'platforms',
+          'icon-api',
+          'icon-motion'
+        ].includes(slug) || entries.some((i) => i.module === slug)
           ? 'start'
           : 'guide'
-      after = () => setupArticle(slug)
+      after = () => {
+        setupArticle(slug)
+        demo?.connectLanguages(main)
+      }
     } else {
       location.replace('#home')
       return

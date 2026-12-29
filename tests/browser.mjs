@@ -30,10 +30,13 @@ import { testCanvas } from './canvas.mjs'
 import { testReading } from './reading.mjs'
 import { testContents } from './contents.mjs'
 import { testDownloads } from './downloads.mjs'
+import { testI18n } from './i18n.mjs'
+import { testCheckout } from './checkout.mjs'
 import { testScenes } from './scenes.mjs'
 import { testPaths } from './paths.mjs'
 import { testChoices } from './choices.mjs'
 import { testFlyouts } from './flyouts.mjs'
+import { testFlows } from './flows.mjs'
 import { testForms } from './forms.mjs'
 import { testCommerce } from './commerce.mjs'
 import { testSocial } from './social.mjs'
@@ -65,6 +68,7 @@ const jobs = {
   testChoices,
   testFlyouts,
   testForms,
+  testFlows,
   testCommerce,
   testSocial,
   testMobile,
@@ -80,6 +84,8 @@ const jobs = {
   testCatalogPerformance,
   testLoading,
   testDistribution,
+  testI18n,
+  testCheckout,
   testScenes,
   testDownloads,
   testPaths,

@@ -1,6 +1,6 @@
 import { svg, checkmark } from '../icons/internal.js'
 import { down, chevron, close } from '../icons/paths/core.js'
-import { define, mount, emit } from './core.js'
+import { define, mount, emit, bindLanguage, message as msg } from './core.js'
 import { bounds, clamp, basePlacement, floatingCSS, inAimTriangle, watchLayer } from './anchor.js'
 
 const css =
@@ -185,6 +185,14 @@ class Choices extends HTMLElement {
     })
   }
   connectedCallback() {
+    bindLanguage(this, () => {
+      this._sync()
+      if (!this.open) return
+      // Keep the current input, selection, IME composition and open branch.
+      // Rebuilding a panel here would lose the caret and focused item.
+      for (const panel of this._panels) this._labels(panel)
+      this._layout()
+    })
     this.toggleAttribute('data-menu', this._menu)
     this._observe.observe(this, {
       subtree: true,
@@ -204,6 +212,7 @@ class Choices extends HTMLElement {
     if (this.hasAttribute('open') && !this._dispose) this.show()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._observe.disconnect()
     this.hide(false)
   }
@@ -331,21 +340,27 @@ class Choices extends HTMLElement {
     this._sync()
   }
   _sync() {
-    const placeholder = this.getAttribute('placeholder') || (this._flat ? '请选择' : '请选择路径')
-    const selected = this._picked.map((n) => labelPath(n, this.getAttribute('separator') ?? ' / ')).join('、')
+    const placeholder =
+      this.getAttribute('placeholder') || (this._flat ? msg(this, '请选择') : msg(this, '请选择路径'))
+    const selected = this._picked
+      .map((n) => labelPath(n, this.getAttribute('separator') ?? ' / '))
+      .join(msg(this, '、'))
     const label = this.label
     this._caption.textContent = this.getAttribute('label') || ''
     this._caption.hidden = this._menu || !this._caption.textContent
     this._display.textContent = this._menu
       ? this.textContent.trim()
         ? ''
-        : label || '更多'
+        : label || msg(this, '更多')
       : selected || placeholder
     this._trigger.disabled = this._clear.disabled = this.disabled
     this._display.toggleAttribute('data-placeholder', !this._menu && !selected)
     if (!this._menu) {
       this._trigger.title = selected
-      this._trigger.setAttribute('aria-label', [label, selected || placeholder].filter(Boolean).join('，'))
+      this._trigger.setAttribute(
+        'aria-label',
+        [label, selected || placeholder].filter(Boolean).join(msg(this, '，'))
+      )
     } else if (label) this._trigger.setAttribute('aria-label', label)
     else this._trigger.removeAttribute('aria-label')
     this._clear.hidden = this._menu || !this.hasAttribute('clearable') || !selected
@@ -357,7 +372,7 @@ class Choices extends HTMLElement {
     if (message || missing)
       this._form.setValidity(
         message ? { customError: true } : { valueMissing: true },
-        message || '请完成选择',
+        message || msg(this, '请完成选择'),
         this._trigger
       )
     else this._form.setValidity({})
@@ -476,14 +491,11 @@ class Choices extends HTMLElement {
     const list = doc.createElement('div')
     list.part.add('list')
     list.id = 'options-' + depth
-    list.setAttribute('aria-label', this._trail.at(-1)?.label || this.label || '选项')
     if (!depth && this.hasAttribute('searchable')) {
       const input = (this._input = doc.createElement('input'))
       input.part.add('search')
-      input.placeholder = '搜索选项'
       input.type = 'search'
       input.autocomplete = 'off'
-      input.setAttribute('aria-label', '搜索选项')
       input.setAttribute('aria-controls', list.id)
       input.addEventListener('input', (e) => {
         e.stopPropagation()
@@ -497,14 +509,26 @@ class Choices extends HTMLElement {
       back.part.add('back')
       back.textContent = this._trail.at(-1).label
       back.insertAdjacentHTML('afterbegin', svg(chevron, 16))
-      back.setAttribute('aria-label', '返回上一级，' + this._trail.at(-1).label)
       panel.append(back)
     }
     panel.append(list)
     this._layer.append(panel)
     const record = { panel, list, depth, nodes }
     this._panels.push(record)
+    this._labels(record)
     this._fill(record, nodes, search)
+  }
+  _labels({ panel, list, depth }) {
+    const label = this._trail[depth - 1]?.label
+    list.setAttribute('aria-label', label || this.label || msg(this, '选项'))
+    const search = panel.querySelector('input')
+    if (search) {
+      search.placeholder = msg(this, '搜索选项')
+      search.setAttribute('aria-label', search.placeholder)
+    }
+    panel.querySelector('[part=back]')?.setAttribute('aria-label', msg(this, '返回上一级，') + label)
+    const empty = list.querySelector('[part=empty]')
+    if (empty) empty.textContent = msg(this, search?.value.trim() ? '没有匹配的选项' : '暂无选项')
   }
   _filter() {
     this._removeAfter(0)
@@ -526,7 +550,7 @@ class Choices extends HTMLElement {
     if (!nodes.length) {
       const empty = document.createElement('div')
       empty.part.add('empty')
-      empty.textContent = search ? '没有匹配的选项' : '暂无选项'
+      empty.textContent = search ? msg(this, '没有匹配的选项') : msg(this, '暂无选项')
       list.append(empty)
     }
     for (const n of nodes) {

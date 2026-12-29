@@ -2,7 +2,7 @@ import { svg } from '../icons/internal.js'
 import { plus as add, close, search, minus } from '../icons/paths/core.js'
 import { calendar, star as rating } from '../icons/paths/more.js'
 import { upload } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg, validation } from './core.js'
 import { fieldActions, fieldFrame } from './field-frame.js'
 import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
 import { calendarTag, calendarSelection, GrowCalendar, day, iso } from './calendar.js'
@@ -152,7 +152,7 @@ class FormField extends HTMLElement {
   }
   _problem() {
     const c = this._control
-    if (c.willValidate && !c.validity.valid) return [c.validity, c.validationMessage]
+    if (c.willValidate && !c.validity.valid) return [c.validity, validation(this, c)]
   }
   _validate() {
     const issue = this.error ? [{ customError: true }, this.error] : this._problem()
@@ -160,7 +160,7 @@ class FormField extends HTMLElement {
       this._internals.setValidity(issue[0], issue[1], this._control)
     else this._internals.setValidity({})
     const message = this.error || (this._attempted && issue?.[1]) || ''
-    const help = message || this._feedback || this.hint
+    const help = message || (this._feedback && msg(this, this._feedback, this.max)) || this.hint
     text(this._help, help)
     this._help.toggleAttribute('data-error', !!message)
     this._help.parentElement.hidden = !help && !this._count.textContent
@@ -187,7 +187,7 @@ class FormField extends HTMLElement {
       Array.from(this.labels ?? [], (l) => l.textContent.trim())
         .join(' ')
         .trim() ||
-      this._fallback
+      msg(this, this._fallback)
     c.setAttribute('aria-label', name)
     if (c.matches('input,textarea')) {
       c.disabled = this._blocked
@@ -213,7 +213,14 @@ class FormField extends HTMLElement {
     this._configure()
     this._sync()
   }
+  disconnectedCallback() {
+    bindLanguage(this)
+  }
   connectedCallback() {
+    bindLanguage(this, () => {
+      this._configure()
+      this._sync()
+    })
     // Lazy registration can leave property assignments on the pre-upgrade node.
     for (const key of [
       'disabled',
@@ -390,6 +397,7 @@ export class GrowTextarea extends TextField {
     )
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._resize.disconnect()
   }
 }
@@ -614,7 +622,7 @@ export class GrowDatePicker extends Numeric {
       '日期',
       box(`<button ${native} type="button" role="combobox" aria-haspopup="dialog"
         aria-expanded="false" aria-controls="date-panel" aria-describedby="date-text help">
-        <span part="value" id="date-text"></span>${svg(calendar, 19)}
+        <span part="value" id="date-text" dir="auto"></span>${svg(calendar, 19)}
       </button>${clearButton}`) +
         `<div popover="manual" hidden>
         <div part="panel" id="date-panel" role="dialog" aria-label="选择日期"></div>
@@ -677,6 +685,7 @@ export class GrowDatePicker extends Numeric {
     if (this.hasAttribute('open')) this.showPicker()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#ready = false
     this.hidePicker(false)
   }
@@ -698,7 +707,10 @@ export class GrowDatePicker extends Numeric {
     super._configure()
     this._control.disabled = this._blocked
     this._control.setAttribute('aria-readonly', String(this.readOnly))
-    this._panel.setAttribute('aria-label', '选择' + (this.label || '日期'))
+    this._panel.setAttribute(
+      'aria-label',
+      this.label ? msg(this, '选择{}', this.label) : msg(this, '选择日期')
+    )
     for (const model of [this.#date, this.#end]) {
       model.required = this.required
       model.min = this.min
@@ -788,19 +800,24 @@ export class GrowDatePicker extends Numeric {
   }
   _problem() {
     if (day(this.min) != null && day(this.max) != null && day(this.min) > day(this.max))
-      return [{ customError: true }, '可选日期范围为空']
-    if (!this.#date.validity.valid) return [this.#date.validity, this.#date.validationMessage]
+      return [{ customError: true }, msg(this, '可选日期范围为空')]
+    if (!this.#date.validity.valid) return [this.#date.validity, validation(this, this.#date)]
     if (this.mode === 'range' && this.start) {
-      if (!this.end) return [{ customError: true }, '请选择结束日期']
-      if (!this.#end.validity.valid) return [this.#end.validity, this.#end.validationMessage]
+      if (!this.end) return [{ customError: true }, msg(this, '请选择结束日期')]
+      if (!this.#end.validity.valid) return [this.#end.validity, validation(this, this.#end)]
     }
   }
   _draw() {
     this._clear.hidden = this._locked || !this.value
     this._text.toggleAttribute('data-empty', !this.start)
     const end = this.start.slice(0, 4) === this.end.slice(0, 4) ? this.end.slice(5) : this.end
-    const value = this.start + (end ? ' 至 ' + end : '')
-    text(this._text, value || this.placeholder || (this.mode === 'range' ? '请选择日期区间' : '请选择日期'))
+    const value = this.start + (end ? msg(this, ' 至 ') + end : '')
+    text(
+      this._text,
+      value ||
+        this.placeholder ||
+        (this.mode === 'range' ? msg(this, '请选择日期区间') : msg(this, '请选择日期'))
+    )
   }
   #select(value) {
     if (this._locked) return
@@ -820,7 +837,7 @@ export class GrowDatePicker extends Numeric {
       cancel.slot = 'actions'
       cancel.part.add('cancel')
       cancel.type = 'button'
-      cancel.textContent = '取消'
+      cancel.textContent = msg(this, '取消')
       cancel.addEventListener('click', () => this.hidePicker())
       cal.append(cancel)
       cal[calendarSelection] = (detail) => {
@@ -996,6 +1013,7 @@ export class GrowRadio extends HTMLElement {
     } else this._owner._sync()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     if (this._owner?.isConnected) this._owner._sync()
     this._owner = null
   }
@@ -1069,6 +1087,7 @@ export class GrowRadioGroup extends FormField {
     super.connectedCallback()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._watch.disconnect()
   }
   get options() {
@@ -1084,7 +1103,7 @@ export class GrowRadioGroup extends FormField {
     this._internals.setFormValue(this._selected ? this.value : null)
   }
   _problem() {
-    if (this.required && !this._selected) return [{ valueMissing: true }, '请选择一项']
+    if (this.required && !this._selected) return [{ valueMissing: true }, msg(this, '请选择一项')]
   }
   _draw() {
     const items = this.options
@@ -1199,7 +1218,7 @@ export class GrowRating extends Editable {
     this._internals.setFormValue(this._score ? this.value : null)
   }
   _problem() {
-    if (this.required && !this._score) return [{ valueMissing: true }, '请选择星级']
+    if (this.required && !this._score) return [{ valueMissing: true }, msg(this, '请选择星级')]
   }
   _clearScore() {
     if (!this._locked && this._score) {
@@ -1222,7 +1241,6 @@ export class GrowRating extends Editable {
         label.innerHTML = `<input type="radio" name="rating">${star}`
         const control = label.firstElementChild
         control.value = String(i + 1)
-        control.setAttribute('aria-label', i + 1 + ' 星')
         return label
       })
       c.replaceChildren(...labels)
@@ -1231,6 +1249,7 @@ export class GrowRating extends Editable {
     }
     c.setAttribute('aria-readonly', String(this.readOnly))
     this._stars.forEach((control, i) => {
+      control.setAttribute('aria-label', msg(this, '{} 星', i + 1))
       control.checked = i + 1 === this._score
       control.disabled = this._locked
       control.tabIndex = i === Math.max(0, this._score - 1) ? 0 : -1
@@ -1352,9 +1371,9 @@ export class GrowPinInput extends Editable {
     this._internals.setFormValue(this.value, null)
   }
   _problem() {
-    if (this.required && !this.value) return [{ valueMissing: true }, '请输入验证码']
+    if (this.required && !this.value) return [{ valueMissing: true }, msg(this, '请输入验证码')]
     if (this.value && this.value.length !== this.length)
-      return [{ patternMismatch: true }, '请输入 ' + this.length + ' 位数字']
+      return [{ patternMismatch: true }, msg(this, '请输入 {} 位数字', this.length)]
   }
   _caret() {
     const c = this._control
@@ -1393,6 +1412,7 @@ export class GrowPinInput extends Editable {
       })
   }
   disconnectedCallback() {
+    bindLanguage(this)
     clearTimeout(this._completionTimer)
   }
   _afterEdit(event) {
@@ -1506,9 +1526,9 @@ export class GrowTagInput extends Editable {
     this._internals.setFormValue(this._items.length && this.name ? data : null, this.value)
   }
   _problem() {
-    if (this.required && !this._items.length) return [{ valueMissing: true }, '请至少添加一个标签']
+    if (this.required && !this._items.length) return [{ valueMissing: true }, msg(this, '请至少添加一个标签')]
     if (this.max && this._items.length > this.max)
-      return [{ customError: true }, '最多可添加 ' + this.max + ' 个标签']
+      return [{ customError: true }, msg(this, '最多可添加 {} 个标签', this.max)]
   }
   _composed() {
     this._draft()
@@ -1532,7 +1552,7 @@ export class GrowTagInput extends Editable {
       else this._items.push(value)
     }
     this._control.value = extra.join(',')
-    if (extra.length) this._feedback = '最多可添加 ' + this.max + ' 个标签'
+    if (extra.length) this._feedback = '最多可添加 {} 个标签'
     if (this._items.length !== initial) this._commit()
     else this._sync()
     this.focus()
@@ -1552,7 +1572,6 @@ export class GrowTagInput extends Editable {
         const button = document.createElement('button')
         button.type = 'button'
         button.part.add('tag')
-        button.setAttribute('aria-label', '移除标签 ' + value)
         button.innerHTML = '<span></span>' + remove
         text(button.firstElementChild, value)
         button.addEventListener('click', () => this._remove(index))
@@ -1560,7 +1579,10 @@ export class GrowTagInput extends Editable {
       })
       this._tags.replaceChildren(...nodes)
     }
-    for (const button of this._tags.children) button.disabled = this._locked
+    for (const button of this._tags.children) {
+      button.disabled = this._locked
+      button.setAttribute('aria-label', msg(this, '移除标签 ') + button.textContent)
+    }
     this._add.disabled = this._locked || !this._control.value.trim()
     text(this._count, this.max ? this._items.length + ' / ' + this.max : '')
   }
@@ -1680,7 +1702,7 @@ export class GrowFilePicker extends FormField {
   }
   _problem() {
     if ([...this.files].some((file) => !accepts(file, this.accept)))
-      return [{ customError: true }, '文件类型不符合要求，请重新选择']
+      return [{ customError: true }, msg(this, '文件类型不符合要求，请重新选择')]
     return super._problem()
   }
   _release() {
@@ -1691,6 +1713,7 @@ export class GrowFilePicker extends FormField {
     this._list.replaceChildren()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this._release()
   }
   formResetCallback() {
@@ -1723,7 +1746,6 @@ export class GrowFilePicker extends FormField {
         const del = document.createElement('button')
         del.type = 'button'
         del.part.add('remove')
-        del.setAttribute('aria-label', '移除文件 ' + file.name)
         del.innerHTML = remove
         del.addEventListener('click', () => {
           if (this._blocked) return
@@ -1736,7 +1758,10 @@ export class GrowFilePicker extends FormField {
       })
     }
     this._list.hidden = !files.length
-    for (const button of this._list.querySelectorAll('button')) button.disabled = this._blocked
+    for (const button of this._list.querySelectorAll('button')) {
+      button.disabled = this._blocked
+      button.setAttribute('aria-label', msg(this, '移除文件 ') + button.previousElementSibling.textContent)
+    }
   }
   clear() {
     this.value = ''

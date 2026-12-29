@@ -1,6 +1,6 @@
 import { svg } from '../icons/internal.js'
 import { compareHorizontal } from '../icons/paths/ui.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 import './icon.js'
 
 function stamp(seconds) {
@@ -87,6 +87,7 @@ class Player extends HTMLElement {
   #seek
   #rate
   #note
+  #notice = ''
   #video
   #captions
   #waiting = false
@@ -100,7 +101,7 @@ class Player extends HTMLElement {
     const trigger = control('play', '播放', 'play')
     // Keep controls below an audio player fixed if decoding fails between
     // pointerdown and pointerup. The idle seek row can carry the retry hint.
-    const notice = '<p role="status" part="error" hidden></p>'
+    const notice = '<p role="status" dir="auto" part="error" hidden></p>'
     const root = (this.#root = mount(
       this,
       `<section part="player">
@@ -116,8 +117,8 @@ class Player extends HTMLElement {
       </div>
       <div part="controls">
         ${video ? trigger : ''}
-        <span part="clock"></span>
-        <button part="speed" type="button" title="播放倍速">1×</button>
+        <span part="clock" dir="ltr"></span>
+        <button part="speed" dir="ltr" type="button" title="播放倍速">1×</button>
         ${control('mute', '静音', 'volume')}
         ${video ? '<button type="button" part="captions" hidden>字幕</button>' + control('fullscreen', '全屏', 'diagonal') : ''}
       </div>
@@ -164,11 +165,7 @@ class Player extends HTMLElement {
         track.mode = track.mode === 'showing' ? 'disabled' : 'showing'
         captions.setAttribute('aria-pressed', String(track.mode === 'showing'))
       }
-      root.addEventListener('fullscreenchange', () => {
-        const active = !!this.#root.fullscreenElement
-        screen.setAttribute('aria-label', active ? '退出全屏' : '全屏')
-        screen.title = active ? '退出全屏' : '全屏'
-      })
+      root.addEventListener('fullscreenchange', () => this.#sync())
       screen.addEventListener(
         'click',
         (e) => {
@@ -211,10 +208,15 @@ class Player extends HTMLElement {
     })
   }
   connectedCallback() {
+    bindLanguage(this, () => {
+      this.#sync()
+      this.#message(this.#notice)
+    })
     this.#active = true
     this.#configure()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#active = false
     this.pause()
   }
@@ -239,7 +241,6 @@ class Player extends HTMLElement {
       this.#initialMute = muted
     }
     if (this.#video) {
-      m.setAttribute('aria-label', this.getAttribute('label') || title || '视频')
       r.querySelector('header').hidden = !title && !byline
       if (this.hasAttribute('poster')) m.poster = this.getAttribute('poster')
       else m.removeAttribute('poster')
@@ -257,7 +258,6 @@ class Player extends HTMLElement {
           t.kind = 'captions'
           t.src = source
           t.srclang = this.getAttribute('srclang') || 'zh'
-          t.label = '字幕'
           m.append(t)
         }
       }
@@ -282,7 +282,8 @@ class Player extends HTMLElement {
     this.#sync()
   }
   #message(text) {
-    this.#note.textContent = text
+    this.#notice = text
+    this.#note.textContent = msg(this, text)
     this.#note.hidden = !text
   }
   #clock() {
@@ -307,8 +308,20 @@ class Player extends HTMLElement {
   #sync() {
     const m = this.#element
     const paused = m.paused || m.ended || !!m.error
+    if (this.#video) {
+      m.setAttribute(
+        'aria-label',
+        this.getAttribute('label') || this.getAttribute('heading') || msg(this, '视频')
+      )
+      const captions = m.querySelector('track')
+      if (captions) captions.label = msg(this, '字幕')
+      const screen = this.#root.querySelector('[part=fullscreen]')
+      screen.title = msg(this, this.#root.fullscreenElement ? '退出全屏' : '全屏')
+      screen.setAttribute('aria-label', screen.title)
+    }
     for (const button of this.#root.querySelectorAll('button')) button.disabled = !this.src || this.disabled
     const update = (b, label, name) => {
+      label = msg(this, label)
       b.title = label
       b.setAttribute('aria-label', label)
       const icon = b.querySelector('grow-icon')
@@ -318,7 +331,7 @@ class Player extends HTMLElement {
     update(this.#mute, m.muted ? '取消静音' : '静音', m.muted ? 'minus' : 'volume')
     this.#play.setAttribute('aria-busy', String(this.#waiting))
     this.#rate.textContent = m.playbackRate + '×'
-    this.#rate.setAttribute('aria-label', '播放倍速 ' + m.playbackRate + ' 倍')
+    this.#rate.setAttribute('aria-label', msg(this, '播放倍速 {} 倍', m.playbackRate))
     this.#clock()
   }
   get media() {
@@ -449,6 +462,7 @@ export class GrowImageCompare extends HTMLElement {
     this.#range.focus(options)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.#sync())
     this.#sync()
   }
   attributeChangedCallback() {
@@ -464,15 +478,21 @@ export class GrowImageCompare extends HTMLElement {
       const src = this.getAttribute(name)
       if (src && src !== picture.getAttribute('src')) picture.src = src
       if (!src) picture.removeAttribute('src')
-      const text = this.getAttribute(name + '-label') || (i ? '之后' : '之前')
+      const text = this.getAttribute(name + '-label') || (i ? msg(this, '之后') : msg(this, '之前'))
       this.shadowRoot.querySelectorAll('span')[i].textContent = text
       captions.push(text)
     }
-    this.#range.setAttribute('aria-label', this.getAttribute('label') || captions.join('与') + '对比')
+    this.#range.setAttribute(
+      'aria-label',
+      this.getAttribute('label') || msg(this, '{}对比', captions.join(msg(this, '与')))
+    )
     this.#range.setAttribute(
       'aria-valuetext',
       captions[0] + ' ' + this.value + '%，' + captions[1] + ' ' + (100 - this.value) + '%'
     )
+  }
+  disconnectedCallback() {
+    bindLanguage(this)
   }
 }
 define('grow-audio', GrowAudio)

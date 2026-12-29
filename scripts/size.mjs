@@ -6,6 +6,7 @@ const limits = {
   ...Object.fromEntries(Object.entries(extensions).map(([name, [, , limit]]) => [name, limit])),
   all: 180,
   colors: 6,
+  i18n: 9,
   symbols: 6,
   icon: 4,
   'icons/motion': 6,

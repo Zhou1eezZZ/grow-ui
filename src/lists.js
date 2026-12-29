@@ -1,5 +1,5 @@
 import { checkmark } from '../icons/internal.js'
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, bindLanguage, message as msg } from './core.js'
 
 const base = `
   :host{display:block;max-width:100%;width:100%;min-width:0;line-height:1.55;font-size:var(--grow-type-label);color:var(--grow-fg)}
@@ -24,7 +24,7 @@ const number = (el, name, fallback, min, max) => {
   const raw = el.getAttribute(name)
   return raw?.trim() && Number.isFinite(+raw) ? clamp(Math.floor(+raw), min, max) : fallback
 }
-const label = (el, fallback) => el.getAttribute('label') || el.getAttribute('aria-label') || fallback
+const label = (el, fallback) => el.getAttribute('label') || el.getAttribute('aria-label') || msg(el, fallback)
 const nameAttrs = ['height', 'label', 'aria-label']
 const mark = (el, on) =>
   on ? el.setAttribute('aria-current', 'location') : el.removeAttribute('aria-current')
@@ -163,6 +163,7 @@ export class GrowScrollArea extends HTMLElement {
     this.#viewport.focus(options)
   }
   connectedCallback() {
+    bindLanguage(this, () => this.refresh())
     upgrade(this, ['native', 'height'])
     this.#resize.observe(this.#content)
     this.#resize.observe(this.#viewport)
@@ -177,6 +178,7 @@ export class GrowScrollArea extends HTMLElement {
     this.refresh()
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#end()
     this.#resize.disconnect()
     this.#mutations.disconnect()
@@ -193,8 +195,8 @@ export class GrowScrollArea extends HTMLElement {
       rail = this.#rail
     const title = label(this, '滚动内容')
     view.setAttribute('aria-label', title)
-    this.#nav.setAttribute('aria-label', title + '段落')
-    rail.setAttribute('aria-label', title + '滚动条')
+    this.#nav.setAttribute('aria-label', title + msg(this, '段落'))
+    rail.setAttribute('aria-label', title + msg(this, '滚动条'))
     view.style.maxHeight = this.height + 'px'
     const custom = !this.native && !this.#fallback.matches && view.clientHeight >= 88
     this.#box.toggleAttribute('data-custom', custom)
@@ -219,7 +221,7 @@ export class GrowScrollArea extends HTMLElement {
       const ref = this.#sections[index]
       const button = ref?.button ?? document.createElement('button')
       const tick = ref?.tick ?? document.createElement('i')
-      const name = el.dataset.marker.trim() || el.textContent.trim() || '段落 ' + (index + 1)
+      const name = el.dataset.marker.trim() || el.textContent.trim() || msg(this, '段落 ') + (index + 1)
       const position = Math.max(0, el.getBoundingClientRect().top - top)
       if (!ref) {
         tick.part.add('tick')
@@ -463,7 +465,9 @@ class Options extends HTMLElement {
     this._view.setAttribute('aria-disabled', String(this.disabled))
     this._view.hidden = !this._rows.length
     this._empty.hidden = !!this._rows.length
-    this._empty.textContent = this._rows.length ? '' : this.getAttribute('empty-text') || '暂无选项'
+    this._empty.textContent = this._rows.length
+      ? ''
+      : this.getAttribute('empty-text') || msg(this, '暂无选项')
   }
   _node(i) {
     return this.shadowRoot.getElementById('row-' + i)
@@ -640,11 +644,16 @@ export class GrowIndexList extends Options {
     return this.#sections[this.#current]?.label ?? ''
   }
   connectedCallback() {
+    bindLanguage(this, () => {
+      this._settings()
+      this.#rail.setAttribute('aria-label', label(this, '列表') + msg(this, '分组索引'))
+    })
     upgrade(this, ['groups', 'height', 'value', 'disabled'])
     this.#populate()
     this.#resize.observe(this._view)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#resize.disconnect()
   }
   attributeChangedCallback(key, old, v) {
@@ -706,7 +715,7 @@ export class GrowIndexList extends Options {
       }
       button.disabled = this.disabled || group.first === -1
     }
-    this.#rail.setAttribute('aria-label', label(this, '列表') + '分组索引')
+    this.#rail.setAttribute('aria-label', label(this, '列表') + msg(this, '分组索引'))
     this.#rail.hidden = !this.#sections.length
     this.#rail.style.maxHeight = this.height + 'px'
     this.#rail.replaceChildren(buttons)
@@ -784,7 +793,7 @@ export class GrowVirtualList extends Options {
   #resize = new ResizeObserver(() => this.#schedule())
   constructor() {
     super(
-      `<div part="tools" hidden><span part="range"></span>
+      `<div part="tools" hidden><span part="range" dir="ltr"></span>
       <label>第 <input type="number" min="1" inputmode="numeric" aria-label="跳至第几项"> 项</label>
       <button type="button" part="go">前往</button></div>`,
       `
@@ -874,11 +883,13 @@ export class GrowVirtualList extends Options {
     return { start: this.#start, end: this.#end }
   }
   connectedCallback() {
+    bindLanguage(this, () => this._settings())
     upgrade(this, ['items', 'height', 'rowHeight', 'overscan', 'renderItem', 'jump', 'value', 'disabled'])
     this.#populate()
     this.#resize.observe(this._view)
   }
   disconnectedCallback() {
+    bindLanguage(this)
     this.#resize.disconnect()
     cancelAnimationFrame(this.#frame)
   }
