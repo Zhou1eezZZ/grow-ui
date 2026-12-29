@@ -21,7 +21,9 @@ import { testDates } from './dates.mjs'
 import { testPalette, testFirstPaint, testThemes, testThemeTouch } from './themes.mjs'
 import { testFocus, testFocusTouch } from './focus.mjs'
 import { testSnippets } from './snippets.mjs'
+import { testCatalogPerformance } from './catalog-performance.mjs'
 import { testGallery } from './gallery.mjs'
+import { testDistribution } from './distribution.mjs'
 import { testLoading } from './loading.mjs'
 import { testAppbar } from './appbar.mjs'
 import { testCanvas } from './canvas.mjs'
@@ -75,7 +77,9 @@ const jobs = {
   testPickers,
   testMedia,
   testGallery,
+  testCatalogPerformance,
   testLoading,
+  testDistribution,
   testScenes,
   testDownloads,
   testPaths,

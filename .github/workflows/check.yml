@@ -1,0 +1,50 @@
+name: grow-ui checks
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.engine }} · consumer and interaction tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    env:
+      GROW_BROWSERS: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            examples/frameworks/package-lock.json
+      - run: npm ci
+      - run: npm --prefix examples/frameworks ci
+      - run: ./node_modules/.bin/playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - name: Static contracts, documentation and size budgets
+        if: matrix.engine == 'chromium'
+        run: |
+          node --test tests/*.test.mjs
+          npm run docs:check
+          npm run size | tee -a "$GITHUB_STEP_SUMMARY"
+          npm run test:package
+      - run: npm run test:browser
+      - run: npm --prefix examples/frameworks run test:delivery
+      - run: npm --prefix examples/frameworks run test:tsx
+      - run: npm --prefix examples/frameworks run test:samples
+      - run: npm --prefix examples/frameworks run test:icons
+      - run: node scripts/check-native-icons.mjs

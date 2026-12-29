@@ -3,8 +3,8 @@
 export function iconElement() {
   const paths = new Map()
   const waiting = new Set()
-  const template = document.createElement('template')
-  template.innerHTML = `<style>
+  let template
+  const markup = `<style>
     :host{display:inline-flex;vertical-align:middle;flex:none;line-height:0}
     :host([hidden]){display:none}
     svg{display:block;overflow:visible;width:var(--grow-icon-size,1.25em);height:var(--grow-icon-size,1.25em);
@@ -41,6 +41,10 @@ export function iconElement() {
     #play = () => this.play()
     constructor() {
       super()
+      if (!template) {
+        template = document.createElement('template')
+        template.innerHTML = markup
+      }
       const root = this.attachShadow({ mode: 'open' })
       root.append(template.content.cloneNode(true))
       this.#svg = root.lastElementChild

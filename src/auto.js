@@ -80,4 +80,4 @@ export function watch(root = document) {
   load(root)
   return () => observer.disconnect()
 }
-export const stop = watch()
+export const stop = typeof document === 'undefined' ? () => {} : watch()

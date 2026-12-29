@@ -25,7 +25,7 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载基础入口](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。需要图标动画时，在它旁边保留 [icons/motion.js](https://zhou1eezzz.github.io/grow-ui/icons/motion.js) 的相对路径。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.5.0.tgz
 ```
 
 ```js
@@ -43,6 +43,8 @@ document.querySelector('#save').addEventListener('click', () => {
 真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。完整接入方式见[多平台示例](./snippets.md)。在组件详情可选 React、Vue、Svelte、Angular、HTML、Swift 或 Kotlin。
 
 ## 只加载需要的组件
+
+想只要步进器，在工程里写 `import 'grow-ui/register/stepper'`。在普通网页可以直接用 [register/stepper.js](https://zhou1eezzz.github.io/grow-ui/register/stepper.js)。React 项目可以另选严格 TSX。参见[单组件、类型和服务端接管](./delivery.md)。
 
 每组入口都能独立运行，组件自带主题和必要的样式。用原生 HTML 写 `<grow-…>`，无需另外安装 UI 框架或工具类样式表。
 

@@ -25,6 +25,8 @@ GROW_BROWSER_ENGINE=webkit npm test
 
 ```sh
 GROW_BROWSERS=chromium,webkit,firefox npm run test:samples
+GROW_BROWSERS=chromium,webkit,firefox npm run test:tsx
+GROW_BROWSERS=chromium,webkit,firefox npm run test:delivery
 ```
 
 `generated.mjs` 从官网的实际示例生成器取得 110 份源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，并核对表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
@@ -102,9 +104,9 @@ GROW_BROWSERS=chromium,webkit,firefox npm run test:samples
 
 [React 19 对自定义元素的支持](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements)允许向注册过的元素传递 JS 属性。这里使用 `onChange`，通过 `event.nativeEvent.detail` 读取原始事件。
 
-**React 19 与 TypeScript**　将 [react-elements.d.ts](./react-elements.d.ts) 放进自己的源码目录，确保 `tsconfig.json` 的 `include` 包含它。安装 grow-ui 版本归档并使用已有项目的 React 与 `@types/react`。可直接运行 [RegionForm.tsx](./RegionForm.tsx)，它只导入选择、按钮、布局三组。
+**React 19 与 TypeScript**　安装 React 19 和对应的类型。直接写 `import type {} from 'grow-ui/react-types'`，不需要复制第三方声明。参考 [RegionForm.tsx](./RegionForm.tsx)。
 
-声明文件映射 114 个标签、各自的 DOM 引用及可写属性。级联、多选、日期和规格选择还声明了 `onChange` 的 `nativeEvent.detail`。其余自定义事件可以通过 ref 的 `addEventListener` 使用组件原生声明。少数只接受 HTML 特性、没有 JS 属性的配置需要在 `Extras` 中按项目需要补充。仅本示例使用 React 类型，grow-ui 的 JS 模块没有导入 React。
+[可选声明](../../src/react-types.d.ts)覆盖 114 个标签、可写属性、DOM 引用和事件。框架测试用实际变更事件和错误样例验证类型。
 
 ```jsx
 import { useState } from 'react'

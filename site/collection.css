@@ -90,6 +90,114 @@
   flex: 1;
   min-height: 194px;
 }
+/* Reserve tall previews in the same grid cell as the live sample. Keeping
+   this minimum after loading also stabilizes history and never clips content. */
+#collection [data-stage][data-preview] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  scroll-margin-top: calc(var(--grow-safe-top) + 12px);
+}
+#collection [data-stage][data-preview] > *,
+#collection [data-stage][data-preview]::before {
+  grid-area: 1 / 1;
+}
+#collection [data-stage][data-preview]::before {
+  content: '';
+  width: min(100%, var(--preview-max, 100%));
+  aspect-ratio: var(--preview-ratio, auto);
+  min-height: var(--preview-height, 0px);
+  margin-bottom: var(--preview-controls, 0px);
+}
+#collection [data-stage][data-preview]:focus-visible {
+  outline: 2px solid var(--grow-focus);
+  outline-offset: -5px;
+  border-radius: var(--grow-radius-control);
+}
+#collection [data-load-preview] {
+  color: var(--grow-muted);
+}
+#collection [data-preview='loading'] [data-load-preview] {
+  cursor: progress;
+}
+#collection [data-preview='error'] [data-load-preview] {
+  color: var(--grow-focus);
+}
+#collection [data-demo='carousel'] {
+  --preview-ratio: 8 / 5;
+  --preview-max: 380px;
+  --preview-controls: 48px;
+}
+#collection [data-demo='product-card'] {
+  --preview-height: 248px;
+}
+#collection [data-demo='tilt-card'] {
+  --preview-ratio: 1.62;
+  --preview-max: 340px;
+}
+#collection [data-demo='calendar'] {
+  --preview-max: 326px;
+  --preview-ratio: 7 / 6;
+  --preview-controls: 161px;
+}
+#collection [data-demo='keypad'] {
+  --preview-height: 334px;
+}
+#collection [data-demo='inbox'] {
+  --preview-height: 280px;
+}
+#collection [data-demo='image'],
+#collection [data-demo='image-compare'],
+#collection [data-demo='waterfall'] {
+  --preview-ratio: 8 / 5;
+}
+#collection [data-demo='image-compare'] {
+  --preview-max: 380px;
+}
+#collection [data-demo='waterfall'] {
+  --preview-max: 440px;
+}
+#collection [data-demo='video'] {
+  --preview-ratio: 16 / 9;
+  --preview-height: 196px;
+  --preview-controls: 106px;
+}
+#collection
+  :is([data-demo='audio'], [data-demo='back-top'], [data-demo='sortable'], [data-demo='book-card']) {
+  --preview-height: 184px;
+}
+#collection
+  :is(
+    [data-demo='anchor'],
+    [data-demo='index-list'],
+    [data-demo='scroll-area'],
+    [data-demo='orbit'],
+    [data-demo='glow-card'],
+    [data-demo='cropper'],
+    [data-demo='scratch'],
+    [data-demo='signature']
+  ) {
+  --preview-height: 180px;
+}
+@media (max-width: 760px) {
+  #collection
+    :is(
+      [data-demo='textarea'],
+      [data-demo='file-picker'],
+      [data-demo='password'],
+      [data-demo='color-picker'],
+      [data-demo='tree'],
+      [data-demo='empty'],
+      [data-demo='result'],
+      [data-demo='table'],
+      [data-demo='virtual-list'],
+      [data-demo='tag-input'],
+      [data-demo='accordion'],
+      [data-demo='sku-picker']
+    ) {
+    --preview-height: 154px;
+  }
+}
 #collection [data-exhibits] {
   align-items: stretch;
 }

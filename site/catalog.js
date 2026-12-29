@@ -260,6 +260,18 @@ export const featured = ['button', 'cascader', 'slider', 'switch', 'segmented', 
   .filter(Boolean)
 
 const pending = new Map()
+const retries = new Map()
+function loadFile(file) {
+  // Browsers retain failed module requests by URL. Retry just the failed file.
+  const attempt = retries.get(file) || 0
+  return import(file + (attempt ? '?retry=' + attempt : '')).catch((error) => {
+    retries.set(file, attempt + 1)
+    throw error
+  })
+}
+// The code pane uses the same choice controls as the gallery.
+export const loadChoices = () => loadFile('./choices.js')
+
 export async function hydrate(items) {
   if (items.length === 1 && items[0].id === 'icon') {
     const [labels] = await Promise.all([import('./icons/labels.js'), import('./symbols.js')])
@@ -271,7 +283,7 @@ export async function hydrate(items) {
       if (!pending.has(key))
         pending.set(
           key,
-          Promise.all([import('./' + key + '.js'), import('./examples/' + key + '.js')])
+          Promise.all([loadFile('./' + key + '.js'), loadFile('./examples/' + key + '.js')])
             .then(([, data]) => {
               for (const item of data.default)
                 Object.assign(
@@ -361,7 +373,14 @@ function demo(item, full = false) {
   return item.html
 }
 
-export function cards(items) {
+function stage(item, lazy) {
+  if (!lazy || !item.module) return `<grow-stack center data-stage>${demo(item)}</grow-stack>`
+  return `<grow-stack center data-stage data-preview="idle" tabindex="-1" role="group" aria-label="${item.name}预览">
+    <grow-button data-load-preview variant="ghost" aria-label="加载${item.name}预览">加载预览</grow-button>
+  </grow-stack>`
+}
+
+export function cards(items, lazy = false) {
   return `<grow-grid data-exhibits gap="16">${items
     .map(
       (item) => `
@@ -371,7 +390,7 @@ export function cards(items) {
         <grow-button variant="ghost" shape="circle" size="sm" href="#components/${item.id}"
           title="查看${item.name}示例与代码" aria-label="查看${item.name}示例与代码">${icon('code', 17, 'animated')}</grow-button>
       </grow-stack>
-      <grow-stack center data-stage>${demo(item)}</grow-stack>
+      ${stage(item, lazy)}
     </grow-card>`
     )
     .join('')}
@@ -393,7 +412,7 @@ export function catalog() {
       </grow-stack>
       <grow-button variant="ghost" size="sm" shape="circle" data-next-group aria-label="显示后面的分类">${icon('arrow', 15)}</grow-button>
     </grow-stack>
-    ${cards(ordered)}
+    ${cards(ordered, true)}
     <grow-stack hidden id="emptyGallery" center gap="12">
       ${icon('search', 30)}<p role="status">没有匹配的组件</p>
       <grow-button variant="secondary" size="sm">清除筛选</grow-button>
@@ -589,6 +608,13 @@ function bindFilters(root, signal) {
       b.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
   input.addEventListener('input', () => filter(true))
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.key !== 'Enter') return
+    const matches = cards.filter((card) => !card.hidden)
+    if (matches.length !== 1) return
+    event.preventDefault()
+    matches[0].querySelector('grow-button[variant=link]').click()
+  })
   empty.querySelector('grow-button').addEventListener('click', () => {
     group = '全部'
     input.value = ''
@@ -649,15 +675,96 @@ function bindFilters(root, signal) {
     { signal }
   )
 }
-export function bindDemos(root, signal) {
-  for (const mount of root.querySelectorAll('[data-sample]')) {
-    const card = mount.closest('[data-demo]')
-    const example = entries.find((item) => item.id === card.dataset.demo)
-    if (!example?.setup || (example.preview && !card.hasAttribute('data-full'))) continue
-    const disconnect = example.setup(mount)
-    if (typeof disconnect === 'function') signal?.addEventListener('abort', disconnect, { once: true })
+function bindSample(mount, signal) {
+  const card = mount.closest('[data-demo]')
+  const example = entries.find((item) => item.id === card.dataset.demo)
+  if (!example?.setup || (example.preview && !card.hasAttribute('data-full'))) return
+  const disconnect = example.setup(mount)
+  if (typeof disconnect === 'function') signal?.addEventListener('abort', disconnect, { once: true })
+}
+
+function watchPreviews(root, signal) {
+  const visible = new Set()
+  const observer = new IntersectionObserver(
+    (records) => {
+      for (const { target, isIntersecting } of records) {
+        if (!isIntersecting) visible.delete(target)
+        else {
+          visible.add(target)
+          load(target)
+        }
+      }
+    },
+    { rootMargin: '56px 0px' }
+  )
+
+  async function load(stage, retry = false) {
+    const state = stage?.dataset.preview
+    if (signal.aborted || !(state === 'idle' || (retry && state === 'error'))) return
+    const card = stage.closest('[data-demo]')
+    if (card.hidden) return
+    const item = entries.find((entry) => entry.id === card.dataset.demo)
+    const action = stage.querySelector('[data-load-preview]')
+    const waiting = () => {
+      stage.dataset.preview = 'idle'
+      action.textContent = '加载预览'
+      action.setAttribute('aria-label', '加载' + item.name + '预览')
+    }
+    stage.dataset.preview = 'loading'
+    stage.setAttribute('aria-busy', 'true')
+    action.textContent = '正在加载预览…'
+    action.setAttribute('aria-label', '正在加载' + item.name + '预览')
+    try {
+      await hydrate([item])
+      if (signal.aborted || !stage.isConnected) return
+      // User input and scroll position can change while the module is in flight.
+      if (card.hidden || (!visible.has(stage) && !card.matches(':focus-within'))) return waiting()
+      const focused = action.matches(':focus-within')
+      stage.innerHTML = demo(item)
+      bindSample(stage.firstElementChild, signal)
+      stage.dataset.preview = 'ready'
+      observer.unobserve(stage)
+      visible.delete(stage)
+      if (focused) {
+        stage.removeAttribute('aria-busy')
+        // Keep keyboard users at the requested sample without activating it.
+        stage.querySelector('grow-' + item.id)?.focus({ preventScroll: true })
+        if (!stage.matches(':focus-within')) stage.focus({ preventScroll: true })
+      }
+    } catch {
+      if (signal.aborted || !stage.isConnected) return
+      if (card.hidden) return waiting()
+      stage.dataset.preview = 'error'
+      action.textContent = '加载失败，重试'
+      action.setAttribute('aria-label', item.name + '预览加载失败，重试')
+      if (!action.isConnected) stage.replaceChildren(action)
+    } finally {
+      stage.removeAttribute('aria-busy')
+    }
   }
+  for (const stage of root.querySelectorAll('[data-preview="idle"]')) observer.observe(stage)
+  root.addEventListener(
+    'focusin',
+    (event) => {
+      load(event.target.closest('[data-demo]')?.querySelector('[data-preview]'))
+    },
+    { signal }
+  )
+  root.addEventListener(
+    'click',
+    (event) => {
+      const action = event.target.closest('[data-load-preview]')
+      if (action) load(action.closest('[data-preview]'), true)
+    },
+    { signal }
+  )
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+}
+
+export function bindDemos(root, signal) {
+  for (const mount of root.querySelectorAll('[data-sample]')) bindSample(mount, signal)
   bindFilters(root, signal)
+  if (root.querySelector('#collection')) watchPreviews(root, signal)
   const range = root.querySelector('[data-audio] grow-slider')
   range?.addEventListener('input', () => (range.nextElementSibling.textContent = range.value))
   const email = root.querySelector('grow-input[type=email]')

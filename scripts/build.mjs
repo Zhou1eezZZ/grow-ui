@@ -8,6 +8,8 @@ import { tokenSheet } from '../src/palette.js'
 import { exportNative } from './native.mjs'
 import { buildIcons } from './icons.mjs'
 import { optimize } from './optimize.mjs'
+import { buildModules } from './esm.mjs'
+import { describeElements } from './element-manifest.mjs'
 
 const libraryOnly = process.argv.includes('--library')
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
@@ -92,11 +94,21 @@ const groups = {
 }
 for (const [group, names] of Object.entries(groups))
   await write('dist/' + group + '.d.ts', 'export { ' + names + " } from './grow-ui.js'\n")
+const records = await buildModules({
+  map,
+  lazy,
+  manifest,
+  all: exportsOf(['index', 'bloom', 'symbols', 'colors', ...optional])
+})
+await describeElements(records)
 if (libraryOnly) await buildIcons({ ui: true })
 if (!libraryOnly) {
   await mkdir('public', { recursive: true })
   await buildIcons({ ui: true, website: true, archive: !fast })
-  await cp('dist', 'public', { recursive: true })
+  await cp('dist', 'public', {
+    recursive: true,
+    filter: (file) => !['dist/esm', 'dist/react-types.d.ts'].includes(file.replaceAll('\\', '/'))
+  })
   await cp('site/assets', 'public/assets', { recursive: true })
   await mkdir('public/examples', { recursive: true })
   const registry = []
@@ -121,7 +133,7 @@ if (!libraryOnly) {
     // Keep these small example modules readable and load each group on demand.
     const name = 'site/' + key + '.js'
     const { default: examples } = await import('../' + name)
-    for (const { id, en, name: label, keywords, html, setup } of examples) {
+    for (const { id, en, name: label, keywords, description, html, setup } of examples) {
       if (map['grow-' + id] !== key || registry.some((item) => item.id === id))
         throw Error('Demo tag mismatch: ' + id)
       registry.push({
@@ -129,6 +141,7 @@ if (!libraryOnly) {
         en,
         name: label,
         keywords,
+        description,
         group: extensions[key][1],
         module: key,
         imports: importsFor(key, html, setup)
@@ -177,6 +190,7 @@ if (!libraryOnly) {
   // Markdown files are reviewed sources, never user queries.
   const docs = [
     ['start', '快速开始', 'docs/start.md'],
+    ['delivery', '按需引入与类型', 'docs/delivery.md'],
     ['api', '接口手册', 'docs/api.md'],
     ['colors', '主题与颜色变量', 'docs/colors.md'],
     ['icon-api', 'Grow Icons 接入', 'icons/README.md'],

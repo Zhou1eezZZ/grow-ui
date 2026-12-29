@@ -726,10 +726,11 @@ export class GrowChatBubble extends Component {
 reflect(GrowChatBubble, ['name', 'status', 'time', 'position'], ['mine', 'disabled', 'animated'])
 define('grow-chat-bubble', GrowChatBubble)
 
-const typingObserver = new IntersectionObserver((entries) => {
+let typingObserver
+function typingVisibility(entries) {
   for (const { target, isIntersecting } of entries)
     target.shadowRoot.querySelector('[part=dots]').toggleAttribute('data-idle', !isIntersecting)
-})
+}
 export class GrowTyping extends Component {
   static observedAttributes = ['label', 'aria-label', 'dots']
   constructor() {
@@ -753,6 +754,7 @@ export class GrowTyping extends Component {
   }
   connectedCallback() {
     super.connectedCallback()
+    typingObserver ??= new IntersectionObserver(typingVisibility)
     typingObserver.observe(this)
   }
   disconnectedCallback() {

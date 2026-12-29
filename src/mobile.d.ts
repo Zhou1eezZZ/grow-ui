@@ -1,3 +1,5 @@
+import type { EventElement as MobileElement } from './events.js'
+
 /** Optional touch, gallery and list components. No framework types required. */
 export type GrowRequestResult = { error?: string; done?: boolean }
 export type GrowRequestDetail = {
@@ -7,39 +9,6 @@ export type GrowRequestDetail = {
 }
 export type GrowActionDetail = { value: string; index: number; item: HTMLElement }
 export type GrowPlacement = 'bottom' | 'left' | 'right'
-
-declare class MobileElement<E> extends HTMLElement {
-  addEventListener<K extends keyof E & string>(
-    type: K,
-    listener: (this: this, event: E[K]) => void,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  addEventListener<K extends keyof HTMLElementEventMap>(
-    type: K,
-    listener: (this: this, event: HTMLElementEventMap[K]) => void,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  addEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  removeEventListener<K extends keyof E & string>(
-    type: K,
-    listener: (this: this, event: E[K]) => void,
-    options?: boolean | EventListenerOptions
-  ): void
-  removeEventListener<K extends keyof HTMLElementEventMap>(
-    type: K,
-    listener: (this: this, event: HTMLElementEventMap[K]) => void,
-    options?: boolean | EventListenerOptions
-  ): void
-  removeEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions
-  ): void
-}
 
 export declare class GrowCarousel extends MobileElement<{
   change: CustomEvent<{ index: number; source: 'manual' | 'autoplay' }>

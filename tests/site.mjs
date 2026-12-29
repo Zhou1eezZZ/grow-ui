@@ -26,7 +26,7 @@ export async function testSite(page, base) {
     const { entries } = await import('./catalog.js')
     return [entries.length, entries.filter((item) => item.group === '表单').length]
   })
-  assert.ok(counts[0] >= 80)
+  assert.ok(counts[0] >= 110)
   assert.equal(await page.locator('[data-demo]').count(), counts[0])
   await page.locator('[data-filter="表单"]').click()
   assert.equal(await page.locator('[data-demo]:visible').count(), counts[1])

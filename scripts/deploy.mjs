@@ -30,6 +30,7 @@ const nameList = new Set([
   'themes.css',
   'scenes.js',
   'manifest.json',
+  'custom-elements.json',
   'registry.js'
 ])
 
@@ -46,6 +47,8 @@ execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/size.mjs'], { stdio: 'inherit' })
 
 const catalog = await collect()
+const registry = JSON.parse(readFileSync('public/manifest.json', 'utf8')).modules
+for (const tag of Object.keys(registry)) nameList.add('register/' + tag.slice(5) + '.js')
 for (const { name } of catalog) {
   for (const folder of ['data', 'register']) nameList.add('icons/' + folder + '/' + name + '.js')
   nameList.add('icons/svg/' + name + '.svg')
@@ -87,11 +90,12 @@ const dirs = new Set([
   'icons/svg',
   'icons/data',
   'icons/register',
+  'register',
   'icons/groups'
 ])
 // Batch the validated icon paths. Thousands of per-file git child processes
 // are unnecessary for a set of small independent SVG and ES modules.
-const iconFiles = [...nameList].filter((name) => name.startsWith('icons/'))
+const iconFiles = [...nameList].filter((name) => name.startsWith('icons/') || name.startsWith('register/'))
 const iconHashes = execFileSync('git', ['hash-object', '-w', '--stdin-paths'], {
   encoding: 'utf8',
   input: iconFiles.map((f) => 'public/' + f + '\n').join('')
@@ -121,8 +125,10 @@ function makeTree(dir = '') {
       if (
         frozen &&
         (file === 'tokens.json' ||
+          file === 'custom-elements.json' ||
           file.startsWith('native/') ||
           file === 'icons/motion.js' ||
+          file.startsWith('register/') ||
           packages.some((name) => name + '.js' === file || name + '.d.ts' === file) ||
           file === 'events.d.ts' ||
           file === 'tokens.css')

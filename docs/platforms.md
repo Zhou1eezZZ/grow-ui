@@ -59,7 +59,7 @@
 
 ### React DOM 19
 
-[React 19](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements) 在客户端优先写入元素已有的同名 JS 属性。先导入组件模块，再挂载应用，确保 `checked` 已定义。以下为 JavaScript JSX。React 19 的 TSX 项目可以将 [JSX 标签声明](../examples/frameworks/react-elements.d.ts) 放入项目的 `src` 目录，使用[带类型的级联表单](../examples/frameworks/RegionForm.tsx)。声明遵循 [React 的 JSX 类型扩展规则](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#the-jsx-namespace-in-typescript)，从组件库的 DOM 类型取得标签、引用与可写属性。它只在编译期间生效，实际注册由客户端选择的入口负责。
+[React 19](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements) 在客户端优先写入元素已有的同名 JS 属性。先导入组件模块，再挂载应用，确保 `checked` 已定义。以下为 JavaScript JSX。使用 React 19 的 TSX 项目在入口写 `import type {} from 'grow-ui/react-types'`，声明随包提供，不增加运行时代码。可参考[带类型的级联表单](../examples/frameworks/RegionForm.tsx)。声明遵循 [React 的 JSX 类型扩展规则](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#the-jsx-namespace-in-typescript)，从组件库的 DOM 类型取得标签、引用与可写属性。它只在编译期间生效，实际注册由客户端选择的入口负责。
 
 ```jsx
 import { useState } from 'react'
@@ -138,7 +138,7 @@ Svelte 的静态检查无法看到 `grow-button` 内部的原生按钮。下面�
 ## 服务端渲染与延迟加载
 
 1. 服务端只输出标签、可序列化的初始特性和插槽内容。React 19 会省略值为 `false` 的特性以及对象和函数。客户端用同一初始值接管页面。
-2. 在浏览器入口加载注册模块，避免在缺少 DOM 的服务端执行组件代码。使用异步分包时，可在客户端挂载流程中执行下列代码，再进行命令式属性赋值。[whenDefined](https://developer.mozilla.org/zh-CN/docs/Web/API/CustomElementRegistry/whenDefined) 只等待标签定义完成。
+2. 0.5 起工程入口可在无 DOM 的 Node 环境中导入，实际注册和控件实例化仍在浏览器完成。服务端先输出标签和可序列化属性，客户端注册后由 React 接管。使用异步分包时，可在客户端挂载流程中执行下列代码，再进行命令式属性赋值。[whenDefined](https://developer.mozilla.org/zh-CN/docs/Web/API/CustomElementRegistry/whenDefined) 只等待标签定义完成。
 3. 给首屏控件预留空间。模块加载失败时为关键操作提供可用的替代入口，避免让用户一直等一个不可点击的标签。
 
 ```js

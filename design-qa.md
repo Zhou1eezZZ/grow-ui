@@ -1,5 +1,22 @@
 # grow-ui 设计与交互验收
 
+## 0.5.0 · 按需引入与真实项目接入
+
+[![日期选择器的 TSX 导入与严格类型示例](./docs/assets/v05-tsx.png)](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)
+
+[工程接入](./docs/delivery.md) · [React 19 TSX 示例](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx) · [总览](https://zhou1eezzz.github.io/grow-ui/#components)
+
+| 原有问题 | 现在怎样验证 |
+| --- | --- |
+| 两个入口使用不同的同名类 | [分发回归](./tests/distribution.mjs)组合浏览器分组、整包和标准 ESM 入口，逐项核对导出、页面实际元素和可构造性 |
+| 单个标签顺带注册整组 | 114 个标签分别在空白环境中加载，核对注册清单。工程入口、浏览器单文件入口都测，并用安装归档核对步进器不包含月历和评分 |
+| 复制 JSX 后迁移到 TypeScript 需要手动配置 | 保留原来的 JSX，另生成 110 份 TSX。使用 React 19 类型和 TypeScript 5.9 严格编译，包括空值检查和可选属性检查，另验收 13 个反例。Chrome、WebKit、Firefox 各挂载 110 份 |
+| 无 DOM 直接导入会报错 | 从安装包导入全部公开模块及逐个标签。使用 [Vite 生产构建](./examples/frameworks/delivery.mjs)运行 React 服务端输出、客户端接管、修改数量和选择闰日 |
+| 组件总览一次加载所有示例 | 1240 × 870 初次打开仅加载 15 个脚本，约 130 KiB gzip。验证慢速触屏、返回、搜索、单项命中、失败重试和旧请求退场，保留 150 KiB 上限 |
+| 设计改变缺少长期依据 | 将两层「生长」写入[设计指南](./docs/design/README.md)，补充观察与验证记录、速度连续性、减弱动态和中断的验收规则 |
+
+**复测**　在独立目录使用锁文件安装。运行 `npm test`、`npm run size`、`npm run test:package`，再按照[框架说明](./examples/frameworks/README.md)运行 TSX、Vite、跨框架和图标用例。自动检查在 [PR 工作流](./.github/workflows/check.yml) 中配置，不执行发布。
+
 ## 0.4.0 · Grow Icons 0.1.0
 
 [打开图标中心](https://zhou1eezzz.github.io/grow-ui/#icons) · [按需引入](./icons/README.md) · [8 枚真实图标的动效预览](./docs/assets/icons-motion.gif) · [语义动作设计](./docs/icon-motion.md)

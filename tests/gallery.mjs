@@ -6,14 +6,19 @@ export async function testGallery(page, base) {
   const input = page.locator('#findControl input')
   await input.waitFor()
   const registry = await page.evaluate(async () => {
-    const { entries } = await import('./catalog.js')
+    const { entries, hydrate } = await import('./catalog.js')
+    // Audit every reference and element, including examples below the fold.
+    await hydrate(entries)
+    await document.fonts.ready
     const manifest = await (await fetch('./manifest.json')).json()
     const index = await (await fetch('./reading/index.json')).json()
     const errors = []
+    const heights = new Map()
     for (const item of entries) {
       const el = document.querySelector('[data-demo="' + item.id + '"]')
       if (!el || !customElements.get('grow-' + item.id)) errors.push(item.id + ' missing')
-      if (item.module) {
+      if (item.module && el) {
+        heights.set(el, el.getBoundingClientRect().height)
         if (!index.some((doc) => doc.slug === item.module && doc.headings.some(([id]) => id === item.id)))
           errors.push(item.id + ' missing section')
         if (manifest.modules['grow-' + item.id] !== item.module) errors.push(item.id + ' wrong bundle')
@@ -21,6 +26,17 @@ export async function testGallery(page, base) {
       const [slug, key] = item.guide.split('/')
       if (!index.some((doc) => doc.slug === slug && (!key || doc.headings.some(([k]) => k === key))))
         errors.push(item.id + ' missing guide')
+    }
+    // Traverse every actual lazy mount after preloading the example modules.
+    for (const [card] of heights) {
+      if (card.querySelector('[data-sample]')) continue
+      card.scrollIntoView({ block: 'center', behavior: 'instant' })
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }
+    for (const [card, height] of heights) {
+      if (!card.querySelector('[data-sample]')) errors.push(card.dataset.demo + ' missing preview')
+      if (Math.abs(card.getBoundingClientRect().height - height) > 2)
+        errors.push(card.dataset.demo + ' shifted after mounting')
     }
     return { errors, count: entries.length }
   })

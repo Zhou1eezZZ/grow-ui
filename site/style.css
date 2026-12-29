@@ -106,6 +106,7 @@ header[data-sync-tint] {
   height: 100%;
 }
 #bar [data-logo] {
+  flex: none;
   font-size: 26px;
   --gap: 6px;
 }
@@ -134,6 +135,7 @@ footer grow-stack [data-wordmark],
 footer grow-stack [data-wordmark] span {
   color: var(--grow-fg);
   font: 665 1em/1.2 var(--brand-font);
+  white-space: nowrap;
   letter-spacing: -0.046em;
 }
 [data-logo] [data-wordmark] {

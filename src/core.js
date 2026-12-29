@@ -9,8 +9,12 @@ export function ensureTokens() {
 }
 
 export function define(name, component) {
+  if (!globalThis.customElements) return component
   ensureTokens()
-  if (!customElements.get(name)) customElements.define(name, component)
+  const registered = customElements.get(name)
+  if (registered) return registered
+  customElements.define(name, component)
+  return component
 }
 
 // Only static component templates belong here. Dynamic content uses textContent and slots.

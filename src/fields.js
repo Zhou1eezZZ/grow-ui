@@ -426,11 +426,7 @@ export class GrowSlider extends Field {
 }
 
 // String properties mirror the small declarative API without reparsing HTML.
-for (const [Type, names] of [
-  [Field, ['label', 'name']],
-  [GrowInput, ['hint', 'error', 'placeholder', 'autocomplete', ...bounds]],
-  [GrowSlider, bounds]
-]) {
+function reflect(Type, names) {
   for (const name of names)
     Object.defineProperty(Type.prototype, name, {
       configurable: true,
@@ -442,6 +438,10 @@ for (const [Type, names] of [
       }
     })
 }
+
+reflect(Field, ['label', 'name'])
+reflect(GrowInput, ['hint', 'error', 'placeholder', 'autocomplete', ...bounds])
+reflect(GrowSlider, bounds)
 
 define('grow-input', GrowInput)
 define('grow-switch', GrowSwitch)

@@ -25,6 +25,13 @@
 - `npm run build:icons` 单独输出 `icons/dist`。根目录 `npm run build` 会生成两个可独立安装的归档和网站预览分块。搜索索引、原生代码生成器和预览图只用于官网或文档。更新发布版本时，请同步 README、快速开始、接口与变更记录中的链接。运行 `node scripts/deploy.mjs --dry-run` 可以对比发布树，不会推送。
 - `npm run test:package` 在两个独立空目录中安装归档，为单枚 JS 数据、静态 SVG、Web 注册和声明文件检查路径与体积。框架验证使用 `npm --prefix examples/frameworks run test:icons`。原生验证可运行 `GROW_BROWSERS=chromium,webkit,firefox node scripts/check-native-icons.mjs`，有 SDK 时设置 `GROW_IOS=1`、`ANDROID_JAR` 和 `KOTLINC`。用 Chrome 和 ffmpeg 运行 `node scripts/record-icons.mjs` 可重录文档动图。
 
+## 交付约定
+
+- 组件源码中的 `define('grow-name', GrowName)` 必须是独立顶层语句。新分组同步 `scripts/modules.mjs` 与 `package.json` 公开入口。组件之间的标签依赖登记到 `scripts/entries.mjs`。单组件工厂中只有类与自身属性声明可标注纯函数。注册和自动扫描保留副作用。
+- `scripts/esm.mjs` 生成保留依赖关系的 ESM 与单标签的浏览器脚本。工程归档排除官网浏览器包。类型声明、可选 React 类型和组件清单必须通过实际消费项目检查。单个控件在全新页面构造，防止其他测试提前注册依赖。
+- 提交前确认 `npm --prefix examples/frameworks run test:tsx` 和 `npm --prefix examples/frameworks run test:delivery` 通过。CI 在拉取请求和手动触发时运行独立浏览器检查，不包含发布权限。发布前另在本机复查触屏、原生导出和减弱动态。
+- 每个阶段用 Git 标签记录 API 和已知边界。发新版后检查原有归档摘要。公开授权和 npm 注册表发布由维护者单独决定。
+
 ## 检查与发布
 
 1. 在干净工作区运行 `npm ci`、`npm test`、`npm run size`。发布前在 Chrome、Firefox、WebKit 分别跑浏览器用例，选择需要的框架与原生样例复测。发布归档只包含 README、包信息、原始参数和分发目录。

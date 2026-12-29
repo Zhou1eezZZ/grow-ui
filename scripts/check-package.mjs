@@ -6,7 +6,9 @@ import { mkdtemp, realpath, readFile, readdir, writeFile, rm } from 'node:fs/pro
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
-import { core, extensions } from './modules.mjs'
+import { publicEntries as entries, componentName } from './entries.mjs'
+import { build } from 'esbuild'
+import { gzipSync } from 'node:zlib'
 
 const manifest = JSON.parse(await readFile('public/manifest.json', 'utf8'))
 const archive = resolve('public/grow-ui-' + manifest.version + '.tgz')
@@ -22,26 +24,48 @@ try {
   const folders = await readdir(path)
   assert.deepEqual(folders.sort(), ['README.md', 'dist', 'package.json', 'tokens.json'])
   const files = await readdir(join(path, 'dist'), { recursive: true })
-  for (const file of files)
+  for (const file of files) {
     assert.match(
-      file,
-      /^(?:[a-z-]+(?:\.js|\.d\.ts)|tokens\.css|icons(?:[/\\]motion\.js)?|native(?:[/\\](?:GrowTokens\.(?:swift|kt)|grow_tokens\.dart))?)$/
+      file.replaceAll('\\', '/'),
+      /^(?:[a-z-]+\.d\.ts|custom-elements\.json|tokens\.css|esm(?:\/(?:lib|icons|icons\/paths|register))?(?:\/[a-z-]+(?:\.d\.ts|\.js))?|icons(?:\/motion\.js)?|native(?:\/(?:GrowTokens\.(swift|kt)|grow_tokens\.dart))?)$/
     )
-  const entries = ['all', 'bloom', 'colors', 'symbols', 'auto', ...core, ...Object.keys(extensions)]
+  }
+  const schemas = JSON.parse(await readFile(join(path, info.customElements), 'utf8'))
+  assert.equal(schemas.modules.length, Object.keys(manifest.modules).length)
+  assert.ok(files.includes('react-types.d.ts'))
   const consumer = createRequire(join(tmp, 'demo.mts'))
   const source = []
   for (const name of entries) {
-    assert.equal(consumer.resolve('grow-ui/' + name), join(path, 'dist', name + '.js'))
+    assert.equal(consumer.resolve('grow-ui/' + name), join(path, 'dist/esm', name + '.js'))
     assert.ok(files.includes(name + '.d.ts'), name)
     source.push("import 'grow-ui/" + name + "'")
   }
-  assert.equal(consumer.resolve('grow-ui'), join(path, 'dist/grow-ui.js'))
+  assert.equal(consumer.resolve('grow-ui'), join(path, 'dist/esm/index.js'))
   const tags = Object.keys(manifest.modules)
-  tags.forEach((tag, i) =>
+  for (const [i, tag] of tags.entries()) {
+    const name = tag.slice(5),
+      id = 'grow-ui/register/' + name
+    assert.equal(consumer.resolve(id), join(path, 'dist/esm/register/' + name + '.js'))
+    source.push('import type { ' + componentName(tag) + ' as E' + i + " } from '" + id + "'")
     source.push(
       'const element' + i + ": HTMLElementTagNameMap['" + tag + "'] = document.createElement('" + tag + "')"
     )
+    source.push('const typed' + i + ': E' + i + ' = element' + i)
+  }
+  assert.throws(() => consumer.resolve('grow-ui/icons/motion'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
+  const importLines = tags.map((t) => "import 'grow-ui/register/" + t.slice(5) + "'")
+  const ssr = entries.map((e) => "import 'grow-ui/" + e + "'")
+  await writeFile(
+    join(tmp, 'server.mjs'),
+    [
+      "import 'grow-ui'",
+      ...ssr,
+      ...importLines,
+      "import * as all from 'grow-ui/all'",
+      "if (typeof document!=='undefined'||typeof all.createPalette!=='function'||!all.createPalette('#107461').dark)throw Error('Unexpected browser dependency')"
+    ].join('\n')
   )
+  run(process.execPath, ['server.mjs'])
   source.push(await readFile('tests/consumer.mts', 'utf8'))
   await writeFile(join(tmp, 'demo.mts'), source.join('\n'))
   for (const [format, resolution] of [
@@ -61,6 +85,43 @@ try {
       'ES2022,DOM',
       'demo.mts'
     ])
+  }
+  const baskets = [
+    [['register/button'], 3584],
+    [['register/stepper'], 6200],
+    [['register/date-picker'], 16500],
+    [['forms', 'pickers'], 30720],
+    [['.', 'commerce', 'forms', 'choices', 'social', 'feedback'], 64512],
+    [['.', 'commerce', 'forms', 'pickers', 'choices', 'social', 'feedback'], 70656]
+  ]
+  for (const [group, budget] of baskets) {
+    const imports = group.map((g) => "import 'grow-ui" + (g === '.' ? '' : '/' + g) + "'").join('\n')
+    const result = await build({
+      stdin: { contents: imports, resolveDir: tmp },
+      bundle: true,
+      format: 'esm',
+      target: 'es2022',
+      outdir: join(tmp, 'out'),
+      splitting: true,
+      minify: true,
+      write: false,
+      legalComments: 'none',
+      charset: 'utf8',
+      metafile: true
+    })
+    const entry = result.outputFiles.find((o) => o.path.endsWith('stdin.js'))
+    assert.ok(entry.text.includes('customElements.define'), 'Registration removed for ' + group)
+    assert.equal(
+      Object.values(result.metafile.outputs)
+        .filter((f) => f.entryPoint === '<stdin>')[0]
+        .imports.filter((i) => i.kind !== 'dynamic-import').length,
+      0
+    )
+    const size = gzipSync(entry.contents, { level: 9 }).length
+    if (group[0] === 'register/stepper')
+      assert.doesNotMatch(entry.text, /grow-calendar|grow-file-picker|grow-date-picker|grow-rating/)
+    assert.ok(size <= budget, group.join(' + ') + ' exceeds ' + budget + ' B')
+    console.log(group.join(' + '), size, 'B gzip /', budget, 'B')
   }
   console.log(
     info.version +

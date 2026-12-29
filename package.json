@@ -1,6 +1,6 @@
 {
   "name": "grow-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "会生长的 UI · 轻量、自然的 Web Components",
   "type": "module",
   "license": "UNLICENSED",
@@ -9,20 +9,159 @@
     "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git"
   },
   "homepage": "https://zhou1eezzz.github.io/grow-ui/",
-  "main": "./dist/grow-ui.js",
-  "module": "./dist/grow-ui.js",
+  "main": "./dist/esm/index.js",
+  "module": "./dist/esm/index.js",
   "types": "./dist/grow-ui.d.ts",
   "exports": {
     ".": {
       "types": "./dist/grow-ui.d.ts",
-      "default": "./dist/grow-ui.js"
+      "default": "./dist/esm/index.js"
     },
+    "./all": {
+      "types": "./dist/all.d.ts",
+      "default": "./dist/esm/all.js"
+    },
+    "./auto": {
+      "types": "./dist/auto.d.ts",
+      "default": "./dist/esm/auto.js"
+    },
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "default": "./dist/esm/button.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/esm/theme.js"
+    },
+    "./fields": {
+      "types": "./dist/fields.d.ts",
+      "default": "./dist/esm/fields.js"
+    },
+    "./segmented": {
+      "types": "./dist/segmented.d.ts",
+      "default": "./dist/esm/segmented.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/esm/layout.js"
+    },
+    "./overlays": {
+      "types": "./dist/overlays.d.ts",
+      "default": "./dist/esm/overlays.js"
+    },
+    "./icon": {
+      "types": "./dist/icon.d.ts",
+      "default": "./dist/esm/icon.js"
+    },
+    "./code": {
+      "types": "./dist/code.d.ts",
+      "default": "./dist/esm/code.js"
+    },
+    "./bloom": {
+      "types": "./dist/bloom.d.ts",
+      "default": "./dist/esm/bloom.js"
+    },
+    "./symbols": {
+      "types": "./dist/symbols.d.ts",
+      "default": "./dist/esm/symbols.js"
+    },
+    "./colors": {
+      "types": "./dist/colors.d.ts",
+      "default": "./dist/esm/colors.js"
+    },
+    "./choices": {
+      "types": "./dist/choices.d.ts",
+      "default": "./dist/esm/choices.js"
+    },
+    "./forms": {
+      "types": "./dist/forms.d.ts",
+      "default": "./dist/esm/forms.js"
+    },
+    "./pickers": {
+      "types": "./dist/pickers.d.ts",
+      "default": "./dist/esm/pickers.js"
+    },
+    "./flyouts": {
+      "types": "./dist/flyouts.d.ts",
+      "default": "./dist/esm/flyouts.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "default": "./dist/esm/feedback.js"
+    },
+    "./reading": {
+      "types": "./dist/reading.d.ts",
+      "default": "./dist/esm/reading.js"
+    },
+    "./lists": {
+      "types": "./dist/lists.d.ts",
+      "default": "./dist/esm/lists.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/esm/navigation.js"
+    },
+    "./mobile": {
+      "types": "./dist/mobile.d.ts",
+      "default": "./dist/esm/mobile.js"
+    },
+    "./appbar": {
+      "types": "./dist/appbar.d.ts",
+      "default": "./dist/esm/appbar.js"
+    },
+    "./commerce": {
+      "types": "./dist/commerce.d.ts",
+      "default": "./dist/esm/commerce.js"
+    },
+    "./social": {
+      "types": "./dist/social.d.ts",
+      "default": "./dist/esm/social.js"
+    },
+    "./reactions": {
+      "types": "./dist/reactions.d.ts",
+      "default": "./dist/esm/reactions.js"
+    },
+    "./canvas": {
+      "types": "./dist/canvas.d.ts",
+      "default": "./dist/esm/canvas.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "default": "./dist/esm/media.js"
+    },
+    "./data": {
+      "types": "./dist/data.d.ts",
+      "default": "./dist/esm/data.js"
+    },
+    "./light": {
+      "types": "./dist/light.d.ts",
+      "default": "./dist/esm/light.js"
+    },
+    "./effects": {
+      "types": "./dist/effects.d.ts",
+      "default": "./dist/esm/effects.js"
+    },
+    "./register/*": {
+      "types": "./dist/esm/register/*.d.ts",
+      "default": "./dist/esm/register/*.js"
+    },
+    "./react-types": {
+      "types": "./dist/react-types.d.ts"
+    },
+    "./events": {
+      "types": "./dist/events.d.ts"
+    },
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./tokens.json",
-    "./tokens.css": "./dist/tokens.css",
-    "./*": "./dist/*.js"
+    "./tokens.css": "./dist/tokens.css"
   },
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/*.d.ts",
+    "dist/native",
+    "dist/tokens.css",
+    "dist/icons/motion.js",
+    "dist/custom-elements.json",
     "tokens.json",
     "README.md"
   ],
@@ -42,6 +181,16 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "marked": "18.4.4",
-    "playwright": "1.66.1"
-  }
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
+  },
+  "sideEffects": [
+    "./src/*.js",
+    "./dist/esm/*.js",
+    "./dist/esm/register/*.js",
+    "./dist/esm/lib/icon.js",
+    "./dist/esm/lib/symbols.js",
+    "./dist/tokens.css"
+  ],
+  "customElements": "./dist/custom-elements.json"
 }

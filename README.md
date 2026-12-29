@@ -1,6 +1,6 @@
 # grow-ui
 
-**会生长的 UI 组件库。** 用一个标签表达一次操作。交互有来处，切换能打断，关闭动画后仍然读得懂。
+**会生长的 UI 组件库。** grow 有两层含义。我们持续从枯白啃设计的公开作品和文章中吸收新观察，把验证过的做法写进指南。动作也从真实的接触、施力、惯性和阻尼出发，让手指随时能接住运动中的物体。
 
 [官网](https://zhou1eezzz.github.io/grow-ui/) · [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
 
@@ -9,6 +9,8 @@
 [浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
 
 ## 近期更新
+
+- v0.5.0 发布独立浏览器文件和共享模块的工程包。支持 114 个单标签入口、可选 React 19 TSX 声明、编辑器清单和 Node 导入。示例见[日期选择器 TSX](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)，详见[按需接入](./docs/delivery.md)。
 
 - v0.4.0 配套发布独立的 [Grow Icons 0.1.0](https://zhou1eezzz.github.io/grow-ui/#icons)。504 枚图标覆盖 19 个分类，配有 102 种语义动作。导航栏选择「图标」进入检索、调节笔画与边角、双色预览、复制代码和 SVG 下载。
 
@@ -44,7 +46,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.5.0.tgz
 ```
 
 ```js
@@ -65,14 +67,14 @@ import { applyPalette } from 'grow-ui/colors'
 applyPalette('#6854df')
 ```
 
-只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。播放图标动效时还需保留同级 `icons/motion.js`。
+单独注册按钮使用 `import 'grow-ui/register/button'`，原来 `grow-ui/button` 的引入方式继续可用。服务端可导入 ESM 并输出带初值的标签，实际交互由客户端接管。使用 React 19 和 TypeScript 时添加 `import type {} from 'grow-ui/react-types'`。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。播放图标动效时还需保留同级 `icons/motion.js`。
 
 ## 单独使用 Grow Icons
 
 [![Grow Icons 图标中心，按中文或英文查找图标，切换笔宽、边角和双色](./docs/assets/icons.png)](https://zhou1eezzz.github.io/grow-ui/#icons)
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.1.tgz
 ```
 
 ```js
@@ -85,7 +87,7 @@ import 'grow-icons/register/cart'
 
 只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
 
-## v0.4.0 的组件
+## v0.5.0 的组件
 
 114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 

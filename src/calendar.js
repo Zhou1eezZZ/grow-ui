@@ -696,6 +696,6 @@ reflect(CalendarControl, ['min', 'max', 'step', 'locale'])
 
 // The two independently bundled entries may load in either order. Reuse the
 // class already registered in this window so instanceof and the tag agree.
-export const GrowCalendar = customElements.get(calendarTag) ?? CalendarControl
+export const GrowCalendar = globalThis.customElements?.get(calendarTag) ?? CalendarControl
 
 export { day, iso }

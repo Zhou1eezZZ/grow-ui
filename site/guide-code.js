@@ -16,7 +16,9 @@ export const languages = [
     '在 Android 页面中嵌入组件，需要联网权限和支持 Web Components 的 WebView。'
   ]
 ]
-const option = (key) => languages.find(([id]) => key === id)
+const typedReact = ['tsx', 'TSX', 'tsx', 'React 19 · TSX', '示例已引入随包声明，项目需安装 @types/react 19。']
+const option = (key) => (key === 'tsx' ? typedReact : languages.find(([id]) => key === id))
+const platform = (key) => (key === 'tsx' ? 'react' : key)
 const componentName = (id) =>
   'Grow' +
   id
@@ -63,16 +65,20 @@ export function mountExamples(parent, id, html, signal) {
   const el = parent.querySelector('[data-usage]')
   const query = new URLSearchParams(location.hash.split('?')[1])
   const initial = option(query.get('lang'))?.[0] || preferred
-  el.innerHTML = `<grow-segmented data-tech-tabs label="使用示例的技术栈" value="${initial}">
+  el.innerHTML = `<grow-segmented data-tech-tabs label="使用示例的技术栈" value="${platform(initial)}">
   ${languages.map(([k, name]) => `<grow-option value="${k}">${name}</grow-option>`).join('')}
  </grow-segmented>
  <grow-stack data-tech-select row spread gap="10">
    <span>技术栈</span>
-   <grow-select aria-label="使用示例的技术栈" value="${initial}">
+   <grow-select aria-label="使用示例的技术栈" value="${platform(initial)}">
     ${languages.map(([k, name]) => `<option value="${k}">${name}</option>`).join('')}
    </grow-select>
  </grow-stack>
  <grow-stack row spread wrap gap="10" data-tech-details>
+  <grow-segmented data-react-format label="React 代码格式" value="jsx" hidden>
+    <grow-option value="jsx">JSX</grow-option>
+    <grow-option value="tsx">TSX</grow-option>
+  </grow-segmented>
   <span data-tech-about></span>
   <grow-button variant="link" href="#snippets">接入说明 ${icon('arrow', 14)}</grow-button>
  </grow-stack>
@@ -86,6 +92,7 @@ export function mountExamples(parent, id, html, signal) {
  </grow-stack>`
   const tabs = el.querySelector('[data-tech-tabs]')
   const select = el.querySelector('grow-select')
+  const format = el.querySelector('[data-react-format]')
   const view = el.querySelector('[data-example-code]')
   const download = el.querySelector('[data-snippet-download]')
   const cache = new Map()
@@ -97,8 +104,11 @@ export function mountExamples(parent, id, html, signal) {
     const [, name, ext, label, hint] = option(key)
     if (!cache.has(key)) cache.set(key, sourceFor(html, id, key))
     const source = cache.get(key)
-    if (tabs.value !== key) tabs.value = key
-    if (select.value !== key) select.value = key
+    const lang = platform(key)
+    if (tabs.value !== lang) tabs.value = lang
+    if (select.value !== lang) select.value = lang
+    format.hidden = lang !== 'react'
+    if (!format.hidden) format.value = key === 'tsx' ? 'tsx' : 'jsx'
     el.dataset.currentLang = key
     el.querySelector('[data-tech-about]').innerHTML = `<b>${esc(label)}</b> ${esc(hint)}`
     view.setAttribute('language', name)
@@ -122,8 +132,13 @@ export function mountExamples(parent, id, html, signal) {
       window.history.replaceState(window.history.state, '', hash + '?' + query)
     }
   }
-  tabs.addEventListener('change', (e) => choose(e.currentTarget.value, true))
-  select.addEventListener('change', (e) => choose(e.currentTarget.value, true))
+  const changePlatform = (e) => {
+    const lang = e.currentTarget.value
+    choose(lang === 'react' && format.value === 'tsx' ? 'tsx' : lang, true)
+  }
+  tabs.addEventListener('change', changePlatform)
+  select.addEventListener('change', changePlatform)
+  format.addEventListener('change', () => choose(format.value === 'tsx' ? 'tsx' : 'react', true))
   choose(initial)
   signal.addEventListener('abort', revoke, { once: true })
 }

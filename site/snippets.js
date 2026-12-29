@@ -67,6 +67,8 @@ function setupScript(body, id) {
   return { script, disposer }
 }
 function read(html, id, lang) {
+  const typed = lang === 'tsx'
+  if (typed) lang = 'react'
   const template = document.createElement('template')
   template.innerHTML = html
   let fragment = template.content
@@ -105,7 +107,7 @@ function read(html, id, lang) {
         if (key === 'value' && name === 'grow-select') prop = 'values'
         const label = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase()) + 'Data'
         const field = data.some((x) => x.label === label) ? label + data.length : label
-        data.push({ label: field, json })
+        data.push({ label: field, json, name, prop })
         props.push(lang === 'vue' ? ':' + prop + '.prop="' + field + '"' : prop + '={' + field + '}')
         continue
       }
@@ -117,6 +119,10 @@ function read(html, id, lang) {
         continue
       }
       if (lang === 'react' && !name.startsWith('grow-')) prop = domNames[key] ?? key
+      if (typed && !name.startsWith('grow-') && ['minLength', 'maxLength', 'tabIndex'].includes(prop)) {
+        props.push(prop + '={' + Number(value) + '}')
+        continue
+      }
       let text = escapeAttr(value)
       if (lang === 'svelte' || lang === 'angular') text = escapeTemplate(text)
       props.push(prop + '="' + text + '"')
@@ -126,12 +132,39 @@ function read(html, id, lang) {
     return open + '>' + [...node.childNodes].map(element).join('') + '</' + name + '>'
   }
   const markup = trimBlock([...fragment.childNodes].map(element).join(''))
+  // HTML and native WebViews use the independent browser files. Frameworks
+  // can import exactly the tags used by the template or its dynamic rows.
+  for (const [path, names] of imports) {
+    if (!names) imports.delete(path)
+    else if (path === 'grow-ui' && names.trim() === '{ notify }') {
+      imports.delete(path)
+      imports.set('grow-ui/overlays', names)
+    }
+  }
+  const register = (tag) => imports.set('grow-ui/register/' + tag.slice(5), '')
+  for (const node of fragment.querySelectorAll('*'))
+    if (node.localName.startsWith('grow-')) register(node.localName)
+  for (const [, tag] of body.matchAll(/(?:<|createElement\(['"])(grow-[a-z-]+)/g)) register(tag)
   const source = [...imports]
     .map(([path, names]) => 'import ' + (names ? names + ' from ' : '') + "'" + path + "'")
     .join('\n')
-  const declarations = data.map(({ label, json }) => 'const ' + label + ' = ' + printData(json)).join('\n')
+  const declarations = data
+    .map(({ label, json, name, prop }) => {
+      const type = typed ? ` satisfies GrowProps<'${name}'>['${prop}']` : ''
+      return 'const ' + label + ' = ' + printData(json) + type
+    })
+    .join('\n')
   const { script, disposer } = setupScript(body.trim(), id)
-  return { source, markup, declarations, script, disposer, name: component(id), id }
+  return {
+    source,
+    markup,
+    declarations,
+    script: typed && script ? typedSetup(script, fragment) : script,
+    disposer,
+    name: component(id),
+    id,
+    typed
+  }
 }
 
 // Common stateful examples use the framework's ordinary binding syntax.
@@ -285,25 +318,157 @@ const sound = ref(false)`,
   ]
 }
 
+// The examples are first-party, synchronous setup functions. Give fixed
+// selectors a checked element type, including selectors that use a data key.
+const elementHelper = `function element<K extends keyof HTMLElementTagNameMap>(
+  scope: ParentNode, tag: K, selector: string = tag
+) {
+  const node = scope.querySelector<HTMLElementTagNameMap[K]>(selector)
+  if (!node || node.localName !== tag) throw new Error('找不到 ' + selector)
+  return node
+}`
+
+// Keep native overload inference by passing the signal directly. The source
+// uses single-line registrations or an indented callback ending on its own line.
+function scopedEvents(script) {
+  const blocks = new Set()
+  return script
+    .split('\n')
+    .map((line) => {
+      const depth = line.search(/\S/)
+      if (line.includes('.addEventListener(')) {
+        if (line.endsWith('{')) {
+          blocks.add(depth)
+          return line
+        }
+      } else if (line.trim() !== '})' || !blocks.delete(depth)) return line
+      return line.endsWith('{ once: true })')
+        ? line.replace('{ once: true })', '{ once: true, signal: task.signal })')
+        : line.replace(/\)$/, ', { signal: task.signal })')
+    })
+    .join('\n')
+}
+
+function typedSetup(script, fragment) {
+  // Use the controls in this fixture as the source for literal unions. A
+  // changed data attribute is checked before writing the narrower property.
+  const guards = [
+    ['calendar.mode', 'mode.value', 'grow-option', 'value'],
+    ['image.shape', 'shape.value', 'grow-option', 'value'],
+    ['orbit.mode', 'side.value', 'grow-option', 'value'],
+    ['stream.effect', 'effect.value', 'grow-option', 'value'],
+    ['card.tone', 'control.value', 'grow-option', 'value'],
+    ['loader.state', 'choice.dataset.state', '[data-state]', 'data-state'],
+    ['sheet.placement', 'trigger.dataset.edge', '[data-edge]', 'data-edge']
+  ]
+  script = script
+    .replace(
+      /^( *)root\.querySelector\('([^']+)'\)\.(onchange|oninput) = \(e\) => (\{[^}]*\}|[^\n]+)/gm,
+      (_, space, selector, event, body) => {
+        const name =
+          selector === 'grow-segmented'
+            ? 'control'
+            : selector.replace(/^\[data-|\]$/g, '').replace(/-(\w)/g, (_, c) => c.toUpperCase())
+        return `${space}const ${name} = root.querySelector('${selector}')\n${space}${name}.${event} = () => ${body.replaceAll('e.target.', name + '.')}`
+      }
+    )
+    .replace(
+      "root.querySelector('grow-segmented').addEventListener('change', (e) => {\n  price.locale = e.currentTarget.value",
+      "const format = root.querySelector('grow-segmented')\nformat.addEventListener('change', () => {\n  price.locale = format.value"
+    )
+    .replace('function go(delta)', 'if (!prev || !next) return\nconst go = (delta: number) =>')
+    .replace('function close() {', 'if (!cancel || !save) return\nfunction close() {')
+    .replace('const sources = [', 'const sources: [string, string][] = [')
+    .replace(
+      'const [src, alt] = sources[index]',
+      'const source = sources[index]\n  if (!source) return\n  const [src, alt] = source'
+    )
+    .replace('title: titles[i],', "title: titles[i] ?? '通知',")
+    .replace('][i],\n    action:', "][i] ?? '',\n    action:")
+    .replaceAll('][screen]', "][screen] ?? ''")
+    .replace('field.value += changes[index++]', 'field.value += changes[index++] ?? 0')
+    .replace('function update(screen)', 'function update(screen: number)')
+    .replace('let url,', "let url = '',")
+    .replace(/\blet timer$/m, 'let timer: number | undefined')
+    .replace(/timer = set(Timeout|Interval)\(/g, 'timer = window.set$1(')
+    .replace('const results = { save:', 'const results: Record<string, string> = { save:')
+    .replace('results[event.detail.value]', "results[event.detail.value] ?? ''")
+    .replace('Array.from(picker.children)', "Array.from(picker.querySelectorAll('option'))")
+    .replace(
+      "trigger.querySelector('span').textContent = active.label",
+      "if (active) trigger.querySelector('span').textContent = active.label"
+    )
+    .replace('save.lastChild.data =', 'if (save.lastChild instanceof Text) save.lastChild.data =')
+    .replace('like.count++', 'like.count = (like.count ?? 0) + 1')
+    .replace('place.append(chip)', 'place?.append(chip)')
+    .replace(
+      'const editor = card.nextElementSibling',
+      'if (!(card.nextElementSibling instanceof HTMLElement)) return\nconst editor = card.nextElementSibling'
+    )
+    .replace('const modes = {', 'const modes: Record<string, [number, string, number, string, string]> = {')
+    .replace(
+      'const mode = choose.value',
+      'const mode = choose.value\n  if (!Object.hasOwn(modes, mode) || !modes[mode]) return'
+    )
+  for (const [prop, value, selector, attr] of guards) {
+    const key = prop + ' = ' + value
+    if (!script.includes(key)) continue
+    const valid = Array.from(
+      fragment.querySelectorAll(selector),
+      (el) => 'value === ' + JSON.stringify(el.getAttribute(attr))
+    ).join(' || ')
+    script = script
+      .split('\n')
+      .map((line) => {
+        if (line.trim() !== key) return line
+        const pad = line.slice(0, line.indexOf(prop))
+        return `${pad}const value = ${value}\n${pad}if (${valid}) ${prop} = value`
+      })
+      .join('\n')
+  }
+  return script.replace(/(\w+)\.querySelector(All)?\('([^']+)'\)/g, (original, scope, all, selector) => {
+    const tag = fragment.querySelector(selector)?.localName
+    if (!tag) throw new Error('Missing example element: ' + selector)
+    if (all)
+      return tag === selector
+        ? original
+        : `${scope}.querySelectorAll<HTMLElementTagNameMap['${tag}']>('${selector}')`
+    return `element(${scope}, '${tag}'${tag === selector ? '' : ", '" + selector + "'"})`
+  })
+}
+
 // Event bindings made by React effects are also removed on the development
 // Strict Mode mount/unmount cycle. Keep callbacks within this component root.
-function react({ name, source, declarations, script, disposer, markup, id }) {
+function react({ name, source, declarations, script, disposer, markup, id, typed }) {
+  if (typed)
+    source = `import type {${declarations ? ' GrowProps ' : ''}} from 'grow-ui/react-types'\n` + source
   if (reactBodies[id])
     return `import { useState } from 'react'
 ${source}
 
 export default function ${name}() {
-${reactBodies[id]}
+${
+  typed
+    ? reactBodies[id]
+        .replace('useState([])', 'useState<string[]>([])')
+        .replace('useState(76)', 'useState<number | null>(76)')
+        .replace(/aria-pressed=\{String\((\w+)\)\}/g, "aria-pressed={$1 ? 'true' : 'false'}")
+    : reactBodies[id]
+}
 }${declarations ? '\n\n' + declarations : ''}`
   let connect = ''
   if (script) {
-    const statements = script.replace(
-      /\b([A-Za-z_$][\w$]*(?:\.querySelector(?:All)?\([^()]+\))?)\.addEventListener\(/g,
-      'listen($1, '
-    )
-    const controller = statements.includes('listen(')
+    const statements = typed
+      ? scopedEvents(script)
+      : script.replace(
+          /\b([A-Za-z_$][\w$]*(?:\.querySelector(?:All)?\([^()]+\))?)\.addEventListener\(/g,
+          'listen($1, '
+        )
+    const controller = statements.includes(typed ? '.addEventListener(' : 'listen(')
     const pre = controller
-      ? `    const task = new AbortController()
+      ? typed
+        ? '    const task = new AbortController()\n'
+        : `    const task = new AbortController()
     const listen = (node, type, handler, options) =>
       node.addEventListener(type, handler, { ...options, signal: task.signal })
 `
@@ -316,9 +481,9 @@ ${reactBodies[id]}
       cleanup.push('      clearTimeout(timer)')
       return ''
     })
-    connect = `  const host = useRef(null)
+    connect = `  const host = useRef${typed ? '<HTMLDivElement>' : ''}(null)
   useEffect(() => {
-    const root = host.current
+${typed ? '    if (!host.current) return\n' : ''}    const root = host.current
 ${pre}${indent(work, 4)}
 ${cleanup.length ? '    return () => {\n' + cleanup.join('\n') + '\n    }\n' : ''}  }, [])
 
@@ -328,6 +493,7 @@ ${cleanup.length ? '    return () => {\n' + cleanup.join('\n') + '\n    }\n' : '
     (script ? "import { useEffect, useRef } from 'react'\n" : '') +
     source +
     '\n\n' +
+    (typed && script && script.includes('element(') ? elementHelper + '\n\n' : '') +
     (declarations ? declarations + '\n\n' : '') +
     `export default function ${name}() {
 ${connect}  return (
@@ -509,7 +675,7 @@ ${indent(source, 8)}
 export function sampleCode(html, id, lang) {
   if (lang === 'html') return standaloneHTML(html, id)
   if (lang === 'swift') return swift(html, id)
-  const renderer = { react, vue, svelte, angular }[lang]
+  const renderer = { react, tsx: react, vue, svelte, angular }[lang]
   if (!renderer) throw new TypeError('Unknown example language')
   return renderer(read(html, id, lang))
 }

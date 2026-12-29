@@ -9,6 +9,7 @@ import {
   entries,
   categories,
   hydrate,
+  loadChoices,
   featured,
   catalog,
   detail,
@@ -501,7 +502,6 @@ async function route() {
     html = home()
     title = '会生长的 UI 组件库'
   } else if (slug === 'components' && !key) {
-    await hydrate(entries)
     html = catalog()
     title = '组件'
   } else if (slug === 'icons') {
@@ -528,7 +528,7 @@ async function route() {
     const article = index.find((d) => d.slug === slug)
     const item = slug === 'components' && entries.find((i) => i.id === key)
     if (item) {
-      const [guide] = await Promise.all([import('./guide-code.js'), hydrate([item]), import('./choices.js')])
+      const [guide] = await Promise.all([import('./guide-code.js'), hydrate([item]), loadChoices()])
       title = item.name + ' ' + item.en
       html = wrapReading(index, slug, detail(item), item)
       after = () => {
@@ -550,8 +550,9 @@ async function route() {
       html = wrapReading(index, slug, body)
       title = article.title
       active =
-        ['start', 'api', 'colors', 'snippets', 'platforms', 'icon-api', 'icon-motion'].includes(slug) ||
-        entries.some((i) => i.module === slug)
+        ['start', 'delivery', 'api', 'colors', 'snippets', 'platforms', 'icon-api', 'icon-motion'].includes(
+          slug
+        ) || entries.some((i) => i.module === slug)
           ? 'start'
           : 'guide'
       after = () => setupArticle(slug)
@@ -588,8 +589,10 @@ async function route() {
   if (key && slug !== 'components' && slug !== 'icons') focusSection(key)
 }
 function render() {
-  route().catch((e) => {
-    if (e.name === 'AbortError') return
+  const view = route()
+  const signal = inPage?.signal
+  view.catch((e) => {
+    if (signal?.aborted || e.name === 'AbortError') return
     console.error(e)
     main.innerHTML = `<section data-page><h1>暂时无法载入</h1><p>请检查网络连接后重试。</p><grow-button id="retry">重新载入</grow-button></section>`
     $('#retry').addEventListener('click', () => location.reload())

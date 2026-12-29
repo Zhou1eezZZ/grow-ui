@@ -182,12 +182,14 @@ define('grow-result', GrowResult)
 
 // One observer for the group. Watching a loading card should cost no frame
 // work after it has scrolled out of view.
-const viewport = new IntersectionObserver((records) => {
+let viewport
+function reportActivity(records) {
   for (const entry of records) entry.target.toggleAttribute('data-grow-idle', !entry.isIntersecting)
-})
+}
 class Activity extends HTMLElement {
   connectedCallback() {
     this.sync()
+    viewport ??= new IntersectionObserver(reportActivity)
     viewport.observe(this)
   }
   disconnectedCallback() {

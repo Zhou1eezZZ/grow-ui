@@ -7,7 +7,8 @@ export async function testSnippets(page, base) {
   await page.goto(base + '#components')
   await page.locator('[data-filters]').waitFor()
   const snippets = await page.evaluate(async () => {
-    const { entries, sampleHTML } = await import('./catalog.js')
+    const { entries, sampleHTML, hydrate } = await import('./catalog.js')
+    await hydrate(entries)
     const { sourceFor } = await import('./guide-code.js')
     return entries.map((item) => [item.id, sourceFor(sampleHTML(item), item.id, 'html')])
   })

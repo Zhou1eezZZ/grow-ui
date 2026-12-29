@@ -1,6 +1,6 @@
 // Use the public catalog's generator, then compile and run the copied files
 // in separate documents. The test fixture never installs framework deps in grow-ui.
-import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promises'
+import { cp, mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,7 +19,8 @@ const temp = await mkdtemp(join(tmpdir(), 'grow-samples-'))
 const site = await serve({ dir: join(root, 'public') })
 const app = await serve({ dir: join(temp, 'web') })
 const engines = (process.env.GROW_BROWSERS || 'chromium').split(',')
-const frameworks = ['react', 'vue', 'svelte', 'angular']
+const typed = process.argv.includes('--tsx')
+const frameworks = typed ? ['tsx'] : ['react', 'vue', 'svelte', 'angular']
 const component = (id) =>
   'Grow' +
   id
@@ -37,14 +38,16 @@ async function capture() {
     const page = await browser.newPage()
     await page.goto(site.url + 'grow-ui/#components')
     await page.locator('[data-filters]').waitFor()
-    return await page.evaluate(async () => {
-      const { entries, sampleHTML } = await import('./catalog.js')
+    return await page.evaluate(async (typed) => {
+      const { entries, sampleHTML, hydrate } = await import('./catalog.js')
+      await hydrate(entries)
       const { sourceFor, languages } = await import('./guide-code.js')
+      const formats = typed ? [['tsx', 'React', 'tsx']] : languages
       return entries.map((item) => {
         const html = sampleHTML(item)
-        return [item.id, languages.map(([lang, , ext]) => [lang, ext, sourceFor(html, item.id, lang)])]
+        return [item.id, formats.map(([lang, , ext]) => [lang, ext, sourceFor(html, item.id, lang)])]
       })
-    })
+    }, typed)
   } finally {
     await browser.close()
   }
@@ -67,16 +70,31 @@ async function prepare(data) {
   const link = async (name) =>
     symlink(join(home, 'node_modules', name), join(temp, 'node_modules', name), 'dir')
   await mkdir(join(temp, 'node_modules'))
-  for (const name of ['@angular', 'tslib', 'rxjs', 'zone.js']) await link(name)
-  await symlink(root, join(temp, 'node_modules/grow-ui'), 'dir')
+  if (typed) {
+    for (const name of ['@types', 'csstype']) await link(name)
+    // A symlink to the checkout resolves React declarations from the wrong parent.
+    // Keep exactly the files available to a package consumer in this project.
+    const pkg = join(temp, 'node_modules/grow-ui')
+    await mkdir(pkg)
+    for (const file of ['package.json', 'dist', 'tokens.json'])
+      await cp(join(root, file), join(pkg, file), { recursive: true })
+  } else {
+    for (const name of ['@angular', 'tslib', 'rxjs', 'zone.js']) await link(name)
+    await symlink(root, join(temp, 'node_modules/grow-ui'), 'dir')
+  }
   const web = join(temp, 'web')
-  for (const d of [...frameworks, 'angular-src', 'swift', 'kotlin', 'web']) await mkdir(join(temp, d))
+  for (const d of typed ? ['tsx', 'web'] : [...frameworks, 'angular-src', 'swift', 'kotlin', 'web'])
+    await mkdir(join(temp, d))
   const entries = {}
   const native = { kotlin: [], swift: [] }
   for (const [id, sources] of data) {
     for (const [lang, ext, code] of sources) {
       if (lang === 'html') continue
       assert.ok(code.length > 20)
+      if (typed) {
+        assert.match(code, /import type \{[^}]*\} from 'grow-ui\/react-types'/, id)
+        assert.doesNotMatch(code, /\bany\b|@ts-(?:ignore|nocheck|expect-error)/, id)
+      }
       const file = component(id) + '.' + ext
       if (native[lang]) {
         const path = join(temp, lang, file)
@@ -88,17 +106,20 @@ async function prepare(data) {
         await writeFile(join(temp, 'angular-src', file), code)
       } else {
         const converted = await transform(lang, code, file)
-        await writeFile(join(temp, lang, id + (lang === 'react' ? '.jsx' : '.js')), converted)
+        await writeFile(
+          join(temp, lang, id + (typed ? '.tsx' : lang === 'react' ? '.jsx' : '.js')),
+          converted
+        )
       }
       const mount = {
-        react: `import React from 'react';import {createRoot} from 'react-dom/client';import Entry from './${id}.jsx';createRoot(document.querySelector('main')).render(React.createElement(React.StrictMode,null,React.createElement(Entry)))`,
+        react: `import React from 'react';import {createRoot} from 'react-dom/client';import Entry from './${id}.${ext}';createRoot(document.querySelector('main')).render(React.createElement(React.StrictMode,null,React.createElement(Entry)))`,
         svelte: `import {mount} from 'svelte';import Entry from './${id}.js';mount(Entry,{target:document.querySelector('main')})`,
         vue: `import {createApp} from 'vue';import Entry from './${id}.js';createApp(Entry).mount('main')`,
         angular: `import 'zone.js';import '@angular/compiler';import {bootstrapApplication} from '@angular/platform-browser';import {${component(id)}} from './${component(id)}.js';await bootstrapApplication(${component(id)})`
       }
       const name = lang + '-' + id
       entries[name] = join(temp, lang, 'mount-' + id + '.js')
-      await writeFile(entries[name], mount[lang])
+      await writeFile(entries[name], mount[typed ? 'react' : lang])
       const host = lang === 'angular' ? 'example-' + id : 'main'
       await writeFile(
         join(web, name + '.html'),
@@ -106,55 +127,62 @@ async function prepare(data) {
       )
     }
   }
-  if (process.env.GROW_IOS === '1') {
-    const sdk = execFileSync('xcrun', ['--sdk', 'iphoneos', '--show-sdk-path'], { encoding: 'utf8' }).trim()
-    run('xcrun', [
-      '--sdk',
-      'iphoneos',
-      'swiftc',
-      '-typecheck',
-      '-swift-version',
-      '6',
-      '-warnings-as-errors',
-      '-target',
-      'arm64-apple-ios15.0',
-      '-sdk',
-      sdk,
-      '-whole-module-optimization',
-      ...native.swift
-    ])
-    console.log(native.swift.length, 'SwiftUI examples type-checked')
+  if (typed) {
+    const { checkTypes } = await import('./react-checks.mjs')
+    await checkTypes(home, temp)
+  } else {
+    if (process.env.GROW_IOS === '1') {
+      const sdk = execFileSync('xcrun', ['--sdk', 'iphoneos', '--show-sdk-path'], { encoding: 'utf8' }).trim()
+      run('xcrun', [
+        '--sdk',
+        'iphoneos',
+        'swiftc',
+        '-typecheck',
+        '-swift-version',
+        '6',
+        '-warnings-as-errors',
+        '-target',
+        'arm64-apple-ios15.0',
+        '-sdk',
+        sdk,
+        '-whole-module-optimization',
+        ...native.swift
+      ])
+      console.log(native.swift.length, 'SwiftUI examples type-checked')
+    }
+    if (process.env.ANDROID_JAR) {
+      run(process.env.KOTLINC || 'kotlinc', [
+        '-cp',
+        process.env.ANDROID_JAR,
+        '-d',
+        'examples.jar',
+        ...native.kotlin
+      ])
+      console.log(native.kotlin.length, 'Kotlin examples compiled')
+    }
+    await writeFile(
+      join(temp, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'ESNext',
+          moduleResolution: 'bundler',
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+          useDefineForClassFields: false,
+          experimentalDecorators: true,
+          strict: true,
+          skipLibCheck: true,
+          outDir: 'angular'
+        },
+        include: ['angular-src/*.ts'],
+        angularCompilerOptions: { strictTemplates: true }
+      })
+    )
+    run(join(home, 'node_modules/.bin/ngc'), ['-p', 'tsconfig.json'])
   }
-  if (process.env.ANDROID_JAR) {
-    run(process.env.KOTLINC || 'kotlinc', [
-      '-cp',
-      process.env.ANDROID_JAR,
-      '-d',
-      'examples.jar',
-      ...native.kotlin
-    ])
-    console.log(native.kotlin.length, 'Kotlin examples compiled')
-  }
-  await writeFile(
-    join(temp, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        lib: ['ES2022', 'DOM', 'DOM.Iterable'],
-        useDefineForClassFields: false,
-        experimentalDecorators: true,
-        strict: true,
-        skipLibCheck: true,
-        outDir: 'angular'
-      },
-      include: ['angular-src/*.ts'],
-      angularCompilerOptions: { strictTemplates: true }
-    })
-  )
-  run(join(home, 'node_modules/.bin/ngc'), ['-p', 'tsconfig.json'])
-  await build({
+  const { metafile } = await build({
+    metafile: typed,
+
     entryPoints: entries,
     bundle: true,
     splitting: true,
@@ -171,6 +199,13 @@ async function prepare(data) {
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false'
     }
   })
+  if (typed) {
+    const modules = Object.keys(metafile.inputs)
+    assert.ok(
+      !modules.some((file) => /grow-ui\/(?:dist\/)?(?:esm\/)?(?:react-types|all)\./.test(file)),
+      'Type imports must erase'
+    )
+  }
   console.log('Compiled', Object.keys(entries).length, 'framework examples')
 }
 async function check(page, lang, id) {
@@ -212,6 +247,7 @@ async function check(page, lang, id) {
 }
 try {
   const samples = await capture()
+  assert.ok(samples.length >= 110, 'Incomplete example catalog')
   await prepare(samples)
   let failures = 0
   for (const key of engines) {

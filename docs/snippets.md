@@ -1,12 +1,13 @@
 # 七种示例怎么选
 
-打开[日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)，在「使用示例」下切换技术栈。首次默认显示 React。桌面上可直接点选，窄屏用下拉选择。复制和下载对应当前显示的代码，切换不会重置上方演示。网址保留 `?lang=vue` 这样的参数，可直接分享所选版本。在当前标签页继续浏览其他组件时沿用上次选择。
+打开[日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)，在「使用示例」下切换技术栈。首次默认显示 React。React 页签内可切换 JSX 和严格类型的 TSX，复制和下载会跟着切换。桌面上可直接点选，窄屏用下拉选择。复制和下载对应当前显示的代码，切换不会重置上方演示。网址保留 `?lang=vue` 这样的参数，可直接分享所选版本。在当前标签页继续浏览其他组件时沿用上次选择。
 
 ## 选择接入方式
 
 | 选项 | 下载文件 | 放到哪里 |
 | --- | --- | --- |
 | [React](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=react) | `.jsx` | React DOM 19 客户端组件。`import` 先注册标签，再传数组和对象 |
+| [React TSX](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=tsx) | `.tsx` | 需要 React 19 和 `@types/react`，示例通过类型入口自动包含标签声明 |
 | [Vue](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=vue) | `.vue` | Vue 3 单文件组件。将 `grow-` 标为自定义元素，数组用属性绑定 |
 | [Svelte](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=svelte) | `.svelte` | Svelte 5 客户端。需要命令式操作时通过 `bind:this` 和 `onMount` 连接 |
 | [Angular](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=angular) | `.ts` | Angular 独立组件，已设置 `CUSTOM_ELEMENTS_SCHEMA`。模板使用真实的自定义元素 |
@@ -14,7 +15,7 @@
 | [Swift](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=swift) | `.swift` | iOS 的 SwiftUI 项目，在 `UIViewRepresentable` 内用 `WKWebView` 显示示例 |
 | [Kotlin](https://zhou1eezzz.github.io/grow-ui/#components/cascader?lang=kotlin) | `.kt` | Android 的 `WebView` 子类。将文件加入应用包，按顶部说明声明联网权限 |
 
-**前端工程**　先按[快速开始](./start.md)安装归档，示例中用 `grow-ui/choices` 等包路径导入对应模块。业务项目已有的 React、Vue、Angular 和 Svelte 都在宿主中运行。组件运行时不依赖这些框架。框架示例以浏览器端渲染为前提，SSR 项目在客户端导入和挂载。
+**前端工程**　先按[快速开始](./start.md)安装归档，示例中用 `grow-ui/choices` 等包路径导入对应模块。业务项目已有的 React、Vue、Angular 和 Svelte 都在宿主中运行。组件运行时不依赖这些框架。框架示例以浏览器交互为主。SSR 项目可在服务器导入 ESM，客户端注册后接管交互。
 
 **iOS 和 Android**　两个示例把可编辑的 HTML 与事件处理代码放进本地源文件，联网加载 grow-ui 模块。可以用当前应用的服务地址替换示例地址。代码展示真实 Web 组件，手势和主题仍由 Web 层处理。需要纯原生系统控件时，可参考[原生设计参数与 SwiftUI 开关](./platforms.md)。原生权限、文件选取、下载、系统分享、全屏和 WebView 与业务层之间的消息桥按宿主实际需要实现。
 
