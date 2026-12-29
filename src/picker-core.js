@@ -1,4 +1,5 @@
 import { emit, mount } from './core.js'
+import { fieldActions, fieldFrame } from './field-frame.js'
 
 const common = ['name', 'value', 'disabled', 'required', 'readonly', 'label', 'aria-label', 'hint', 'error']
 const css = `
@@ -6,12 +7,7 @@ const css = `
     line-height:1.45;overflow-wrap:anywhere;--_focus:var(--grow-focus)}
   :host(:disabled){opacity:.55;cursor:not-allowed}
   .label{display:block;width:fit-content;max-width:100%;font-weight:560;margin-block-end:7px}
-  .frame{display:flex;align-items:center;min-height:46px;min-width:0;background:var(--grow-surface);
-    border:1px solid var(--grow-border);box-shadow:inset 0 1px 2px #00000008;
-    border-radius:var(--grow-radius-control);transition:border-color var(--grow-time-press)}
-  .frame:has([aria-invalid=true]){--_focus:var(--grow-danger);border-color:var(--_focus)}
-  .frame:has([aria-expanded=true]){border-color:var(--_focus)}
-  .frame:has(.text:focus-visible){outline:2px solid var(--_focus);outline-offset:2px;border-color:var(--_focus)}
+  ${fieldFrame}
   .text{width:100%;min-width:0;flex:1;padding:0 12px;line-height:1.45;font-size:16px;height:2.75em;
     color:inherit;background:none;border:0;outline:none;caret-color:var(--_focus)}
   .text::placeholder{opacity:1;color:var(--grow-muted)}
@@ -20,14 +16,12 @@ const css = `
   .muted{color:var(--grow-muted);font-size:13px}
   button{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
     flex:none;cursor:pointer;touch-action:manipulation;border:0;padding:0;background:none;
-    color:var(--grow-fg);border-radius:10px;transition:background-color var(--grow-time-press),
-      transform var(--grow-time-press) var(--grow-ease)}
+    color:var(--grow-fg);border-radius:10px;transition:background-color var(--grow-time-press)}
   button:focus-visible{outline-offset:-3px}
   svg{display:block;pointer-events:none;flex:none}
   button:disabled{opacity:.5}
   input:disabled,button:disabled{cursor:not-allowed}
-  @media(hover:hover){button:enabled:hover{background:var(--grow-soft)}}
-  @media(prefers-reduced-motion:no-preference){button:enabled:active{transform:scale(.94)}}
+  ${fieldActions}
   @media(forced-colors:active){
     .frame{border-color:ButtonText}
     .frame:has(.text:focus-visible){outline-color:Highlight}

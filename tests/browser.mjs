@@ -13,6 +13,7 @@ import { testTouch } from './touch.mjs'
 import { testReactions } from './reactions.mjs'
 import { testSymbols } from './symbols.mjs'
 import { testPlatformCode, testStandaloneExamples } from './platforms.mjs'
+import { testCorners, testCornerPress } from './corners.mjs'
 import { testDates } from './dates.mjs'
 import { testPalette, testFirstPaint, testThemes, testThemeTouch } from './themes.mjs'
 import { testFocus, testFocusTouch } from './focus.mjs'
@@ -45,6 +46,8 @@ const browsers = { chromium, webkit, firefox }
 const jobs = {
   testInteraction,
   testDates,
+  testCorners,
+  testCornerPress,
   testPalette,
   testFirstPaint,
   testThemes,

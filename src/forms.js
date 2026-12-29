@@ -1,4 +1,5 @@
 import { define, emit, mount } from './core.js'
+import { fieldActions, fieldFrame } from './field-frame.js'
 import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
 import { calendarTag, calendarSelection, GrowCalendar, day, iso } from './calendar.js'
 
@@ -19,26 +20,20 @@ const frame = `
   #count{margin-inline-start:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
   [aria-invalid=true]{--_focus:var(--grow-danger)}
   #help[data-error]{color:var(--grow-danger)}
-  .frame{display:flex;align-items:center;min-width:0;background:var(--grow-surface);min-height:46px;
-    border-radius:var(--grow-radius-control);border:1px solid var(--grow-border);
-    box-shadow:inset 0 1px 2px #00000008;transition:border-color var(--grow-time-press)}
-  .frame:has([aria-invalid=true]){--_focus:var(--grow-danger);border-color:var(--_focus)}
-  .frame:has([aria-expanded=true]){border-color:var(--_focus)}
-  .frame:has(.text:focus-visible){outline:2px solid var(--_focus);outline-offset:2px;border-color:var(--_focus)}
-  :host(:disabled) .frame{background:var(--grow-soft)}
+  ${fieldFrame}
+  :host(:disabled) .frame{background-color:var(--grow-soft)}
   .text{display:block;min-width:0;flex:1;width:100%;height:2.75em;padding:0 12px;
     font-size:16px;line-height:1.4;background:none;border:0;outline:none;caret-color:var(--_focus)}
   .text::placeholder{color:var(--grow-muted);opacity:1}
   button{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;
     font-weight:550;cursor:pointer;border:0;background:none;border-radius:10px;
     padding:0;min-height:44px;min-width:44px;touch-action:manipulation;user-select:none;
-    transition:transform var(--grow-time-press) var(--grow-ease),background-color var(--grow-time-color)}
+    transition:background-color var(--grow-time-color)}
   button:focus-visible{outline-offset:-3px}
   button:disabled{opacity:.45}
   button:disabled,input:disabled,textarea:disabled{cursor:not-allowed}
   svg{pointer-events:none;flex:none}
-  @media(hover:hover){button:enabled:hover{background-color:var(--grow-soft)}}
-  @media(prefers-reduced-motion:no-preference){button:enabled:active{transform:scale(.93)}}
+  ${fieldActions}
   @media(forced-colors:active){.frame{border-color:ButtonText}.frame:has(.text:focus-visible){outline-color:Highlight}}
 `
 
@@ -625,7 +620,13 @@ export class GrowDatePicker extends Numeric {
       floatingCSS +
         `
       #field{width:100%;min-width:0;flex:1;gap:10px;justify-content:space-between;padding:6px 12px;
+        border-radius:calc(var(--grow-radius-control) - 1px);
         font-size:16px;font-weight:450;text-align:start;font-variant-numeric:tabular-nums}
+      #field:enabled:is(:hover,:active){background-color:transparent}
+      .frame:has(#field:enabled:active:not([aria-readonly=true])){background-color:var(--grow-soft)}
+      @media(hover:hover){
+        .frame:has(#field:enabled:hover:not([aria-readonly=true])){background-color:var(--grow-soft)}
+      }
       #field svg{color:var(--grow-muted)}
       #field[aria-expanded=true] svg{color:var(--grow-focus)}
       #field[aria-readonly=true]{cursor:default}
@@ -635,7 +636,7 @@ export class GrowDatePicker extends Numeric {
       [part=panel]{padding:0;overscroll-behavior:contain;border-radius:var(--grow-radius-panel)}
       [part=panel] grow-calendar{width:100%;display:block}
       [part=panel] grow-calendar::part(control){border:0}
-      [part=cancel]{font-size:13px;padding:0 6px}
+      [part=cancel]{font-size:13px;padding:0 6px;border-radius:calc(var(--grow-radius-panel) - 6px)}
       [part=panel][data-side=center]{transform-origin:center;--dy:4px;--sx:.98;--sy:.98}
     `
     )

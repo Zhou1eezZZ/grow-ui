@@ -1,4 +1,25 @@
-# grow-ui 0.3.0 设计与交互验收
+# grow-ui 0.3 系列设计与交互验收
+
+## 0.3.1 · 悬停圆角与点击范围
+
+[打开日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker) · [运行用例](./tests/corners.mjs) · [版本源码](https://github.com/Zhou1eezZZ/grow-ui/tree/v0.3.1)
+
+在相同桌面视口、3 倍设备像素比下，分别从 0.3.0 和 0.3.1 的官网组件详情页截图。鼠标停在同一按钮，等过渡完成后采集控件区域。第一行看左侧圆弧，后三行看右侧圆弧。
+
+| 状态 | 0.3.0 | 0.3.1 |
+| --- | --- | --- |
+| 日期输入区 | ![旧版左侧边线变细](./docs/assets/hover/before-date.png) | ![新版沿输入框整体着色](./docs/assets/hover/after-date.png) |
+| 清空日期 | ![旧版右侧色块覆盖弧线](./docs/assets/hover/before-clear.png) | ![新版清空键背景内收](./docs/assets/hover/after-clear.png) |
+| 步进器加号 | ![旧版加号贴边](./docs/assets/hover/before-stepper.png) | ![新版加号保留间距](./docs/assets/hover/after-stepper.png) |
+| 显示密码 | ![旧版显隐键压到右边](./docs/assets/hover/before-password.png) | ![新版保留完整边界](./docs/assets/hover/after-password.png) |
+
+**问题范围**　逐页扫描 110 个独立示例中可见的 372 个交互元素，按子项和外框的实际尺寸、圆角和裁切方式定位风险。默认 13 px 输入框配 1 px 边线，内侧半径约为 12 px。原来的 10 px 子按钮底色能够越过这条弧线。日期、时间、搜索、步进器、标签输入、取色、密码和自动补全均可复现。增大圆角后，月历底部和行内提示的关闭按钮也有遮挡。选项菜单、下拉和级联的触发器在这次检查中未见相同遮挡。
+
+**像素验证**　在 Chrome、WebKit 和 Firefox 上分别检查 23 个目标，覆盖默认输入框 / 面板圆角 13 / 20 px 和自定义 22 / 30 px。用红通道相同、绿通道差异明显的表面和悬停色，观察悬停时原有边线像素的红通道是否被改写。三种引擎合计 138 组中，旧版检测到 84 组遮挡，修复后为 0。附带的自动化用例还检查深色、从右向左布局、反馈色块实际生效、弹层的取消操作和可点击范围。扫描只涵盖这些可见状态，无法穷举外部样式和全部业务组合。
+
+**边缘按压**　原先按下后缩放整个按钮，指针在热区边缘停住时，松开可能落在按钮外。现在图标缩放，按钮位置和尺寸不变。测试在日期框左端向内 4 px、清空键和数量增加键等按钮右端向内 1 px 按住，等待动画结束再松开，检查弹出、清空、增量和显隐状态。
+
+## 0.3.0 · 主题、日历与多平台示例
 
 2026-12-29 · [官网](https://zhou1eezzz.github.io/grow-ui/) · [本版源代码](https://github.com/Zhou1eezZZ/grow-ui/tree/v0.3.0) · [0.2.0 验收记录](https://github.com/Zhou1eezZZ/grow-ui/blob/e3a5826/design-qa.md)
 

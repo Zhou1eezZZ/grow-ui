@@ -8,8 +8,9 @@
 
 [浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
 
-## v0.3.0 新增能力
+## 近期更新
 
+- v0.3.1 修复输入框悬停时色块覆盖圆角的问题。清空、加减和显隐等图标保留原有点击范围，按住边缘再松手仍可触发。[查看悬停对照](./design-qa.md)与[日期示例](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)。
 - [主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)提供六套可单独改色的预设。用一个 HEX 生成明暗各 19 个颜色角色，也可锁定辅助色、改中性色和状态色、微调单项并导出 CSS、JS 或 JSON。官网初次访问跟随系统，没有深色偏好时用浅色。
 - [日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)和[独立月历](https://zhou1eezzz.github.io/grow-ui/#components/calendar)共用日历，点年或月直接跳转，支持四位年份、跨月范围和取消恢复。鼠标或触屏点选后不会留下整组的键盘焦点框。
 - 每个组件页默认显示 React 示例。可切换 Vue、Svelte、Angular、HTML、Swift、Kotlin，复制、下载或打开[独立预览](https://zhou1eezzz.github.io/grow-ui/#demo/date-picker)。Swift 和 Kotlin 内嵌同一套 Web 组件，接入方法见[多平台示例](./docs/snippets.md)。
@@ -41,7 +42,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.1.tgz
 ```
 
 ```js
@@ -64,7 +65,7 @@ applyPalette('#6854df')
 
 只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。
 
-## v0.3.0 的组件
+## v0.3.1 的组件
 
 114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。另有 84 枚图标，可切换描边、尺寸与双色。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 

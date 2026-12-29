@@ -1,4 +1,5 @@
 import { define, emit, mount } from './core.js'
+import { insetAction } from './field-frame.js'
 
 const base = `
   :host{display:block;color:var(--grow-fg);font-size:var(--grow-type-label);line-height:1.55;min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -12,8 +13,8 @@ const base = `
     border:none;background:none;border-radius:var(--grow-radius-small);color:var(--grow-muted);
     touch-action:manipulation;transition:background var(--grow-time-color),color var(--grow-time-color)}
   button:focus-visible{outline-offset:-2px}
-  button:active{background:var(--grow-line);color:var(--grow-fg)}
-  @media(hover:hover){button:hover{background:var(--grow-soft);color:var(--grow-fg)}}
+  button:active{background-color:var(--grow-line);color:var(--grow-fg)}
+  @media(hover:hover){button:hover{background-color:var(--grow-soft);color:var(--grow-fg)}}
   .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
   :host([data-grow-idle]) *,:host([data-grow-idle]) *:after{animation-play-state:paused!important}
   @media(forced-colors:active){button{border:1px solid ButtonText}}
@@ -107,7 +108,7 @@ export class GrowAlert extends Message {
       [part=body]{flex:1;min-width:0}
       [part=heading]{display:block;margin-bottom:2px}
       ::slotted([slot=action]){margin-block-start:8px;max-width:100%}
-      [part=close]{margin-block:-11px;margin-inline:-5px -11px}
+      [part=close]{margin-block:-11px;margin-inline:-5px -11px;${insetAction}}
       [part=close] svg{color:inherit;width:18px;height:18px}
       :host([tone=error]) [part=base]{border-color:color-mix(in srgb,var(--grow-danger) 42%,var(--grow-line))}
       :host([tone=warning]) [part=base]{border-inline-start:3px solid var(--grow-warning)}

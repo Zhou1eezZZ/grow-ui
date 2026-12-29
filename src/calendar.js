@@ -104,12 +104,14 @@ class CalendarControl extends Picker {
     </div>`,
       `
       :host{inline-size:346px;container-type:inline-size}
-      .calendar{display:flex;flex-direction:column;max-height:var(--grow-calendar-height,none);min-width:0;padding:6px 8px 3px;border:1px solid var(--grow-line);
+      .calendar{display:flex;flex-direction:column;overflow:clip;max-height:var(--grow-calendar-height,none);min-width:0;padding:6px 8px 3px;border:1px solid var(--grow-line);
         background:var(--grow-surface);border-radius:var(--grow-radius-panel);font-variant-numeric:tabular-nums}
       .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
       [part=header],[part=footer],#month,#month button,[part=jump]{display:flex;align-items:center;gap:4px}
       [part=header],[part=footer]{flex:none;justify-content:space-between;min-height:44px}
       [part=header] button{font-size:15px;font-weight:620}
+      [part=previous],[part=next],[part=footer] button,::slotted(button[slot=actions]){
+        border-radius:calc(var(--grow-radius-panel) - 6px)}
       #month{min-width:0}
       #month button{padding:0 4px;white-space:nowrap}
       #month span{min-width:0;overflow:hidden;text-overflow:ellipsis}
