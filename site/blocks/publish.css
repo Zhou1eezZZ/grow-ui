@@ -1,0 +1,147 @@
+[data-block='publish'] {
+  container-type: inline-size;
+}
+[data-block='publish'] [data-publisher] {
+  width: min(100%, 620px);
+  margin-inline: auto;
+  display: block;
+  box-sizing: border-box;
+  container: publisher / inline-size;
+  padding: clamp(14px, 4cqi, 26px);
+  font: 14px/1.6 var(--grow-font, system-ui, sans-serif);
+}
+[data-block='publish'] [hidden] {
+  display: none !important;
+}
+[data-block='publish'] [data-heading] {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  margin: 0;
+  scroll-margin-block-start: calc(var(--header, 0px) + 18px);
+}
+[data-block='publish'] [data-heading]:focus-visible {
+  outline: 2px solid var(--grow-focus);
+  border-radius: 6px;
+  outline-offset: 3px;
+}
+[data-block='publish'] [data-publisher] grow-textarea {
+  width: 100%;
+  font-size: 16px;
+}
+[data-block='publish'] [data-publisher] grow-uploader {
+  width: 100%;
+}
+[data-block='publish'] [data-publisher] small,
+[data-block='publish'] [data-publisher] output,
+[data-block='publish'] [data-count] {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--grow-muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+[data-block='publish'] [data-count] {
+  margin-inline-start: 5px;
+  font-variant-numeric: tabular-nums;
+}
+[data-block='publish'] [data-photo-heading] {
+  margin-block: -8px;
+}
+[data-block='publish'] [data-photo-heading] grow-button {
+  color: var(--grow-focus);
+  font-size: 13px;
+}
+[data-block='publish'] [data-photo-heading] grow-button::part(base) {
+  min-height: 44px;
+}
+[data-block='publish'] [data-photo] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+[data-block='publish'] [data-photo] grow-image {
+  grid-area: 1 / 1;
+  --grow-image-radius: 14px;
+}
+[data-block='publish'] [data-photo] grow-image::part(error) {
+  pointer-events: none;
+  padding-inline: 3px;
+  font-size: 12px;
+}
+[data-block='publish'] [data-photo] grow-image::part(retry) {
+  display: none;
+}
+[data-block='publish'] [data-open-photo] {
+  grid-area: 1 / 1;
+  --grow-button-radius: 14px;
+  --pad: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+[data-block='publish'] [data-open-photo]::part(base) {
+  background: none;
+  outline-offset: -3px;
+}
+[data-block='publish'] [data-remove-photo] {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  z-index: 2;
+  color: var(--grow-fg);
+}
+[data-block='publish'] [data-remove-photo]::part(base) {
+  border: 3px solid transparent;
+  background: var(--grow-surface);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+[data-block='publish'] [data-fail] {
+  font-size: 13px;
+  color: var(--grow-muted);
+}
+[data-block='publish'] [data-actions] {
+  padding-block-start: 14px;
+  border-top: 1px solid var(--grow-line);
+}
+[data-block='publish'] [data-actions] grow-button {
+  flex: 1;
+  --pad: 10px;
+}
+[data-block='publish'] [data-published-text] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  margin: 0;
+  font-size: 16px;
+}
+[data-block='publish'] [data-viewer]::part(panel) {
+  width: min(92vw, 720px);
+}
+@container publisher (min-width:460px) {
+  [data-block='publish'] [data-actions] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  [data-block='publish'] [data-actions] > grow-stack {
+    flex: 0 0 auto;
+    min-width: 136px;
+  }
+  [data-block='publish'] [data-actions] grow-button {
+    flex: 1 0 auto;
+    --pad: 18px;
+  }
+  [data-block='publish'] [data-actions] output {
+    flex: 1;
+  }
+}
+@container publisher (max-width:250px) {
+  [data-block='publish'] [data-photos] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

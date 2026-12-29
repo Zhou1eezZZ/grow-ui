@@ -1,0 +1,10 @@
+[data-block='checkout'] [data-order] {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 850px);
+  margin-inline: auto;
+  padding: clamp(14px, 4cqi, 28px);
+}
+[data-block='checkout'] {
+  container-type: inline-size;
+}

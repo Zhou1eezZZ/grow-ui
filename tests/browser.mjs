@@ -31,6 +31,9 @@ import { testReading } from './reading.mjs'
 import { testContents } from './contents.mjs'
 import { testDownloads } from './downloads.mjs'
 import { testI18n } from './i18n.mjs'
+import { testBlocks, testBlockDownloads } from './blocks.mjs'
+import { testBlockAccount } from './block-account.mjs'
+import { testBlockDialogue } from './block-dialogue.mjs'
 import { testCheckout } from './checkout.mjs'
 import { testScenes } from './scenes.mjs'
 import { testPaths } from './paths.mjs'
@@ -88,6 +91,10 @@ const jobs = {
   testDistribution,
   testI18n,
   testCheckout,
+  testBlocks,
+  testBlockDownloads,
+  testBlockAccount,
+  testBlockDialogue,
   testScenes,
   testDownloads,
   testPaths,

@@ -336,8 +336,14 @@ async function showSearch() {
   finder.showModal()
   search.value = ''
   search.focus()
-  const index = await sections()
+  const [index, blocks] = await Promise.all([
+    sections(),
+    fetch('./blocks.json')
+      .then((r) => r.json())
+      .catch(() => [])
+  ])
   searchIndex = [
+    ['blocks', '应用模板 Grow Blocks', '模板'],
     ['components', '全部组件', '组件库'],
     ['icons', '图标库 Grow Icons', '图标 · SVG 导出'],
     ['scenes', '消费场景', '场景'],
@@ -351,6 +357,7 @@ async function showSearch() {
       ['music', '音乐 · 播放设置'],
       ['chat', '对话 · 消息与失败重试']
     ].map(([id, title]) => ['scenes/' + id, title, '消费场景']),
+    ...blocks.map(({ id, title }) => ['blocks/' + id, title, '应用模板']),
     ['motion', '动效实验室', '弹簧 · 拖拽吸附 · 共享元素'],
     ...entries.map((i) => ['components/' + i.id, i.name + ' ' + i.en, '组件']),
     ...index.map((d) => [d.slug, d.title, '文档']),
@@ -387,7 +394,7 @@ function searchResults() {
   if (!query)
     matches = [
       ...searchIndex.filter(([url]) =>
-        ['start', 'components', 'icons', 'scenes', 'guide', 'motion', 'research'].includes(url)
+        ['start', 'components', 'icons', 'blocks', 'scenes', 'guide', 'motion', 'research'].includes(url)
       )
     ].reverse()
   markedIndex = 0
@@ -479,7 +486,7 @@ async function route() {
     return
   }
   const [slug, key] = (location.hash.slice(1) || 'home').split('?')[0].split('/')
-  const id = slug === 'components' && key ? slug + '/' + key : slug
+  const id = ['components', 'blocks'].includes(slug) && key ? slug + '/' + key : slug
   if (slug !== 'icons' && id === pageId && key && focusSection(key, true)) return
   inPage?.abort()
   inPage = new AbortController()
@@ -514,6 +521,12 @@ async function route() {
     html = await editorPage()
     title = '主题配色'
     after = () => connectEditor(main, signal)
+  } else if (slug === 'blocks') {
+    const { blocksView } = await import('./blocks.js')
+    const view = await blocksView(key, signal)
+    html = view.html
+    title = view.title
+    after = () => view.connect(main)
   } else if (slug === 'scenes') {
     const scenes = await import('./scenes.js')
     html = await scenes.view(key)
@@ -565,7 +578,11 @@ async function route() {
           'snippets',
           'platforms',
           'icon-api',
-          'icon-motion'
+          'icon-motion',
+          'motion-api',
+          'blocks-guide',
+          'blocks-account',
+          'blocks-dialogue'
         ].includes(slug) || entries.some((i) => i.module === slug)
           ? 'start'
           : 'guide'
@@ -603,7 +620,7 @@ async function route() {
         history.back()
       }
     })
-  if (key && slug !== 'components' && slug !== 'icons') focusSection(key)
+  if (key && !['components', 'icons', 'blocks'].includes(slug)) focusSection(key)
 }
 function render() {
   const view = route()
@@ -620,7 +637,7 @@ document.addEventListener('click', (event) => {
   const current = anchor?.getAttribute('href')
   if (current && current === location.hash && !event.metaKey && !event.ctrlKey) {
     const [section, key] = current.slice(1).split('/')
-    if (section !== 'components' && key) focusSection(key, true)
+    if (!['components', 'blocks'].includes(section) && key) focusSection(key, true)
     else {
       main.focus({ preventScroll: true })
       window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' })

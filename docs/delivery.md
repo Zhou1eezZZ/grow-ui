@@ -5,7 +5,7 @@
 ## 只使用一个组件
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.7.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.8.0.tgz
 ```
 
 ```js

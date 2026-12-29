@@ -28,6 +28,7 @@
 ## 交付约定
 
 - 组件源码中的 `define('grow-name', GrowName)` 必须是独立顶层语句。新分组同步 `scripts/modules.mjs` 与 `package.json` 公开入口。组件之间的标签依赖登记到 `scripts/entries.mjs`。单组件工厂中只有类与自身属性声明可标注纯函数。注册和自动扫描保留副作用。
+- Grow Blocks 的模板、样式、图库和挂载函数由 `scripts/blocks.mjs` 组合成独立 HTML。模板中创建标签时优先使用完整标签名，保证离线打包能识别到所需入口。添加含用户输入的示例时，切换、卸载和重试都要检查。运行 `GROW_TEST=block npm run test:browser`，在禁用外部请求的独立浏览器页面验证下载件。
 - `motion/src` 为独立动效包、组件与实验室的共同来源。改动模型时在根目录运行 `npm --prefix motion test` 及 `npm --prefix motion run test:browser`。进入新版本后，使用 `npm --prefix motion run size -- --write` 记录构建体积，并同步包版本及文档。纯函数的速度以秒为单位，时间以毫秒为单位。声音和振动的自动测试使用替身，发布说明中单列真机覆盖。
 - `scripts/esm.mjs` 生成保留依赖关系的 ESM 与单标签的浏览器脚本。工程归档排除官网浏览器包。类型声明、可选 React 类型和组件清单必须通过实际消费项目检查。单个控件在全新页面构造，防止其他测试提前注册依赖。
 - 提交前确认 `npm --prefix examples/frameworks run test:tsx` 和 `npm --prefix examples/frameworks run test:delivery` 通过。CI 在拉取请求和手动触发时运行独立浏览器检查，不包含发布权限。发布前另在本机复查触屏、原生导出和减弱动态。

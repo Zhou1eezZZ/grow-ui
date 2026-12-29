@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { core, extensions, assetNames } from './modules.mjs'
+import { blockIds } from './blocks.mjs'
 import { collect } from '../icons/catalog.js'
 const groups = Object.keys(extensions)
 const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', 'colors', 'i18n', ...core, ...groups]
@@ -12,6 +13,11 @@ const nameList = new Set([
   ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
   ...groups.map((name) => 'examples/' + name + '.js'),
   ...assetNames.map((name) => 'assets/' + name),
+  'blocks.js',
+  'blocks.css',
+  'blocks.json',
+  'block-file.js',
+  ...blockIds.flatMap((id) => ['js', 'css', 'html'].map((ext) => 'blocks/' + id + '.' + ext)),
   'motion.css',
   ...['index', 'physics', 'gesture', 'value', 'shared', 'feedback'].flatMap((file) => [
     'motion/' + file + '.js',
@@ -98,6 +104,7 @@ const frozen = history.has(current)
 const iconFrozen = history.has(standalone)
 const dirs = new Set([
   'assets',
+  'blocks',
   'motion',
   'native',
   'reading',
@@ -166,6 +173,9 @@ for (const file of [
   motionArchive,
   'motion/index.js',
   'motion/physics.js',
+  'blocks/assistant.html',
+  'blocks/cart.js',
+  'blocks/booking.css',
   'icons/catalog.js',
   'icons/register/planet.js',
   'icons/motion.js',

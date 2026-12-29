@@ -1,0 +1,101 @@
+[data-block='profile'] {
+  container-type: inline-size;
+}
+[data-block='profile'] [data-profile] {
+  display: block;
+  width: min(100%, 756px);
+  box-sizing: border-box;
+  font-family: var(--grow-font, system-ui, sans-serif);
+  margin-inline: auto;
+  padding: clamp(16px, 4cqi, 28px);
+  container: profile / inline-size;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--grow-glow) 5%, var(--grow-surface)),
+    var(--grow-surface) 46%
+  );
+  font-size: 14px;
+  line-height: 1.55;
+}
+[data-block='profile'] [hidden] {
+  display: none !important;
+}
+[data-block='profile'] [data-topline] {
+  border-bottom: 1px solid var(--grow-line);
+  padding-block-end: 20px;
+}
+[data-block='profile'] [data-name-preview] {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+[data-block='profile'] [data-avatar]::part(base) {
+  padding: 4px;
+}
+[data-block='profile'] [data-avatar][aria-pressed='true']::part(base) {
+  border-color: var(--grow-active);
+  box-shadow: 0 0 0 1px var(--grow-active);
+}
+[data-block='profile'] [data-audience-preview],
+[data-block='profile'] [data-limited],
+[data-block='profile'] output {
+  color: var(--grow-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+[data-block='profile'] grow-input,
+[data-block='profile'] grow-textarea {
+  font-size: 16px;
+  width: 100%;
+}
+[data-block='profile'] grow-grid {
+  align-items: start;
+}
+[data-block='profile'] [data-preferences] {
+  row-gap: 5px;
+}
+[data-block='profile'] [data-preferences] h3 {
+  font-size: 15px;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+[data-block='profile'] grow-switch + h3 {
+  margin-top: 12px;
+}
+[data-block='profile'] grow-switch {
+  align-self: flex-start;
+}
+[data-block='profile'] grow-segmented {
+  width: 100%;
+  margin-block: 4px;
+}
+[data-block='profile'] grow-option::part(base) {
+  padding-inline: 8px;
+}
+[data-block='profile'] [data-actions] {
+  border-top: 1px solid var(--grow-line);
+  padding-top: 18px;
+}
+@container profile (max-width:510px) {
+  [data-block='profile'] grow-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@container profile (max-width:348px) {
+  [data-block='profile'] [data-actions] > grow-stack {
+    width: 100%;
+  }
+  [data-block='profile'] [data-save] {
+    flex: 1;
+  }
+  [data-block='profile'] grow-option::part(base) {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+}

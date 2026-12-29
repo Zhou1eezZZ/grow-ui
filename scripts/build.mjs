@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { marked } from 'marked'
 import { tokenSheet } from '../src/palette.js'
 import { exportNative } from './native.mjs'
+import { buildBlocks } from './blocks.mjs'
 import { buildIcons } from './icons.mjs'
 import { optimize } from './optimize.mjs'
 import { groupNames } from './entries.mjs'
@@ -130,6 +131,7 @@ if (!libraryOnly) {
     filter: (file) => !['dist/esm', 'dist/react-types.d.ts'].includes(file.replaceAll('\\', '/'))
   })
   await cp('site/assets', 'public/assets', { recursive: true })
+  await buildBlocks(modules, map, manifest.version)
   await mkdir('public/examples', { recursive: true })
   const registry = []
   // Copyable examples should import only the entries needed by their tags.
@@ -180,6 +182,9 @@ if (!libraryOnly) {
     entryPoints: [
       'app.js',
       'languages.js',
+      'blocks.js',
+      'blocks.css',
+      'block-file.js',
       'motion.js',
       'icons.js',
       'icon-native.js',
@@ -228,6 +233,9 @@ if (!libraryOnly) {
     ['physics-lab', '动效实验操作指南', 'docs/physics-lab.md'],
     ['snippets', '多平台示例', 'docs/snippets.md'],
     ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
+    ['blocks-guide', 'Grow Blocks 入门', 'docs/blocks.md'],
+    ['blocks-account', '账户与社区模板', 'docs/blocks-account.md'],
+    ['blocks-dialogue', '对话与预约模板', 'docs/blocks-dialogue.md'],
     ['checkout', '订单全流程', 'docs/checkout.md'],
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],
     ['guide', '设计理念与指南', 'docs/design/README.md'],
