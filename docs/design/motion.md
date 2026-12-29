@@ -65,6 +65,8 @@
 
 ## 弹簧怎么调
 
+[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)和[独立的 Grow Motion 包](../../motion/README.md)使用同一个弹簧求解器。CSS 里的固定行程也从这条轨迹采样。卡片翻面、书页与环形轮播会保留当前的位置和速度，能从任一帧改向。仅靠固定 CSS 缓动的控件在改向时没有这项速度保证。
+
 按下时手指决定位置，松手后物体靠回复力回到目标，阻尼不断耗散振动。小物件可略微越过终点。文字、进度、遮罩透明度和带硬边界的值不越界。跨端对齐时比较相同动作在几个关键时刻的实际位置，避免直接照搬名称相同、单位不同的参数。可对照 [Android SpringForce 的刚度和阻尼比](https://developer.android.com/reference/androidx/dynamicanimation/animation/SpringForce) 与 [手势初速度](https://developer.android.com/develop/ui/views/animations/spring-animation)。
 
 ### 18 px 滑程的算例
@@ -158,6 +160,14 @@ Web Components 的宿主和内部交互元素应形成一个清晰的操作目�
 4. **取样验读。** 在 0%、25%、50%、75%、100% 截帧，再逐帧查看反转处。普通文字至少 4.5∶1，大字号文字至少 3∶1。辨识操作和状态必需的非文本线索与相邻颜色至少 3∶1。按 [1.4.3 文字对比度，AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) 和 [1.4.11 非文字对比度，AA](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) 的适用范围检查。强制颜色下阴影可能失效，改用系统色描边和形状区分状态。[forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors)
 5. **尊重减弱动态。** 开启 [prefers-reduced-motion: reduce](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion) 后，移除非必要位移、缩放、视差、惯性、旋转和自动平滑滚动。进行中的脚本动画一并停下并落到最新状态。加载中保留静态文字或进度，焦点、提示和键盘行为不变。组件在自己的 Shadow DOM 内响应偏好，避免全局重置影响宿主页面。[2.3.3 交互动效，AAA](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
 6. **静止也是一种状态。** 装饰效果默认不循环。自动开始、持续超过 5 秒且和其他内容并列的非必要移动信息，需要可暂停、停止或隐藏。自动更新信息另有要求，没有 5 秒宽限。避免主动闪烁。[2.2.2 暂停、停止、隐藏，A](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) 与 [2.3.1 闪光，A](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
+
+## 手指离开屏幕之后
+
+用同一段距离做两次操作。第一次拖过四分之一行程后松手，第二次拖到同一位置停住再松手。如果两次总是滑过同样多的内容，先检查松手时刻和取样窗口，再调整惯性。移动轮播、侧滑操作和滚轮选择器保留最近 90 ms 的位移样本。方向反转时丢弃旧方向的历史，抬手也补一个采样点。按住不动超过窗口，松手就没有先前的冲量。对零时差的点合并取样，避免出现无穷大的速度。
+
+能越过边缘的控件用逐渐增加的阻力提示边界。若超出量为 `d`、允许的额外行程为 `L`，显示的额外距离为 `L × d / (L + |d|)`。手指刚跨过边界时运动仍然连续，继续拉动时，内容的额外移动量会越来越小。侧滑行的 `L` 为 10 px，滚轮的 `L` 为 16 px。提交永远使用合法选项。
+
+金额、数量和进度有明确的上下限。`grow-number` 只在起点和终点之间插值。中途继续增加时可沿用上一帧速度，转向或速度过大时限制斜率。读屏和复制始终取得最新目标值。数值不同单位间的切换用淡入淡出。
 
 ## 回归测试矩阵
 

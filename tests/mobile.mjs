@@ -143,6 +143,53 @@ export async function testMobile(page, base) {
     await drag(page, row.locator('[part=body]'), 110, 0)
     assert.equal(await rowOpen(), false)
 
+    // Identical displacement, different release velocity. Use a controlled
+    // event clock so a slower CI worker cannot manufacture a long hold.
+    await fixture(page, swipe)
+    const behavior = await row.evaluate((el) => {
+      const target = el.shadowRoot.querySelector('[part=body]')
+      const width = el.shadowRoot.querySelector('[part=actions]').offsetWidth
+      const pointer = (type, dx, time) => {
+        const event = new PointerEvent('pointer' + type, {
+          pointerId: 12,
+          isPrimary: true,
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          clientX: 200 + dx,
+          clientY: 80
+        })
+        Object.defineProperty(event, 'timeStamp', { value: time })
+        target.dispatchEvent(event)
+      }
+      const release = (time, reverse) => {
+        pointer('down', 0, 0)
+        if (reverse) pointer('move', -width * 0.6, 10)
+        pointer('move', -width * 0.25, 20)
+        pointer('up', -width * 0.25, time)
+        const result = el.open
+        el.close()
+        return result
+      }
+      const fling = release(22, false)
+      const rest = release(122, false)
+      const reversal = release(22, true)
+      pointer('down', 0, 140)
+      const extra = (d) => {
+        pointer('move', -width - d, 155 + d)
+        return -parseFloat(target.style.transform.split('(')[1]) - width
+      }
+      const offsets = [extra(2), extra(10), extra(40), extra(400)]
+      pointer('cancel', 0, 600)
+      return { fling, rest, reversal, offsets, open: el.open }
+    })
+    assert.equal(behavior.fling, true)
+    assert.equal(behavior.rest, false)
+    assert.equal(behavior.reversal, false)
+    assert.equal(behavior.open, false)
+    for (const [i, d] of [2, 10, 40, 400].entries())
+      assert.ok(Math.abs(behavior.offsets[i] - (10 * d) / (10 + d)) < 0.01, JSON.stringify(behavior))
+
     await fixture(page, pull)
     const refresh = page.locator('grow-pull-refresh')
     const feed = page.locator('#feed')

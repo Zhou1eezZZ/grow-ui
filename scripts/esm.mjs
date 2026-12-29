@@ -95,7 +95,7 @@ export async function buildModules({ map, lazy, manifest, all }) {
     for (const child of children) assert.ok(map['grow-' + child], child)
   }
   await rm(out, { recursive: true, force: true })
-  for (const folder of ['lib', 'icons/paths', 'register'])
+  for (const folder of ['lib', 'icons/paths', 'motion', 'register'])
     await mkdir(out + '/' + folder, { recursive: true })
   await write(
     'lib/element-base.js',
@@ -103,10 +103,17 @@ export async function buildModules({ map, lazy, manifest, all }) {
     constructor(){throw new TypeError('Create grow-ui controls in a browser')}
   }`
   )
+  // The component distribution carries its own tree-shakable subset, without
+  // a required install of the standalone controller or feedback adapters.
+  for (const file of ['units', 'environment', 'physics', 'gesture']) {
+    const source = await readFile('motion/src/' + file + '.js', 'utf8')
+    await write('motion/' + file + '.js', await asESM(source))
+  }
   for (const id of groupFiles) {
     const entries = tags.filter((o) => o.group === id)
     let source =
       id === 'palette' ? paletteSource() : compactStyles(await readFile('src/' + id + '.js', 'utf8'))
+    source = source.replaceAll('../motion/src/', '../motion/')
     if (id === 'colors')
       source = source.replace(
         /^import tokens from .*$/m,

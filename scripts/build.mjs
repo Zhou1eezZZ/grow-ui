@@ -117,6 +117,14 @@ if (libraryOnly) await buildIcons({ ui: true })
 if (!libraryOnly) {
   await mkdir('public', { recursive: true })
   await buildIcons({ ui: true, website: true, archive: !fast })
+  execFileSync(process.execPath, ['motion/scripts/build.mjs'], { stdio: 'inherit' })
+  await cp('motion/dist', 'public/motion', { recursive: true })
+  if (!fast) {
+    execFileSync('npm', ['pack', '--ignore-scripts', '--pack-destination', resolve('public'), '--silent'], {
+      cwd: resolve('motion'),
+      stdio: 'inherit'
+    })
+  }
   await cp('dist', 'public', {
     recursive: true,
     filter: (file) => !['dist/esm', 'dist/react-types.d.ts'].includes(file.replaceAll('\\', '/'))
@@ -183,7 +191,7 @@ if (!libraryOnly) {
       'themes.css',
       'sources.js',
       'catalog.js',
-      'spring.js',
+      'motion.css',
       'style.css',
       'collection.css',
       'checkout.css',
@@ -197,6 +205,11 @@ if (!libraryOnly) {
     charset: 'utf8',
     legalComments: 'none'
   })
+  const lab = (await readFile('site/spring.js', 'utf8')).replace('../motion/src/', './motion/')
+  await write(
+    'public/spring.js',
+    (await transform(lab, { format: 'esm', minify: true, target: 'es2022' })).code
+  )
   // Scene downloads embed their actual handler as readable source.
   await copyFile('site/scenes.js', 'public/scenes.js')
   await copyFile('site/checkout.js', 'public/checkout.js')
@@ -211,6 +224,8 @@ if (!libraryOnly) {
     ['colors', '主题与颜色变量', 'docs/colors.md'],
     ['icon-api', 'Grow Icons 接入', 'icons/README.md'],
     ['icon-motion', '图标语义动效', 'docs/icon-motion.md'],
+    ['motion-api', 'Grow Motion 接入', 'motion/README.md'],
+    ['physics-lab', '动效实验操作指南', 'docs/physics-lab.md'],
     ['snippets', '多平台示例', 'docs/snippets.md'],
     ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
     ['checkout', '订单全流程', 'docs/checkout.md'],

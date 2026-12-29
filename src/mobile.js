@@ -1,3 +1,5 @@
+import { rubber } from '../motion/src/physics.js'
+import { tracker } from '../motion/src/gesture.js'
 import { svg, setIcon, dotStroke } from '../icons/internal.js'
 import { chevron, pause, play, dots, replay, minus, plus, close } from '../icons/paths/core.js'
 import { chevronLeft, arrowUp } from '../icons/paths/ui.js'
@@ -81,10 +83,10 @@ function gesture(node, spec) {
     const options = { signal: listeners.signal, capture: true }
     const axis = typeof spec.axis === 'function' ? spec.axis() : spec.axis
     const horizontal = axis === 'x'
+    const samples = tracker(90)
+    samples.push(0, event.timeStamp)
     let started = false,
-      movement = 0,
-      speed = 0,
-      last = event.timeStamp
+      movement = 0
     const x = source.clientX,
       y = source.clientY
     function finish(aborted, e) {
@@ -94,7 +96,10 @@ function gesture(node, spec) {
       if (!touch && node.hasPointerCapture(id)) node.releasePointerCapture(id)
       if (!started) return
       suppress = true
-      spec.end(movement, e && e.timeStamp - last <= 90 ? speed : 0, aborted)
+      // The control projections below use px/ms. Include the release sample
+      // so pausing before lift-off never reuses an earlier fling.
+      const speed = e && !aborted ? clamp(samples.push(movement, e.timeStamp) / 1000, -2.5, 2.5) : 0
+      spec.end(movement, speed, aborted)
     }
     function move(e) {
       if (touch && (e.touches.length !== 1 || !e.cancelable)) return finish(true)
@@ -117,11 +122,8 @@ function gesture(node, spec) {
         }
       }
       if (e.cancelable) e.preventDefault()
-      const dt = Math.max(12, e.timeStamp - last)
-      const current = clamp((delta - movement) / dt, -2.5, 2.5)
-      speed = dt > 90 || current * speed < 0 ? current : current * 0.65 + speed * 0.35
+      samples.push(delta, e.timeStamp)
       movement = delta
-      last = e.timeStamp
       spec.move(delta)
     }
     reset = finish
@@ -571,8 +573,7 @@ export class GrowSwipeAction extends HTMLElement {
       },
       move: (dx) => {
         const d = start + dx * sign
-        const edge = clamp(d, 0, distance)
-        this.#body.style.transform = 'translateX(' + (edge + clamp((d - edge) * 0.14, -10, 10)) * sign + 'px)'
+        this.#body.style.transform = 'translateX(' + rubber(d, 0, distance, 10) * sign + 'px)'
       },
       end: (dx, v, cancel) => {
         this.#body.removeAttribute('data-drag')
@@ -1497,8 +1498,8 @@ export class GrowPicker extends GrowSheet {
       },
       move: (delta) => {
         const pos = start + delta
-        const edge = clamp(pos, -44 * (this.#options.length - 1), 0)
-        this.#track.style.transform = 'translateY(' + (edge + clamp((pos - edge) * 0.21, -16, 16)) + 'px)'
+        const y = rubber(pos, -44 * Math.max(0, this.#options.length - 1), 0, 16)
+        this.#track.style.transform = 'translateY(' + y + 'px)'
         this.#select(this.#valid(Math.round(-pos / 44), delta < 0 ? 1 : -1))
       },
       end: (delta, v, cancel) => {

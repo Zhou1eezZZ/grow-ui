@@ -37,7 +37,7 @@ export async function serve({ port = 0, dir = 'public', test = false } = {}) {
       res.setHeader('Content-Type', type + (/text|json|javascript/.test(type) ? '; charset=utf-8' : ''))
       res.setHeader('Cache-Control', 'no-cache')
       if (
-        /^\/(?:icons|register)\/(?:[a-z]+\/)?[a-z0-9-]+\.(js|svg)$/.test(request) ||
+        /^\/(?:icons|register|motion)\/(?:[a-z]+\/)?[a-z0-9-]+\.(js|svg)$/.test(request) ||
         /^\/[a-z0-9-]+\.js$/.test(request) ||
         /^\/assets\/[a-z0-9-]+\.(webp|mp3|mp4)$/.test(request)
       )

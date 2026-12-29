@@ -22,12 +22,13 @@
 
 - 独立包的名称与版本保存在 `icons/package.json`。在 `icons/art/` 按类别维护名称、中文标签、检索词和一至两条路径。原有基础图形放在 `icons/paths/core.js`、`more.js`，需要在原生按钮中直接渲染的新控件图形放进 `icons/paths/ui.js` 并登记到 `icons/ui-labels.js`。单个组件直接导入所用的路径和 `icons/internal.js` 的渲染函数，避免引入图库总表。
 - 确认 `icons/catalog.js` 的名称无碰撞，按[动作设计](./docs/icon-motion.md)登记 `icons/meaning.js`。主轮廓和局部标记分别核对 16、24、32 px。测试直角帽、极值笔宽、暗色背景、动态中断与减少动态。涉及导出器时同步检查路径与原生绘制结果。
-- `npm run build:icons` 单独输出 `icons/dist`。根目录 `npm run build` 会生成两个可独立安装的归档和网站预览分块。搜索索引、原生代码生成器和预览图只用于官网或文档。更新发布版本时，请同步 README、快速开始、接口与变更记录中的链接。运行 `node scripts/deploy.mjs --dry-run` 可以对比发布树，不会推送。
-- `npm run test:package` 在两个独立空目录中安装归档，为单枚 JS 数据、静态 SVG、Web 注册和声明文件检查路径与体积。框架验证使用 `npm --prefix examples/frameworks run test:icons`。原生验证可运行 `GROW_BROWSERS=chromium,webkit,firefox node scripts/check-native-icons.mjs`，有 SDK 时设置 `GROW_IOS=1`、`ANDROID_JAR` 和 `KOTLINC`。用 Chrome 和 ffmpeg 运行 `node scripts/record-icons.mjs` 可重录文档动图。
+- `npm run build:icons` 单独输出 `icons/dist`。根目录 `npm run build` 会生成三个可独立安装的归档和网站预览分块。搜索索引、原生代码生成器和预览图只用于官网或文档。更新发布版本时，请同步 README、快速开始、接口与变更记录中的链接。运行 `node scripts/deploy.mjs --dry-run` 可以对比发布树，不会推送。
+- `npm run test:package` 在三个独立空目录中安装归档，为单枚 JS 数据、静态 SVG、Web 注册和声明文件检查路径与体积。框架验证使用 `npm --prefix examples/frameworks run test:icons`。原生验证可运行 `GROW_BROWSERS=chromium,webkit,firefox node scripts/check-native-icons.mjs`，有 SDK 时设置 `GROW_IOS=1`、`ANDROID_JAR` 和 `KOTLINC`。用 Chrome 和 ffmpeg 运行 `node scripts/record-icons.mjs` 可重录文档动图。
 
 ## 交付约定
 
 - 组件源码中的 `define('grow-name', GrowName)` 必须是独立顶层语句。新分组同步 `scripts/modules.mjs` 与 `package.json` 公开入口。组件之间的标签依赖登记到 `scripts/entries.mjs`。单组件工厂中只有类与自身属性声明可标注纯函数。注册和自动扫描保留副作用。
+- `motion/src` 为独立动效包、组件与实验室的共同来源。改动模型时在根目录运行 `npm --prefix motion test` 及 `npm --prefix motion run test:browser`。进入新版本后，使用 `npm --prefix motion run size -- --write` 记录构建体积，并同步包版本及文档。纯函数的速度以秒为单位，时间以毫秒为单位。声音和振动的自动测试使用替身，发布说明中单列真机覆盖。
 - `scripts/esm.mjs` 生成保留依赖关系的 ESM 与单标签的浏览器脚本。工程归档排除官网浏览器包。类型声明、可选 React 类型和组件清单必须通过实际消费项目检查。单个控件在全新页面构造，防止其他测试提前注册依赖。
 - 提交前确认 `npm --prefix examples/frameworks run test:tsx` 和 `npm --prefix examples/frameworks run test:delivery` 通过。CI 在拉取请求和手动触发时运行独立浏览器检查，不包含发布权限。发布前另在本机复查触屏、原生导出和减弱动态。
 - 每个阶段用 Git 标签记录 API 和已知边界。发新版后检查原有归档摘要。公开授权和 npm 注册表发布由维护者单独决定。

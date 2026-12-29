@@ -11,7 +11,7 @@ const rebuild = () => {
 rebuild()
 console.log((await serve({ port: +(process.env.PORT || 4173) })).url)
 let timer
-for (const file of ['tokens.json', 'src', 'site', 'docs', 'icons']) {
+for (const file of ['tokens.json', 'src', 'site', 'docs', 'motion/src', 'icons']) {
   watch(file, { recursive: true }, (_, name) => {
     if (file === 'icons' && (!name || /^(?:dist|node_modules)(?:\/|$)/.test(name))) return
     clearTimeout(timer)

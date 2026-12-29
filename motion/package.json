@@ -1,0 +1,60 @@
+{
+  "name": "grow-motion",
+  "version": "0.1.0",
+  "description": "Grow Motion · 可中断的数值动效、手势与共享元素转场",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git",
+    "directory": "motion"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "SIZE.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./physics": {
+      "types": "./dist/physics.d.ts",
+      "default": "./dist/physics.js"
+    },
+    "./value": {
+      "types": "./dist/value.d.ts",
+      "default": "./dist/value.js"
+    },
+    "./gesture": {
+      "types": "./dist/gesture.d.ts",
+      "default": "./dist/gesture.js"
+    },
+    "./shared": {
+      "types": "./dist/shared.d.ts",
+      "default": "./dist/shared.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "default": "./dist/feedback.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "size": "node scripts/size.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs && npm run test:types && npm run size",
+    "test:types": "tsc -p tests/node.json && tsc -p tests/web.json",
+    "test:browser": "npm run build && node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
+  }
+}

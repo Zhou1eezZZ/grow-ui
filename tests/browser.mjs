@@ -44,6 +44,7 @@ import { testMobile } from './mobile.mjs'
 import { testNavigation } from './navigation.mjs'
 import { testFeedback } from './feedback.mjs'
 import { testData } from './data.mjs'
+import { testPhysicsLab } from './physics-lab.mjs'
 import { testEffects } from './effects.mjs'
 import { testLists } from './lists.mjs'
 import { testLight } from './light.mjs'
@@ -78,6 +79,7 @@ const jobs = {
   testLists,
   testLight,
   testEffects,
+  testPhysicsLab,
   testPickers,
   testMedia,
   testGallery,

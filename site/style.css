@@ -1110,111 +1110,6 @@ article [data-back] {
   }
 }
 
-#lab > p {
-  margin: 18px 0 30px;
-  color: var(--grow-muted);
-  line-height: 1.8;
-}
-#bench {
-  grid-template-columns: 1.75fr 1fr;
-  align-items: stretch;
-}
-#bench grow-card {
-  padding: clamp(19px, 2.1vw, 32px);
-}
-#bench h2 {
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
-#bench figure {
-  margin: 12px 0 22px;
-}
-#plot {
-  display: block;
-  width: 100%;
-  max-height: 252px;
-}
-#bench figcaption {
-  display: flex;
-  justify-content: space-between;
-  color: var(--grow-muted);
-  font: 12px var(--tech);
-  margin: 0 8px;
-}
-#runway {
-  height: 44px;
-  position: relative;
-  margin: 8px 0 14px;
-  background: linear-gradient(90deg, transparent, var(--grow-line) 13%, var(--grow-line) 87%, transparent)
-    center/100% 1px no-repeat;
-}
-#runway::before,
-#runway::after,
-#orb {
-  position: absolute;
-  border-radius: 50%;
-  content: '';
-  width: 20px;
-  height: 20px;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-#runway::before,
-#runway::after {
-  border: 1px solid var(--grow-border);
-  left: 30%;
-}
-#runway::after {
-  left: 70%;
-}
-#orb {
-  width: 15px;
-  height: 15px;
-  z-index: 1;
-  background: var(--grow-active);
-  box-shadow: 0 0 15px color-mix(in srgb, var(--grow-active) 60%, transparent);
-}
-#playActions {
-  justify-content: center;
-}
-#playActions grow-button {
-  --height: 40px;
-}
-#restore {
-  color: var(--grow-muted);
-}
-#adjust {
-  height: 100%;
-  justify-content: space-between;
-}
-[data-stats] {
-  border-top: 1px solid var(--grow-line);
-  padding-top: 20px;
-  font-size: 13px;
-  color: var(--grow-muted);
-}
-[data-stats] strong {
-  color: var(--grow-fg);
-  font-size: clamp(15px, 1.4vw, 19px);
-  font-weight: 650;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-#lab #explain {
-  font-size: 14px;
-  margin-bottom: 46px;
-}
-#lab [data-help] {
-  font-size: 14px;
-}
-@media (max-width: 850px) {
-  #bench {
-    grid-template-columns: 1fr;
-  }
-  #bench figure {
-    margin: 12px 0;
-  }
-}
 article h2[tabindex='-1'] {
   outline: none;
 }
@@ -1258,9 +1153,6 @@ article h2[tabindex='-1'] {
 @media (max-width: 370px) {
   [data-filters] grow-segmented {
     font-size: 13px;
-  }
-  #bench grow-card {
-    padding: 14px;
   }
 }
 #follow,

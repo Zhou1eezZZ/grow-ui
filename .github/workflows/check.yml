@@ -39,10 +39,12 @@ jobs:
         if: matrix.engine == 'chromium'
         run: |
           node --test tests/*.test.mjs
+          npm --prefix motion test
           npm run docs:check
           npm run size | tee -a "$GITHUB_STEP_SUMMARY"
           npm run test:package
       - run: npm run test:browser
+      - run: npm --prefix motion run test:browser
       - run: npm --prefix examples/frameworks run test:delivery
       - run: npm --prefix examples/frameworks run test:tsx
       - run: npm --prefix examples/frameworks run test:samples

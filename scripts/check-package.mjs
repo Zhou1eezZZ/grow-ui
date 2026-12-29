@@ -27,7 +27,7 @@ try {
   for (const file of files) {
     assert.match(
       file.replaceAll('\\', '/'),
-      /^(?:[a-z0-9-]+\.d\.ts|custom-elements\.json|tokens\.css|esm(?:\/(?:lib|icons|icons\/paths|register))?(?:\/[a-z0-9-]+(?:\.d\.ts|\.js))?|icons(?:\/motion\.js)?|native(?:\/(?:GrowTokens\.(swift|kt)|grow_tokens\.dart))?)$/
+      /^(?:[a-z0-9-]+\.d\.ts|custom-elements\.json|tokens\.css|esm(?:\/(?:lib|icons|icons\/paths|motion|register))?(?:\/[a-z0-9-]+(?:\.d\.ts|\.js))?|icons(?:\/motion\.js)?|native(?:\/(?:GrowTokens\.(swift|kt)|grow_tokens\.dart))?)$/
     )
   }
   const schemas = JSON.parse(await readFile(join(path, info.customElements), 'utf8'))

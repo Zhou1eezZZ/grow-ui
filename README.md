@@ -10,6 +10,7 @@
 
 ## 近期更新
 
+- v0.7.0 发布 [Grow Motion](./motion/README.md)。在[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)拖拽、快甩、反向和放大照片，对照同一次运动的位置与速度。
 - v0.6.0 新增[订单全流程](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout)，可试库存不足、优惠过期、断网和重复确认。增加[表单问题汇总、上传队列和长按确认](./docs/flows.md)，可选[中英文界面和局部书写方向](https://zhou1eezzz.github.io/grow-ui/#languages)。
 
 - v0.5.0 发布独立浏览器文件和共享模块的工程包。支持 114 个单标签入口、可选 React 19 TSX 声明、编辑器清单和 Node 导入。示例见[日期选择器 TSX](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)，详见[按需接入](./docs/delivery.md)。
@@ -48,7 +49,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.6.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.7.0.tgz
 ```
 
 ```js
@@ -89,7 +90,7 @@ import 'grow-icons/register/cart'
 
 只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
 
-## v0.6.0 的组件
+## v0.7.0 的组件
 
 117 个自定义元素，113 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 

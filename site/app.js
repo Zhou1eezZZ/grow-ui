@@ -132,7 +132,7 @@ function home() {
     <grow-grid gap="16">
       ${[
         ['book', '设计指南', '从控件选型，到排版、材质和反馈。', 'guide'],
-        ['motion', '动效实验室', '拖动参数，感受质量与阻尼的变化。', 'motion'],
+        ['motion', '动效实验室', '弹簧改向、拖拽吸附与共享元素。', 'motion'],
         ['layers', '研究笔记', '逐期对照设计演示与作者文章。', 'research']
       ]
         .map(
@@ -351,7 +351,7 @@ async function showSearch() {
       ['music', '音乐 · 播放设置'],
       ['chat', '对话 · 消息与失败重试']
     ].map(([id, title]) => ['scenes/' + id, title, '消费场景']),
-    ['motion', '动效实验室', '弹簧 · 曲线 · 动效'],
+    ['motion', '动效实验室', '弹簧 · 拖拽吸附 · 共享元素'],
     ...entries.map((i) => ['components/' + i.id, i.name + ' ' + i.en, '组件']),
     ...index.map((d) => [d.slug, d.title, '文档']),
     ...index.flatMap((d) => d.headings.map(([key, text]) => [d.slug + '/' + key, text, d.title]))

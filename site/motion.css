@@ -1,0 +1,650 @@
+#lab > p {
+  margin: 18px 0 30px;
+  color: var(--grow-muted);
+  line-height: 1.8;
+}
+#bench {
+  grid-template-columns: 1.75fr 1fr;
+  align-items: stretch;
+}
+#bench grow-card {
+  padding: clamp(19px, 2.1vw, 32px);
+}
+#bench h2 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+#bench figure {
+  margin: 12px 0 22px;
+}
+#plot {
+  display: block;
+  width: 100%;
+  max-height: 252px;
+}
+#bench figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--grow-muted);
+  font: 12px var(--tech);
+  margin: 0 8px;
+}
+#runway {
+  height: 44px;
+  position: relative;
+  margin: 8px 0 14px;
+  background: linear-gradient(90deg, transparent, var(--grow-line) 13%, var(--grow-line) 87%, transparent)
+    center/100% 1px no-repeat;
+}
+#runway::before,
+#runway::after,
+#orb {
+  position: absolute;
+  border-radius: 50%;
+  content: '';
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#runway::before,
+#runway::after {
+  border: 1px solid var(--grow-border);
+  left: 30%;
+}
+#runway::after {
+  left: 70%;
+}
+#orb {
+  width: 15px;
+  height: 15px;
+  z-index: 1;
+  background: var(--grow-active);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--grow-active) 60%, transparent);
+}
+#playActions {
+  justify-content: center;
+}
+#playActions grow-button {
+  --height: 40px;
+}
+#restore {
+  color: var(--grow-muted);
+}
+#adjust {
+  height: 100%;
+  justify-content: space-between;
+}
+[data-stats] {
+  border-top: 1px solid var(--grow-line);
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--grow-muted);
+}
+[data-stats] strong {
+  color: var(--grow-fg);
+  font-size: clamp(15px, 1.4vw, 19px);
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#lab #explain {
+  font-size: 14px;
+  margin-bottom: 46px;
+}
+#lab [data-help] {
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  #bench {
+    grid-template-columns: 1fr;
+  }
+  #bench figure {
+    margin: 12px 0;
+  }
+}
+@media (max-width: 370px) {
+  #bench grow-card {
+    padding: 14px;
+  }
+}
+/* Scoped to the lab. The site continues to supply typography and the shared palette. */
+#lab {
+  --lab-ink: var(--grow-focus);
+  --lab-tint: color-mix(in srgb, var(--grow-accent) 10%, var(--grow-surface));
+  padding-block: 44px 76px;
+}
+#lab [data-lab-name] {
+  border-radius: 30px;
+  background: var(--lab-tint);
+  border: 1px solid color-mix(in srgb, var(--grow-active) 24%, transparent);
+  color: var(--lab-ink);
+  padding: 4px 10px;
+  font: 12px/1.4 var(--tech);
+}
+#labFeedback {
+  color: var(--grow-muted);
+}
+#labNavigation {
+  margin-block: 27px 21px;
+}
+#labModes grow-option::part(base) {
+  padding-inline: 17px;
+  min-height: 40px;
+}
+#labModes grow-icon {
+  margin-right: 7px;
+  vertical-align: -3px;
+}
+#lab #explain {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--grow-muted);
+}
+#lab #bench {
+  grid-template-columns: minmax(0, 1.75fr) minmax(314px, 1fr);
+}
+#lab #bench > grow-card {
+  padding: clamp(20px, 2.1vw, 30px);
+  box-shadow: inset 0 1px #ffffff08;
+}
+#lab #bench > [data-lab-preview] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+#lab [data-lab-controls] {
+  height: 100%;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#lab [data-lab-controls] grow-segmented {
+  width: 100%;
+}
+#lab [data-lab-controls] grow-option::part(base),
+#lab #presets grow-option::part(base) {
+  padding-inline: 12px;
+}
+#lab [id$='Reset'] {
+  color: var(--grow-muted);
+}
+#lab [data-lab-note] {
+  min-height: 72px;
+  padding-top: 16px;
+  border-top: 1px solid var(--grow-line);
+  color: var(--grow-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+#lab [data-lab-state] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--grow-muted);
+  font-variant-numeric: tabular-nums;
+}
+#lab [data-lab-state]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--grow-active);
+}
+#lab #plot {
+  height: auto;
+  max-height: 258px;
+}
+#lab #bench figure {
+  margin: 16px 0 10px;
+}
+#lab figcaption {
+  align-items: center;
+}
+#lab [data-lab-measure] {
+  color: var(--lab-ink);
+  font-variant-numeric: tabular-nums;
+}
+#lab [data-lab-measure] span {
+  display: inline-block;
+  min-width: 9ch;
+  text-align: right;
+}
+#lab [data-lab-measure] span + span {
+  text-align: left;
+}
+#lab #runway {
+  margin: 12px 0;
+  height: 50px;
+}
+#lab #orb {
+  width: 17px;
+  height: 17px;
+  background:
+    radial-gradient(circle at 33% 22%, #ffffffd0, transparent 34%),
+    linear-gradient(140deg, var(--grow-accent), var(--grow-active));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--grow-active) 42%, transparent),
+    0 2px 6px #0002,
+    0 0 18px color-mix(in srgb, var(--grow-glow) 52%, transparent);
+}
+#lab #runway::before,
+#lab #runway::after {
+  width: 25px;
+  height: 25px;
+}
+#lab #playActions {
+  gap: 12px;
+}
+#lab #slow {
+  margin-left: 8px;
+}
+#lab [data-lab-actions] grow-button,
+#lab #playActions grow-button {
+  --height: 42px;
+  --pad: 16px;
+}
+
+#lab [data-lab-field] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  isolation: isolate;
+  margin: 20px 0;
+  border: 1px solid var(--grow-line);
+  border-radius: clamp(14px, 1.5vw, 20px);
+  min-height: 318px;
+  background:
+    radial-gradient(
+      ellipse at 50% 49%,
+      color-mix(in srgb, var(--grow-accent) 9%, transparent),
+      transparent 71%
+    ),
+    color-mix(in srgb, var(--grow-soft) 44%, var(--grow-surface));
+}
+#lab [data-lab-field]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--grow-muted) 28%, transparent) 0.8px,
+      transparent 1px
+    )
+    center / 19px 19px;
+  mask-image: linear-gradient(transparent, black 22%, black 74%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+#lab #dockField {
+  padding-inline: clamp(52px, 5vw, 68px);
+}
+#lab #dockRail {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  margin-bottom: 24px;
+  --dock-position: 50%;
+  --dock-tail: 0px;
+}
+#lab #dockRail::before,
+#lab #dockRail::after {
+  position: absolute;
+  content: '';
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+#lab #dockRail::before {
+  height: 2px;
+  top: calc(50% - 1px);
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--grow-active) var(--dock-position),
+    var(--grow-border) var(--dock-position)
+  );
+}
+#lab #dockRail::after {
+  top: calc(50% - 30px);
+  height: 5px;
+  background: repeating-linear-gradient(to right, var(--grow-border) 0 1px, transparent 1px 5%);
+  opacity: 0.7;
+}
+#lab [data-lab-points] i {
+  z-index: 1;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--grow-border);
+  background: var(--grow-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--grow-surface) 78%, transparent);
+}
+#lab [data-lab-points] span {
+  position: absolute;
+  top: 49px;
+  font: 13px var(--tech);
+  color: var(--grow-muted);
+}
+#lab [data-lab-points] [data-near] span {
+  color: var(--lab-ink);
+  font-weight: 700;
+}
+#lab [data-free] [data-lab-points] i:not(:first-child, :last-child) {
+  opacity: 0;
+}
+#lab [data-free] [data-lab-points] span {
+  display: none;
+}
+#lab #dockTail {
+  position: absolute;
+  pointer-events: none;
+  top: calc(50% - 11px);
+  left: min(var(--dock-position), calc(var(--dock-position) - var(--dock-tail)));
+  width: max(var(--dock-tail), calc(-1 * var(--dock-tail)));
+  height: 22px;
+  border-radius: 30px;
+  background: var(--grow-active);
+  opacity: 0.25;
+  filter: blur(10px);
+}
+#lab #puck {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  transform: translate3d(calc(var(--dock-position) - 50%), -50%, 0);
+  --height: 62px;
+  width: var(--height);
+  height: var(--height);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+#lab #puck::part(base) {
+  touch-action: pan-y pinch-zoom;
+  cursor: inherit;
+  background:
+    radial-gradient(ellipse at 36% 8%, #ffffff8a, transparent 45%),
+    linear-gradient(
+      160deg,
+      var(--grow-accent) 30%,
+      color-mix(in srgb, var(--grow-active) 48%, var(--grow-accent))
+    );
+  border: 1px solid color-mix(in srgb, var(--grow-active) 78%, var(--grow-surface));
+  box-shadow:
+    inset 0 1px 1px #ffffff9c,
+    inset 0 -3px 6px #0000001e,
+    0 0 0 6px color-mix(in srgb, var(--grow-accent) 14%, transparent),
+    0 6px 15px color-mix(in srgb, var(--grow-glow) 28%, #00000012);
+}
+#lab #dockField[data-hold] #puck {
+  cursor: grabbing;
+}
+#lab #dockField[data-hold] #puck::part(base) {
+  transform: scale(0.97);
+}
+#lab [data-lab-grip] {
+  width: 2.5px;
+  height: 19px;
+  background: currentColor;
+  border-radius: 6px;
+  box-shadow:
+    -6px 0 0 currentColor,
+    6px 0 0 currentColor;
+  opacity: 0.72;
+}
+#lab [data-lab-readout] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 42px);
+  font-size: 13px;
+  color: var(--grow-muted);
+}
+#lab [data-lab-readout] strong {
+  display: inline-block;
+  text-align: left;
+  min-width: 7ch;
+  margin-left: 4px;
+  font: 500 13px var(--tech);
+  color: var(--grow-fg);
+}
+#lab [data-lab-readout] span:last-child strong {
+  min-width: 10ch;
+}
+
+#lab #photoStage {
+  gap: clamp(15px, 2vw, 30px);
+}
+#lab #sharedPhoto {
+  width: min(34%, 170px);
+  aspect-ratio: 8/5;
+  flex: none;
+}
+#lab #photoStage[data-open] #sharedPhoto {
+  width: min(86%, 408px);
+}
+#lab #sharedPhoto::part(base) {
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--grow-line);
+  box-shadow:
+    0 7px 23px -9px #03081166,
+    inset 0 1px 0 #ffffff55;
+}
+#lab #sharedPhoto::part(content),
+#lab #motionPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#lab #motionPhoto {
+  object-fit: cover;
+}
+#lab #photoCaption {
+  position: relative;
+  max-width: 44%;
+  z-index: -1;
+}
+#lab #photoStage[data-open] #photoCaption {
+  display: none;
+}
+#lab #photoCaption strong {
+  font-size: clamp(19px, 2.1vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+#lab #photoCaption p {
+  font-size: 14px;
+  color: var(--grow-muted);
+}
+#lab [data-sectionhead] {
+  margin-top: 38px;
+}
+#lab #sourceMode::part(track) {
+  padding: 3px;
+}
+#lab #sourceMode grow-option::part(base) {
+  padding: 4px 11px;
+  min-height: 32px;
+  font-size: 13px;
+}
+#lab #codeHelp {
+  margin: 14px 0 0;
+}
+
+@media (max-width: 950px) {
+  #lab #explain {
+    font-size: 13px;
+  }
+  #lab #bench {
+    grid-template-columns: minmax(0, 1.55fr) minmax(288px, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  #lab #bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #labNavigation {
+    align-items: start;
+    flex-direction: column;
+    margin-block: 20px;
+    gap: 11px;
+  }
+  #lab [data-lab-field] {
+    min-height: clamp(220px, 48vw, 318px);
+  }
+  #lab #bench #adjust,
+  #lab [data-lab-controls] {
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  #lab {
+    padding-block: 29px 45px;
+  }
+  #labHeading {
+    gap: 6px;
+  }
+  #labHeading > grow-stack:first-child {
+    gap: 11px;
+  }
+  #labFeedback {
+    width: 100%;
+  }
+  #labNavigation {
+    margin-block: 12px 16px;
+  }
+  #labModes {
+    width: 100%;
+  }
+  #labModes grow-icon {
+    display: none;
+  }
+  #labModes grow-option::part(base) {
+    padding-inline: 8px;
+  }
+  #lab #bench {
+    gap: 14px;
+  }
+  #lab #bench > grow-card {
+    padding: 18px;
+  }
+  #lab #playActions {
+    gap: 8px;
+  }
+  #lab #slow {
+    margin-left: 2px;
+  }
+  #lab #bench figcaption {
+    margin-inline: 1px;
+    font-size: 11px;
+  }
+  #lab #dockField {
+    padding-inline: 46px;
+  }
+  #lab #puck {
+    --height: 50px;
+  }
+  #lab [data-lab-readout] {
+    bottom: 13px;
+    gap: 8px;
+  }
+  #lab #photoCaption p {
+    font-size: 12px;
+  }
+  #lab [data-sectionhead] {
+    margin-top: 25px;
+    gap: 14px;
+  }
+  #lab [data-sectionhead] > grow-stack {
+    width: 100%;
+    justify-content: space-between;
+    gap: 7px;
+  }
+}
+@media (max-width: 420px) {
+  #lab [data-lab-actions] grow-button,
+  #lab #playActions grow-button {
+    --pad: 10px;
+  }
+  #lab #presets {
+    width: 100%;
+  }
+  #lab #bench #presets grow-option::part(base) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 370px) {
+  #lab #bench > grow-card {
+    padding: 14px;
+  }
+  #labModes grow-option::part(base) {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  #lab [data-lab-name] {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  #lab #bench figcaption,
+  #lab [data-lab-readout],
+  #lab [data-lab-readout] strong {
+    font-size: 11px;
+  }
+  #lab #sourceMode grow-option::part(base) {
+    padding-inline: 8px;
+  }
+  #lab #bench [data-stats] {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lab #dockTail {
+    display: none;
+  }
+  #lab #puck::part(base) {
+    transform: none !important;
+  }
+}
+@media (forced-colors: active) {
+  #lab #trace,
+  #lab #goal {
+    stroke: CanvasText;
+  }
+  #lab #orb,
+  #lab #marker {
+    background: Highlight;
+    fill: Highlight;
+    forced-color-adjust: none;
+  }
+  #lab #puck::part(base) {
+    border: 2px solid ButtonText;
+  }
+  #lab [data-lab-grip] {
+    background: ButtonText;
+  }
+}

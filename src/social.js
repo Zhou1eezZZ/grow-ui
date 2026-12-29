@@ -1,3 +1,4 @@
+import { tween } from '../motion/src/physics.js'
 import { svg, setIcon } from '../icons/internal.js'
 import { heart, close, down, chevron, check } from '../icons/paths/core.js'
 import { bookmark, person, photo } from '../icons/paths/more.js'
@@ -324,6 +325,7 @@ export class GrowNumber extends Component {
   #formatter
   #formatted = ''
   #shown = 0
+  #velocity = 0
   #frame
   #watch
   constructor() {
@@ -385,6 +387,7 @@ export class GrowNumber extends Component {
     this.#box.removeAttribute('data-running')
     this.#box.style.removeProperty('width')
     this.#face.hidden = true
+    this.#velocity = 0
     this.#shown = this.value
   }
   sync(name) {
@@ -407,6 +410,7 @@ export class GrowNumber extends Component {
     const goal = this.value
     const to = format.format(goal)
     if (name === 'value' && to === this.#formatted) return
+    const velocity = this.#velocity
     const start = this.#shown,
       from = format.format(start)
     const ms = this.duration
@@ -436,6 +440,8 @@ export class GrowNumber extends Component {
     const signal = this.#watch.signal
     this.ownerDocument.addEventListener('visibilitychange', () => this.#finish(), { signal })
     matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', () => this.#finish(), { signal })
+    // A count must stay between its endpoints even during a rapid reversal.
+    const path = tween(start, goal, { duration: ms, velocity: morph ? 0 : velocity })
     const began = performance.now()
     const tick = (now) => {
       const t = Math.max(0, Math.min(1, (now - began) / ms))
@@ -443,8 +449,10 @@ export class GrowNumber extends Component {
         this.#finish()
         return
       }
-      const progress = 1 - (1 - t) ** 3
-      this.#shown = start + (goal - start) * progress
+      const sample = path.at(t * ms)
+      this.#shown = sample.value
+      this.#velocity = morph ? 0 : sample.velocity
+      const progress = (sample.value - start) / (goal - start)
       if (before !== end) this.#box.style.width = before + (end - before) * progress + 'px'
       if (morph) {
         face.style.setProperty('--first', 1 - t)

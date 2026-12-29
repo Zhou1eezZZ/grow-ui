@@ -12,6 +12,14 @@ const nameList = new Set([
   ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
   ...groups.map((name) => 'examples/' + name + '.js'),
   ...assetNames.map((name) => 'assets/' + name),
+  'motion.css',
+  ...['index', 'physics', 'gesture', 'value', 'shared', 'feedback'].flatMap((file) => [
+    'motion/' + file + '.js',
+    'motion/' + file + '.d.ts'
+  ]),
+  'motion/units.js',
+  'motion/environment.js',
+  'motion/types.d.ts',
   'icons.js',
   'icon-native.js',
   'icons.css',
@@ -42,6 +50,7 @@ const source = git('rev-parse', 'HEAD')
 const branch = 'refs/heads/gh-pages'
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 const iconVersion = JSON.parse(readFileSync('icons/package.json', 'utf8')).version
+const motionVersion = JSON.parse(readFileSync('motion/package.json', 'utf8')).version
 const dryRun = process.argv.includes('--dry-run')
 const origin = git('remote', 'get-url', 'origin')
 assert.match(origin, /^(git@github\.com:|https:\/\/github\.com\/)[a-zA-Z0-9_.-]+\/grow-ui(?:\.git)?$/)
@@ -72,7 +81,7 @@ const allowed = [
 // installing with their original lockfile integrity, even after docs-only pushes.
 const head = git('ls-remote', 'origin', branch).split(/\s+/)[0]
 const history = new Map()
-const archive = /^grow-(?:ui|icons)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.tgz$/i
+const archive = /^grow-(?:ui|icons|motion)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.tgz$/i
 if (head) {
   git('fetch', '--quiet', '--no-tags', 'origin', branch)
   for (const row of git('ls-tree', '-r', head).split('\n')) {
@@ -82,10 +91,14 @@ if (head) {
 }
 const current = 'grow-ui-' + version + '.tgz'
 const standalone = 'grow-icons-' + iconVersion + '.tgz'
+const motionArchive = 'grow-motion-' + motionVersion + '.tgz'
+const archives = [current, standalone, motionArchive]
+const motionFrozen = history.has(motionArchive)
 const frozen = history.has(current)
 const iconFrozen = history.has(standalone)
 const dirs = new Set([
   'assets',
+  'motion',
   'native',
   'reading',
   'examples',
@@ -115,14 +128,16 @@ function makeTree(dir = '') {
     }
   for (const entry of readdirSync(join('public', dir), { withFileTypes: true })) {
     const file = dir + entry.name
-    if (archive.test(file) && (![current, standalone].includes(file) || history.has(file))) continue
+    if (archive.test(file) && (!archives.includes(file) || history.has(file))) continue
     if (entry.isDirectory() && dirs.has(file)) {
       lines.push('040000 tree ' + makeTree(file + '/') + '\t' + entry.name)
     } else if (
       entry.isFile() &&
-      (nameList.has(file) || file === current || file === standalone || allowed.some((re) => re.test(file)))
+      (nameList.has(file) || archives.includes(file) || allowed.some((re) => re.test(file)))
     ) {
       const id = iconIDs.get(file) || git('hash-object', '-w', '--', 'public/' + file)
+      if (motionFrozen && file.startsWith('motion/'))
+        assert.equal(id, history.get(file), 'Bump the Grow Motion version before changing ' + file)
       if (iconFrozen && /^icons\/(?:data\/|register\/|svg\/|(?:element|index|svg|motion)\.js$)/.test(file))
         assert.equal(id, history.get(file), 'Bump the Grow Icons version before changing ' + file)
       if (
@@ -148,6 +163,9 @@ for (const file of [
   'grow-ui.js',
   current,
   standalone,
+  motionArchive,
+  'motion/index.js',
+  'motion/physics.js',
   'icons/catalog.js',
   'icons/register/planet.js',
   'icons/motion.js',
@@ -171,7 +189,14 @@ const commit = git(
   tree,
   ...(head ? ['-p', head] : []),
   '-m',
-  'Publish grow-ui ' + version + ' and Grow Icons ' + iconVersion + ' from ' + source.slice(0, 10)
+  'Publish grow-ui ' +
+    version +
+    ' and Grow Icons ' +
+    iconVersion +
+    ' and Grow Motion ' +
+    motionVersion +
+    ' from ' +
+    source.slice(0, 10)
 )
 git('push', 'origin', commit + ':' + branch)
 console.log('Published', commit)

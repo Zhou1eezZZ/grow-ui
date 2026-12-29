@@ -1,15 +1,13 @@
 import tokens from '../tokens.json' with { type: 'json' }
+import { spring } from '../motion/src/physics.js'
 
 // Turn one physical description into a sampled easing shared by all controls.
 export function sampleSpring({ mass, stiffness, damping, sampleMs }, duration) {
-  const alpha = damping / (2 * mass)
-  const w = Math.sqrt(stiffness / mass - alpha ** 2)
-  const steps = Math.round(duration / sampleMs)
-  return Array.from({ length: steps + 1 }, (_, i) => {
-    if (i === steps) return 1
-    const t = (i * duration) / (steps * 1000)
-    return +(1 - Math.exp(-alpha * t) * (Math.cos(w * t) + (alpha / w) * Math.sin(w * t))).toFixed(4)
-  })
+  const path = spring(0, 1, { mass, stiffness, damping })
+  const steps = Math.max(1, Math.round(duration / sampleMs))
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    i === steps ? 1 : +path.at((i * duration) / steps).value.toFixed(4)
+  )
 }
 
 const declarations = (pairs, prefix = '', unit = '') =>

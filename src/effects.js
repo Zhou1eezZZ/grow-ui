@@ -1,3 +1,5 @@
+import { spring } from '../motion/src/physics.js'
+import { tracker } from '../motion/src/gesture.js'
 import { svg } from '../icons/internal.js'
 import { chevron, down, check, close } from '../icons/paths/core.js'
 import { chevronLeft, chevronUp, gripVertical } from '../icons/paths/ui.js'
@@ -34,23 +36,34 @@ const common = `
   @media(forced-colors:active){button,a{border:1px solid ButtonText}}
 `
 
-// Retargeting changes only the goal. Keep both position and velocity when
-// reversing. Short integration steps avoid unstable jumps after a slow frame.
+// Retarget from the displayed position and velocity. Dragging can change
+// both directly, so keep a cached path only while its last sample matches.
 class Spring {
   velocity = 0
+  #path
+  #sample
+  #elapsed
   constructor(initial = 0) {
     this.x = this.goal = initial
   }
-  step(dt, instant, k = 220, c = 24) {
-    const count = Math.max(1, Math.ceil(dt * 150))
-    const h = dt / count
-    for (let i = 0; i < count; i++) {
-      this.velocity += ((this.goal - this.x) * k - this.velocity * c) * h
-      this.x += this.velocity * h
+  step(dt, instant, stiffness = 220, damping = 24) {
+    if (!instant && (this.goal !== this.x || this.velocity)) {
+      if (
+        this.#path?.target !== this.goal ||
+        this.#sample.value !== this.x ||
+        this.#sample.velocity !== this.velocity
+      ) {
+        this.#path = spring(this.x, this.goal, { velocity: this.velocity, stiffness, damping })
+        this.#elapsed = 0
+      }
+      this.#sample = this.#path.at((this.#elapsed += dt * 1000))
+      this.x = this.#sample.value
+      this.velocity = this.#sample.velocity
+      if (Math.abs(this.goal - this.x) > 0.0005 || Math.abs(this.velocity) > 0.004) return true
     }
-    if (!instant && (Math.abs(this.goal - this.x) > 0.0005 || Math.abs(this.velocity) > 0.004)) return true
     this.x = this.goal
     this.velocity = 0
+    this.#path = undefined
     return false
   }
 }
@@ -69,8 +82,8 @@ function frames(host, render) {
   function tick(now) {
     frame = 0
     if (!active || !visible || host.ownerDocument.hidden || !host.isConnected) return
-    const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 1 / 60
-    last = now
+    const dt = Math.max(0, (now - last) / 1000)
+    last = Math.max(last, now)
     if (render(dt, media.matches) && !media.matches) frame = requestAnimationFrame(tick)
     else last = 0
   }
@@ -81,7 +94,10 @@ function frames(host, render) {
     if (!visible || host.ownerDocument.hidden || reduced()) {
       stop()
       render(0, true)
-    } else if (!frame) frame = requestAnimationFrame(tick)
+    } else if (!frame) {
+      last = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
   }
   const observer = new IntersectionObserver((entries) => {
     visible = entries.at(-1).isIntersecting
@@ -123,14 +139,15 @@ function dragSurface(el, handlers) {
     const doc = el.ownerDocument
     const controller = new AbortController()
     const opts = { capture: true, signal: controller.signal }
-    let previous = 0,
-      last = event.timeStamp,
-      v = 0
+    const samples = tracker(90)
+    samples.push(0, event.timeStamp)
+    let previous = 0
     session = (aborted, e) => {
       controller.abort()
       session = null
       if (el.hasPointerCapture(id)) el.releasePointerCapture(id)
-      if (moved) handlers.end(aborted, e && e.timeStamp - last < 90 ? v : 0)
+      if (moved)
+        handlers.end(aborted, e && !aborted ? clamp(samples.push(previous, e.timeStamp) / 1000, -2, 2) : 0)
     }
     doc.addEventListener(
       'pointermove',
@@ -150,9 +167,8 @@ function dragSurface(el, handlers) {
           handlers.start?.()
         }
         if (e.cancelable) e.preventDefault()
-        v = clamp((dx - previous) / Math.max(12, e.timeStamp - last), -2, 2)
+        samples.push(dx, e.timeStamp)
         previous = dx
-        last = e.timeStamp
         handlers.move(dx, e)
       },
       opts
