@@ -1,9 +1,9 @@
 {
   "name": "grow-icons",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Grow Icons · 单枚引入、有语义动效的 24 单位 SVG 图标",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git",

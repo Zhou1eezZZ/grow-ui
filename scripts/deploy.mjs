@@ -16,12 +16,14 @@ const nameList = new Set([
   'blocks.js',
   'blocks.css',
   'blocks.json',
+  'LICENSE.txt',
   'block-file.js',
   'block-design.js',
   'studio.js',
   'studio-scheme.js',
   'studio.css',
   ...blockIds.flatMap((id) => ['js', 'css', 'html'].map((ext) => 'blocks/' + id + '.' + ext)),
+  'number-motion.js',
   'motion.css',
   ...['index', 'physics', 'gesture', 'value', 'shared', 'feedback'].flatMap((file) => [
     'motion/' + file + '.js',
@@ -156,10 +158,12 @@ function makeTree(dir = '') {
         (file === 'tokens.json' ||
           file === 'custom-elements.json' ||
           file.startsWith('native/') ||
+          file === 'number-motion.js' ||
           file === 'icons/motion.js' ||
           file.startsWith('register/') ||
           packages.some((name) => name + '.js' === file || name + '.d.ts' === file) ||
           file === 'events.d.ts' ||
+          file === 'tokens-css.d.ts' ||
           file === 'tokens.css')
       ) {
         assert.equal(id, history.get(file), 'A published module changed. Bump the version for ' + file)
@@ -184,6 +188,10 @@ for (const file of [
   'icons/register/planet.js',
   'icons/motion.js',
   'reading/guide.html',
+  'reading/compatibility.html',
+  'reading/notices.html',
+  'number-motion.js',
+  'LICENSE.txt',
   'bloom.js'
 ])
   assert.ok(statSync(join('public', file)).size > 0)

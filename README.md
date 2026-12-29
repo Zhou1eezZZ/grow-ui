@@ -2,36 +2,13 @@
 
 **会生长的 UI 组件库。** grow 有两层含义。我们持续从枯白啃设计的公开作品和文章中吸收新观察，把验证过的做法写进指南。动作也从真实的接触、施力、惯性和阻尼出发，让手指随时能接住运动中的物体。
 
-[官网](https://zhou1eezzz.github.io/grow-ui/) · [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) · [Grow Studio](https://zhou1eezzz.github.io/grow-ui/#studio) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [113 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [九个应用模板](https://zhou1eezzz.github.io/grow-ui/#blocks) · [七个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
+[官网](https://zhou1eezzz.github.io/grow-ui/) · [组件目录](https://zhou1eezzz.github.io/grow-ui/#components) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [GitHub 下载](https://github.com/Zhou1eezZZ/grow-ui/releases/tag/v1.0.0) · [版本与兼容性](./docs/compatibility.md) · [MIT](./LICENSE)
+
+117 个自定义元素，113 组可操作示例。Web Components 可在原生 HTML、React、Vue、Svelte 和 Angular 中使用。零第三方运行时依赖，无需拼接工具类。默认跟随系统明暗模式，支持单独导入一个标签。
 
 [![grow-ui 浅色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
 
-[浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
-
-## 近期更新
-
-- v0.9.0 发布 [Grow Studio](https://zhou1eezzz.github.io/grow-ui/#studio)。调整颜色、圆角、间距、字体、图标和回弹，保存到本机后可应用到九个模板，并导出 CSS 与 JSON。
-- v0.8.0 增加 [Grow Blocks](https://zhou1eezzz.github.io/grow-ui/#blocks)。九个可操作的 C 端页面模板，提供离线 HTML、在线源代码和项目接入示例。
-- v0.7.0 发布 [Grow Motion](./motion/README.md)。在[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)拖拽、快甩、反向和放大照片，对照同一次运动的位置与速度。
-- v0.6.0 新增[订单全流程](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout)，可试库存不足、优惠过期、断网和重复确认。增加[表单问题汇总、上传队列和长按确认](./docs/flows.md)，可选[中英文界面和局部书写方向](https://zhou1eezzz.github.io/grow-ui/#languages)。
-
-- v0.5.0 发布独立浏览器文件和共享模块的工程包。支持 114 个单标签入口、可选 React 19 TSX 声明、编辑器清单和 Node 导入。示例见[日期选择器 TSX](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx)，详见[按需接入](./docs/delivery.md)。
-
-- v0.4.0 配套发布独立的 [Grow Icons 0.1.0](https://zhou1eezzz.github.io/grow-ui/#icons)。504 枚图标覆盖 19 个分类，配有 102 种语义动作。导航栏选择「图标」进入检索、调节笔画与边角、双色预览、复制代码和 SVG 下载。
-
-- v0.3.1 修复输入框悬停时色块覆盖圆角的问题。清空、加减和显隐等图标保留原有点击范围，按住边缘再松手仍可触发。[查看悬停对照](./design-qa.md)与[日期示例](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)。
-- [主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)提供六套可单独改色的预设。用一个 HEX 生成明暗各 19 个颜色角色，也可锁定辅助色、改中性色和状态色、微调单项并导出 CSS、JS 或 JSON。官网初次访问跟随系统，没有深色偏好时用浅色。
-- [日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)和[独立月历](https://zhou1eezzz.github.io/grow-ui/#components/calendar)共用日历，点年或月直接跳转，支持四位年份、跨月范围和取消恢复。鼠标或触屏点选后不会留下整组的键盘焦点框。
-- 每个组件页默认显示 React 示例。可切换 Vue、Svelte、Angular、HTML、Swift、Kotlin，复制、下载或打开[独立预览](https://zhou1eezzz.github.io/grow-ui/#demo/date-picker)。Swift 和 Kotlin 内嵌同一套 Web 组件，接入方法见[多平台示例](./docs/snippets.md)。
-- 双叶标志移除叶片内的深色描边，配色跟随主题。品牌字使用 MuseoModerno，正文与数据沿用界面字体。
-
-[![主题编辑器同时展示明暗预览、主色、辅助色与颜色变量](./docs/assets/theme-editor.png)](https://zhou1eezzz.github.io/grow-ui/#themes)
-
-## 先试试级联选择
-
-[![桌面级联选择器，显示浙江省、杭州市和下辖地区，以及斜向移动的保护区域](./docs/assets/cascader.png)](https://zhou1eezzz.github.io/grow-ui/#components/cascader)
-
-[打开级联选择器](https://zhou1eezzz.github.io/grow-ui/#components/cascader)。鼠标移到浙江省、杭州市，再斜着移向滨江区。经过其他行时，菜单会给手势留出一条通路。手机点按进入下一层，返回时保留之前的选择。可开启路径搜索，支持输入法、键盘与原生表单。参见[使用文档](./docs/choices.md)和[第 002 期设计依据](./docs/research/01-10.md)。
+[移动版预览](./docs/assets/mobile.png) · [设计验收](./design-qa.md) · [变更记录](./CHANGELOG.md) · [自托管浏览器文件](https://github.com/Zhou1eezZZ/grow-ui/releases/download/v1.0.0/grow-ui-web-1.0.0.zip) · [SVG 图标集](https://github.com/Zhou1eezZZ/grow-ui/releases/download/v1.0.0/grow-icons-svg-1.0.0.zip)
 
 ## 直接用
 
@@ -51,7 +28,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.9.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz
 ```
 
 ```js
@@ -74,12 +51,31 @@ applyPalette('#6854df')
 
 单独注册按钮使用 `import 'grow-ui/register/button'`，原来 `grow-ui/button` 的引入方式继续可用。服务端可导入 ESM 并输出带初值的标签，实际交互由客户端接管。使用 React 19 和 TypeScript 时添加 `import type {} from 'grow-ui/react-types'`。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。播放图标动效时还需保留同级 `icons/motion.js`。
 
+## 选一条开始路径
+
+| 想完成的事 | 去哪里试 |
+| --- | --- |
+| 从一页能用的界面开始 | [Grow Blocks](https://zhou1eezzz.github.io/grow-ui/#blocks) 提供九个页面模板，支持预览、复制与离线下载。试试[图片发布](https://zhou1eezzz.github.io/grow-ui/#blocks/publish)、[预约](https://zhou1eezzz.github.io/grow-ui/#blocks/booking)或[对话](https://zhou1eezzz.github.io/grow-ui/#blocks/assistant) |
+| 为产品定一套风格 | [Grow Studio](https://zhou1eezzz.github.io/grow-ui/#studio) 可以编辑字体、布局、图标和动效，用一页旅行应用实时预览。保存到本机后可套用到模板，再导出 CSS 和 JSON |
+| 根据一个颜色生成主题 | [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) 内置六套预设，支持生成和单独修改明暗各 19 个颜色角色，实时作用于全站 |
+| 调整交互手感 | [Grow Motion](./motion/README.md) 是独立的物理与手势包。在[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)试试慢放改向、拖拽吸附和照片转场 |
+| 查找一枚图标 | [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) 收录 504 枚原创图标和 102 种语义动作，支持单枚引入与导出 |
+| 检查框架接入 | [日期选择器 TSX](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=tsx) 展示属性、表单和事件。默认示例为 React，也能切到 Vue、Svelte、Angular、HTML、Swift 和 Kotlin |
+
+[![在 Grow Studio 的旅行应用中调整颜色、布局、图标和弹簧参数](./docs/assets/v1-studio.png)](https://zhou1eezzz.github.io/grow-ui/#studio)
+
+## 先试试级联选择
+
+[![桌面级联选择器，显示浙江省、杭州市和下辖地区，以及斜向移动的保护区域](./docs/assets/cascader.png)](https://zhou1eezzz.github.io/grow-ui/#components/cascader)
+
+[打开级联选择器](https://zhou1eezzz.github.io/grow-ui/#components/cascader)。鼠标移到浙江省、杭州市，再斜着移向滨江区。经过其他行时，菜单会给手势留出一条通路。手机点按进入下一层，返回时保留之前的选择。可开启路径搜索，支持输入法、键盘与原生表单。参见[使用文档](./docs/choices.md)和[第 002 期设计依据](./docs/research/01-10.md)。
+
 ## 单独使用 Grow Icons
 
 [![Grow Icons 图标中心，按中文或英文查找图标，切换笔宽、边角和双色](./docs/assets/icons.png)](https://zhou1eezzz.github.io/grow-ui/#icons)
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.1.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-1.0.0.tgz
 ```
 
 ```js
@@ -92,7 +88,7 @@ import 'grow-icons/register/cart'
 
 只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
 
-## v0.9.0 的组件
+## v1.0.0 的组件
 
 117 个自定义元素，113 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 
@@ -122,33 +118,35 @@ import 'grow-icons/register/cart'
 
 HTML、React DOM 19、Vue 3、Svelte 5、Angular 20 共用相同的 Web Components。[开关](./docs/platforms.md)和[级联选择器](./examples/frameworks/README.md)已在 Chrome、Firefox、WebKit 运行。WebView 依赖内核与宿主设置，原生视图需要各平台的渲染实现。
 
-[设计参数](./tokens.json) 同源生成 CSS、Swift、Kotlin、Dart 常量。仓库提供 [SwiftUI 开关示例](./examples/ios/GrowSwitch.swift)，图标中心可以逐枚导出离线绘制的 Swift 和 Kotlin 代码，尚未发布整套原生组件包。详见[平台边界与验证](./docs/platforms.md)。
+[设计参数](./tokens.json) 同源生成 CSS、Swift、Kotlin、Dart 常量。仓库提供 [SwiftUI 开关与弹簧示例](./examples/ios/README.md)及 [Kotlin 弹簧计算](./examples/android/README.md)，图标中心可以逐枚导出离线绘制的 Swift 和 Kotlin 代码，尚未发布整套原生组件包。详见[平台边界与验证](./docs/platforms.md)。
 
 ## 设计依据
 
 [设计指南](./docs/design/README.md)按任务整理选型、版式、材质、明暗主题、反馈和可恢复操作。[动效规范](./docs/design/motion.md)包含物理模型、采样曲线、中断与回归矩阵。[组件手册](./docs/api.md)列出属性、方法、事件、插槽和样式部件。
 
-[研究笔记](./docs/research/README.md)以 2026-12-29 中午的公开内容为基线，覆盖枯白啃设计的 38 件抖音作品与作者站 37 期文章及演示。交集为 35 期。保留原片链接、对照时间和作者参数，在每章分别注明观察与项目取舍。原始媒体不入库。
+[从观察到组件](./docs/design/decisions.md)记录了翻书延迟、抬手位置、浮层与草稿焦点的实际问题和回归方法。
+
+[研究笔记](./docs/research/README.md)以 2026-12-29 的公开内容为基线，覆盖枯白啃设计的 38 件抖音作品与作者站 37 期文章及演示。交集为 35 期。保留原片链接、对照时间和作者参数，在每章分别注明观察与项目取舍。原始媒体不入库。
 
 更新资料时使用[增量核对流程](./docs/research/UPDATING.md)，将来源、结论、代码和验收留在同一次变更中。官网从 Markdown 构建，无需维护两套文字。
 
 ## 开发和复测
 
-需要 Node.js 22、npm 和一个可用的测试浏览器。框架示例有独立的开发依赖。
+开发时使用 Node.js 22 或 24、npm 和一个可用的测试浏览器。框架示例有独立的开发依赖。
 
 ```sh
 npm ci
-npm run dev
 npm run build
 npm run size
+npm run test:package
 npm run docs:check
 npm run docs:check -- --online
 npx playwright install chromium webkit firefox
 GROW_BROWSERS=chromium,webkit,firefox npm test
 ```
 
-已有 Chrome 可用 `GROW_BROWSER_CHANNEL=chrome npm test`。框架与原生端的独立复测命令在[跨端文档](./docs/platforms.md)。构建分别生成组件包 `dist/`、图标包 `icons/dist/` 和官网 `public/`。发布说明与兼容范围见[维护手册](./CONTRIBUTING.md)。
+使用 `npm run dev` 在本地预览。已有 Chrome 可用 `GROW_BROWSER_CHANNEL=chrome npm test`。框架与原生端的独立复测命令在[跨端文档](./docs/platforms.md)。构建生成组件包 `dist/`、图标包 `icons/dist/`、动效包 `motion/dist/` 和官网 `public/`。发布说明与兼容范围见[维护手册](./CONTRIBUTING.md)。
 
 ## 授权与来源
 
-项目尚未指定开源许可证。品牌字使用 [MuseoModerno](https://github.com/Omnibus-Type/MuseoModerno) 的可变字体子集，仅保留字标所用字符，[附 SIL OFL 授权](./site/assets/museomoderno-OFL.txt)。官网使用 Manrope 拉丁字形，附有 [SIL OFL 授权](./site/assets/manrope-OFL.txt)。GitHub 标志来自 [Simple Icons](https://simpleicons.org/)，用于标识仓库入口。示例中的耳机和风景图使用 ImageGen 生成，[提示词与对应文件](./docs/assets/illustration-prompts.json)随库记录。试听曲使用 Sound 生成，视频由[生长曲面录制脚本](./scripts/sample-video.mjs)制作。设计研究链接的内容归原作者所有。
+自研代码和原创图标采用 [MIT 许可证](./LICENSE)。[来源与授权范围](./THIRD_PARTY_NOTICES.md)列出第三方资源、样例媒体与外部研究素材。品牌字使用 [MuseoModerno](https://github.com/Omnibus-Type/MuseoModerno) 的可变字体子集，仅保留字标所用字符，[附 SIL OFL 授权](./site/assets/museomoderno-OFL.txt)。官网使用 Manrope 拉丁字形，附有 [SIL OFL 授权](./site/assets/manrope-OFL.txt)。GitHub 标志来自 [Simple Icons](https://simpleicons.org/)，用于标识仓库入口。示例中的耳机和风景图使用 ImageGen 生成，[提示词与对应文件](./docs/assets/illustration-prompts.json)随库记录。试听曲使用 Sound 生成，视频由[生长曲面录制脚本](./scripts/sample-video.mjs)制作。设计研究链接的内容归原作者所有。

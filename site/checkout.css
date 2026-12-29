@@ -9,6 +9,9 @@
   display: none !important;
 }
 [data-checkout] [data-checkout-title] {
+  font-size: clamp(19px, 4.5cqi, 23px);
+  font-weight: 680;
+  letter-spacing: -0.04em;
   margin: 0;
   scroll-margin-block-start: calc(var(--header, 0px) + 22px);
 }

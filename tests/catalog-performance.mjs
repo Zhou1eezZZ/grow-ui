@@ -40,7 +40,8 @@ async function coldLoad(page, base) {
     'blocks',
     'studio',
     'studio-scheme',
-    'motion/index'
+    'motion/index',
+    'number-motion'
   ]) {
     assert.equal(scripts.has(base + key + '.js'), false)
     assert.equal(scripts.has(base + 'examples/' + key + '.js'), false)

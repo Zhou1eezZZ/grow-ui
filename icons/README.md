@@ -1,6 +1,6 @@
 # Grow Icons
 
-[在图标中心挑选图形](https://zhou1eezzz.github.io/grow-ui/#icons) · [查看语义动效](https://zhou1eezzz.github.io/grow-ui/#icon-motion) · [下载 0.1.1 安装包](https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.1.tgz)
+[在图标中心挑选图形](https://zhou1eezzz.github.io/grow-ui/#icons) · [查看语义动效](https://zhou1eezzz.github.io/grow-ui/#icon-motion) · [下载 1.0.0 安装包](https://zhou1eezzz.github.io/grow-ui/grow-icons-1.0.0.tgz)
 
 **504 枚图标，19 个分类，102 种动作。** 点开[购物车](https://zhou1eezzz.github.io/grow-ui/#icons/cart)看车轮落地，或者试试[星球](https://zhou1eezzz.github.io/grow-ui/#icons/planet)、[咖啡](https://zhou1eezzz.github.io/grow-ui/#icons/coffee)和[相机](https://zhou1eezzz.github.io/grow-ui/#icons/camera)。所有图形使用 24 单位视图框，按主笔和强调笔分层。可在现有网站独立使用，与 grow-ui 共用同一个 `<grow-icon>`。运行时没有第三方依赖。
 
@@ -13,10 +13,10 @@
 <grow-icon name="cart" label="购物车" size="24" animated duotone></grow-icon>
 ```
 
-使用打包器时，可以安装 GitHub Pages 上的固定版本。项目尚未在 npm 公共注册表发布。
+使用打包器时，可以安装 GitHub Pages 上的固定版本。该版本仅在 GitHub 发布。自研代码和原创图标采用 [MIT 许可证](./LICENSE)。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.1.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-1.0.0.tgz
 ```
 
 ```js

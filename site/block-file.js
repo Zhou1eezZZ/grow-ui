@@ -26,6 +26,7 @@ ${css}
 </head>
 <body>
 <main>
+<h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">${block.title}</h1>
 <section${studio ? ' data-grow-studio' : ''} data-block="${block.id}" aria-label="${block.title}">
 ${assets(markup)}
 </section>

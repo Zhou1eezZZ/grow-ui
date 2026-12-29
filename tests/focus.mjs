@@ -32,6 +32,16 @@ async function interactions(page, base, touch) {
   assert.equal(await ring(month), true)
   await click(q(month))
   assert.equal(await ring(month), false)
+  // A temporarily hidden choice cannot own the checked state or keyboard stop.
+  const day = 'grow-option[value=day] button'
+  await q('grow-option[value=month]').evaluate((el) => (el.hidden = true))
+  assert.equal(await q(day).getAttribute('aria-checked'), 'true')
+  await q(week).click()
+  await q(week).press('ArrowRight')
+  assert.ok(await q(day).evaluate((el) => el.matches(':focus')))
+  assert.equal(await q('grow-segmented').evaluate((el) => el.value), 'day')
+  await q(day).press('Alt+ArrowRight')
+  assert.equal(await q('grow-segmented').evaluate((el) => el.value), 'day')
   assert.equal(await ring('grow-segmented'), false)
   await click(q('grow-slider input'))
   assert.equal(await ring('grow-slider input'), false)

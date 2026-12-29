@@ -2,6 +2,8 @@
 
 grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，加载一个 ES 模块就有主题、样式和交互。业务代码用属性、插槽与标准事件组合组件。
 
+如果要固定版本、只取 SVG，或给无构建流程的项目找一套可自托管的脚本，请看[版本、下载与兼容性](./compatibility.md)。想先改一个能用的页面，可从[九个模板](./blocks.md)入手。
+
 ## 直接写 HTML
 
 把下面这个页面保存成 HTML，通过本地静态服务器打开。官方示例模块由本项目的 GitHub Pages 提供。这个无版本路径会跟随官网更新，生产项目建议下载固定版本并自托管。
@@ -25,7 +27,7 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载基础入口](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。需要图标动画时，在它旁边保留 [icons/motion.js](https://zhou1eezzz.github.io/grow-ui/icons/motion.js) 的相对路径。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.9.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz
 ```
 
 ```js

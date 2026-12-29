@@ -1,5 +1,49 @@
 # grow-ui 设计与交互验收
 
+## 1.0.0 · 从输入到交付
+
+[兼容范围](./docs/compatibility.md) · [交互取舍](./docs/design/decisions.md) · [三端采样](./scripts/spring-fixtures.mjs) · [框架接管](./examples/frameworks/contracts.md)
+
+| 覆盖面 | 复现与观察 |
+| --- | --- |
+| 明暗模式 | 在全新 iPhone 16 Pro 模拟器、iOS 26.3 Safari 打开本地生产构建。系统初始为浅色，保持页面打开，切到深色再恢复浅色。三次都跟随系统，状态栏和浏览器工具栏同步变色 |
+| 日期与级联 | [视口缩短时保留焦点](./tests/dates.mjs)，编辑年份后继续选月份与日期。聚焦级联搜索时视口缩短，仍可筛选。这里模拟的是键盘占用的几何范围 |
+| 手势与帧率 | [确定性时钟](./tests/motion-continuity.mjs)对比 24、30、60、90、120、144 Hz，检查翻书开始后 100 ms 每一层的角度。验证松手时最后一个坐标、拖动方向改变，以及完成回调里立刻开始下一段流式文本 |
+| 数字 | [八个数值场景](https://zhou1eezzz.github.io/grow-ui/#components/number)和[数字动效测试](./tests/number-motion.mjs)覆盖多种语言、位数变化、中途改向、高频更新、按需加载与网络失败。静态数字、默认显示和普通计数不取额外脚本 |
+| 框架 | [独立消费项目](./examples/frameworks/contracts.mjs)安装真实归档，验证 React 19 开发与生产构建接管、Vue 3 和 Angular 20 延迟注册、Svelte 5 挂载，以及原生表单重置。三个浏览器各六项 |
+| 安装包 | 三个真实归档经过独立的离线安装、publint 严格检查和 Are the Types Wrong 的 ESM 检查。验证 `import 'grow-ui/tokens.css'` 能通过 TypeScript 严格副作用导入检查，并经打包器生成单独样式文件 |
+| 编辑器与版本演进 | [清单测试](./tests/manifest.test.mjs)检查继承属性、模板部件、泛型映射和原生事件。[兼容性检查](./scripts/check-api.mjs)对照 [1.x 基线](./tests/v1-api.json)，核对组件、入口、公开成员、事件、图标和动效函数 |
+| 读屏与键盘 | [自动扫描](./tests/accessibility.mjs)在浅色桌面与深色窄屏下分别检查 20 个页面及 113 个组件详情，共 266 次。补齐加载按钮和文字头像的可访问名称、评论列表角色及标题层次。另测连续方向键、隐藏选项、领券与上传状态切换后的焦点 |
+| 原生 | iPhoneOS 26.2 SDK、Swift 6.2.4，以 iOS 15 为编译目标。Kotlin 2.2.21、JDK 21，使用 Robolectric 的 Android 14 API 34 类库。分别检查 113 份容器示例、504 枚静态图标及设计令牌。各用 256 组位置、速度采样对照 JavaScript，含 80 ms 改向 |
+
+| iOS Safari · 浅色 | iOS Safari · 深色 |
+| --- | --- |
+| ![模拟器中首页跟随系统浅色](./docs/assets/v1-ios-light.png) | ![同一模拟器切到深色](./docs/assets/v1-ios-dark.png) |
+
+这些检查没有在实体手机上操控键盘、测量震动或使用读屏软件朗读。浏览器对音视频解码的支持不同，无法原生播放时走失败与重试分支。此处不作所有设备、所有无障碍场景均合格的声明。
+
+## 0.9.0 · 方案与模板联动
+
+[工作台](https://zhou1eezzz.github.io/grow-ui/#studio) · [编辑器测试](./tests/studio.mjs) · [联动测试](./tests/studio-blocks.mjs) · [GitHub 检查](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52506676429)
+
+切换六种预设后手动改色，拖动滑杆再撤销，验证导出的样式与实际显示一致。导入旧文件读完之前选择新的文件，旧回执不能覆盖新方案。关闭局部方案时还原原样式且保留草稿，临时文件地址及时释放。浏览器拒绝保存时仍可导出。
+
+## 0.8.0 · 九个离线页面
+
+[![Grow Blocks 模板目录](./docs/assets/v1-blocks.png)](https://zhou1eezzz.github.io/grow-ui/#blocks)
+
+[模板与下载](./tests/blocks.mjs) · [账户与社区](./tests/block-account.mjs) · [对话与预约](./tests/block-dialogue.mjs) · [GitHub 检查](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52505414595)
+
+三个内核各自下载九个完整 HTML，在新页面拦截外部网络请求后从本地文件打开，实际发送模拟消息、预约、预览图片、核对购物车和修改资料。预览中输入的测试文本没有出现在下载文件里。
+
+## 0.7.0 · 可中断的弹簧与手势
+
+[![弹簧实验室的位移、过冲和物理参数](./docs/assets/v1-motion.png)](https://zhou1eezzz.github.io/grow-ui/#motion)
+
+[动效实验室](./tests/physics-lab.mjs) · [轨迹与控制器](./motion/tests) · [GitHub 检查](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52502065581)
+
+分别记录改向前后的位置、速度与最终目标，比较快甩与停住后再松手。使用相同的图像节点往返切换布局，保留焦点和可取消的动画。音频和触觉默认关闭，测试用替身验证主动开启、停止和减少动态，不触发设备输出。
+
 ## 0.6.0 · 移动端下单与操作恢复
 
 [试用完整下单](https://zhou1eezzz.github.io/grow-ui/#scenes/checkout) · [试用语言切换](https://zhou1eezzz.github.io/grow-ui/#languages) · [表单与队列 API](./docs/flows.md)

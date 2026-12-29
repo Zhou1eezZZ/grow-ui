@@ -19,6 +19,10 @@ GROW_BROWSER_ENGINE=webkit npm test
 
 已有本机 Chrome 时，可直接用 `GROW_BROWSER_CHANNEL=chrome npm test`。只运行级联示例使用 `npm run test:cascader`。只回归原版开关使用 `node --test smoke.mjs`。
 
+## 延迟注册与服务端接管
+
+运行 `npm run test:contracts`，从当前版本安装包验证四个框架的受控表单与自定义事件，并分别检查 React 的开发和生产接管路径。详见[注册顺序、适用边界和复现步骤](./contracts.md)及 [React 接管示例](./HydratedChoices.jsx)。
+
 ## 批量验证官网代码
 
 根目录构建完成后，在本目录运行以下命令。先装好前面列出的浏览器。
@@ -29,7 +33,7 @@ GROW_BROWSERS=chromium,webkit,firefox npm run test:tsx
 GROW_BROWSERS=chromium,webkit,firefox npm run test:delivery
 ```
 
-`generated.mjs` 从官网的实际示例生成器取得所有示例源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，并核对表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
+`generated.mjs` 从官网的实际示例生成器取得所有示例源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，切换数字效果并核对实际读数与表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
 
 可选传入 `GROW_IOS=1`，使用已安装的 Xcode、Swift 6 与 iOS SDK 类型检查全部 SwiftUI 文件。设置 `ANDROID_JAR` 指向 Android SDK 中的 `android.jar`，再设置 `KOTLINC` 为编译器路径，会同时编译所有 Kotlin 示例。WebView 示例需要应用提供网络、文件等宿主能力。上述编译检查不覆盖真机。
 

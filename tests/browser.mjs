@@ -44,12 +44,14 @@ import { testFlyouts } from './flyouts.mjs'
 import { testFlows } from './flows.mjs'
 import { testForms } from './forms.mjs'
 import { testCommerce } from './commerce.mjs'
+import { testNumberMotion } from './number-motion.mjs'
 import { testSocial } from './social.mjs'
 import { testMobile } from './mobile.mjs'
 import { testNavigation } from './navigation.mjs'
 import { testFeedback } from './feedback.mjs'
 import { testData } from './data.mjs'
 import { testPhysicsLab } from './physics-lab.mjs'
+import { testMotionContinuity } from './motion-continuity.mjs'
 import { testEffects } from './effects.mjs'
 import { testLists } from './lists.mjs'
 import { testLight } from './light.mjs'
@@ -77,6 +79,7 @@ const jobs = {
   testFlows,
   testCommerce,
   testSocial,
+  testNumberMotion,
   testMobile,
   testNavigation,
   testFeedback,
@@ -85,6 +88,7 @@ const jobs = {
   testLight,
   testEffects,
   testPhysicsLab,
+  testMotionContinuity,
   testPickers,
   testMedia,
   testGallery,

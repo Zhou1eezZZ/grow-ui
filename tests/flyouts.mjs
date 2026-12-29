@@ -50,9 +50,9 @@ export async function testFlyouts(page, base) {
     ]
     el.add({ id: '2', title: '已更新' })
   })
-  assert.equal(await inbox.locator('section').count(), 1)
+  assert.equal(await inbox.getByRole('listitem').count(), 1)
   await inbox.locator('#toggle').click()
-  assert.equal(await inbox.locator('section').count(), 3)
+  assert.equal(await inbox.getByRole('listitem').count(), 3)
   await inbox.getByRole('button', { name: '移除 已更新' }).click()
   assert.deepEqual(await inbox.evaluate((el) => [el.unread, el.items.map((x) => x.id)]), [2, ['1', '3']])
   await inbox.getByRole('button', { name: '查看' }).click()

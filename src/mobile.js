@@ -91,13 +91,19 @@ function gesture(node, spec) {
       y = source.clientY
     function finish(aborted, e) {
       if (e && !touch && e.pointerId !== id) return
+      const release =
+        touch && e && !aborted
+          ? Array.from(e.changedTouches ?? []).find((point) => point.identifier === id)
+          : e
+      if (touch && !aborted && e?.changedTouches?.length && !release) return
       listeners.abort()
       reset = undefined
       if (!touch && node.hasPointerCapture(id)) node.releasePointerCapture(id)
       if (!started) return
       suppress = true
-      // The control projections below use px/ms. Include the release sample
-      // so pausing before lift-off never reuses an earlier fling.
+      // A fast lift can carry the last coordinate without another move event.
+      // The tracker uses px/s and the component projections below use px/ms.
+      if (release && !aborted) movement = horizontal ? release.clientX - x : release.clientY - y
       const speed = e && !aborted ? clamp(samples.push(movement, e.timeStamp) / 1000, -2.5, 2.5) : 0
       spec.end(movement, speed, aborted)
     }
@@ -784,30 +790,28 @@ export class GrowPullRefresh extends GrowRequest {
     this.#handle = this._button.querySelector('svg')
     this.#text = this._button.querySelector('span')
     this._button.onclick = () => this.refresh()
-    let distance = 0
     this.#cancel = gesture(this._surface, {
       axis: 'y',
       pull: true,
       canStart: (e) =>
         !this.disabled && !this.loading && !interactive(e) && scrollContainer(e.target).scrollTop <= 0,
       start: () => {
-        distance = 0
         this._surface.setAttribute('data-drag', '')
       },
       move: (dy) => {
-        distance = Math.max(0, dy)
+        const distance = Math.max(0, dy)
         const progress = clamp(distance / this.threshold, 0, 1)
         const stretch = 58 * (1 - Math.exp(-distance / 88))
         this._surface.style.transform = 'translateY(' + stretch + 'px)'
         this.#handle.style.transform = 'rotate(' + Math.round(progress * 180) + 'deg)'
         this.#text.textContent = progress === 1 ? msg(this, '松开刷新') : msg(this, '继续下拉')
       },
-      end: (_dy, _v, cancel) => {
+      end: (dy, _v, cancel) => {
         this._surface.removeAttribute('data-drag')
         this._surface.style.transform = ''
         this.#handle.style.transform = ''
         this._render()
-        if (!cancel && distance >= this.threshold) this.refresh()
+        if (!cancel && dy >= this.threshold) this.refresh()
       }
     })
   }

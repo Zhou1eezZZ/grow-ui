@@ -17,6 +17,16 @@ export function define(name, component) {
   return component
 }
 
+// A framework may have written properties while the element was undefined.
+// Remove the own values and replay through the real setters, in dependency order.
+export function upgradeProps(el, keys) {
+  for (const key of keys) {
+    if (!Object.hasOwn(el, key)) continue
+    const value = el[key]
+    if (Reflect.deleteProperty(el, key)) el[key] = value
+  }
+}
+
 // Only static component templates belong here. Dynamic content uses textContent and slots.
 const base = `
   :host{box-sizing:border-box;font-family:var(--grow-font,inherit);-webkit-tap-highlight-color:transparent}

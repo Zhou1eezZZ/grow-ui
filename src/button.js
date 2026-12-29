@@ -1,4 +1,4 @@
-import { define, mount } from './core.js'
+import { upgradeProps, define, mount } from './core.js'
 
 const css = `
   :host{display:inline-flex;vertical-align:middle;max-width:100%;font-size:14px;--pad:18px;--height:44px;--gap:8px}
@@ -49,21 +49,19 @@ const css = `
   @media(forced-colors:active){button,a{border:1px solid ButtonText}}
 `
 
+const forwarded = [
+  'href',
+  'target',
+  'download',
+  'aria-label',
+  'aria-expanded',
+  'aria-haspopup',
+  'aria-pressed',
+  'aria-current'
+]
 export class GrowButton extends HTMLElement {
   static formAssociated = true
-  static observedAttributes = [
-    'href',
-    'target',
-    'download',
-    'skip-tab',
-    'disabled',
-    'loading',
-    'aria-label',
-    'aria-expanded',
-    'aria-haspopup',
-    'aria-pressed',
-    'aria-current'
-  ]
+  static observedAttributes = [...forwarded, 'skip-tab', 'disabled', 'loading']
   #control
   #internals
   #disabledByForm = false
@@ -91,13 +89,13 @@ export class GrowButton extends HTMLElement {
     return this.hasAttribute('disabled')
   }
   set disabled(value) {
-    this.toggleAttribute('disabled', Boolean(value))
+    this.toggleAttribute('disabled', !!value)
   }
   get loading() {
     return this.hasAttribute('loading')
   }
   set loading(value) {
-    this.toggleAttribute('loading', Boolean(value))
+    this.toggleAttribute('loading', !!value)
   }
   get form() {
     return this.#internals?.form ?? this.closest('form')
@@ -107,6 +105,7 @@ export class GrowButton extends HTMLElement {
     this.#sync()
   }
   connectedCallback() {
+    upgradeProps(this, ['disabled', 'loading'])
     this.#sync()
   }
   attributeChangedCallback() {
@@ -137,16 +136,7 @@ export class GrowButton extends HTMLElement {
     if (tag === 'button') node.disabled = this.disabled || this.#disabledByForm
     if (this.hasAttribute('skip-tab')) node.tabIndex = -1
     else node.removeAttribute('tabindex')
-    for (const name of [
-      'aria-label',
-      'aria-expanded',
-      'aria-haspopup',
-      'aria-pressed',
-      'aria-current',
-      'href',
-      'target',
-      'download'
-    ]) {
+    for (const name of forwarded) {
       const value = this.getAttribute(name)
       if (value === null || (name === 'href' && this.#blocked)) node.removeAttribute(name)
       else node.setAttribute(name, value)

@@ -84,7 +84,11 @@ function frames(host, render) {
     if (!active || !visible || host.ownerDocument.hidden || !host.isConnected) return
     const dt = Math.max(0, (now - last) / 1000)
     last = Math.max(last, now)
-    if (render(dt, media.matches) && !media.matches) frame = requestAnimationFrame(tick)
+    const again = render(dt, media.matches)
+    // A synchronous finish listener may have scheduled its own next frame.
+    // Keep that frame's fresh time origin and never reschedule a detached host.
+    if (frame || !active || !host.isConnected) return
+    if (again && !media.matches) frame = requestAnimationFrame(tick)
     else last = 0
   }
   function wake() {
@@ -141,13 +145,14 @@ function dragSurface(el, handlers) {
     const opts = { capture: true, signal: controller.signal }
     const samples = tracker(90)
     samples.push(0, event.timeStamp)
-    let previous = 0
     session = (aborted, e) => {
       controller.abort()
       session = null
       if (el.hasPointerCapture(id)) el.releasePointerCapture(id)
-      if (moved)
-        handlers.end(aborted, e && !aborted ? clamp(samples.push(previous, e.timeStamp) / 1000, -2, 2) : 0)
+      if (moved) {
+        const dx = !aborted && e ? e.clientX - x : 0
+        handlers.end(aborted, !aborted && e ? clamp(samples.push(dx, e.timeStamp) / 1000, -2, 2) : 0, dx)
+      }
     }
     doc.addEventListener(
       'pointermove',
@@ -168,7 +173,6 @@ function dragSurface(el, handlers) {
         }
         if (e.cancelable) e.preventDefault()
         samples.push(dx, e.timeStamp)
-        previous = dx
         handlers.move(dx, e)
       },
       opts
@@ -646,10 +650,15 @@ export class GrowBookCard extends HTMLElement {
       active = false
     this.#pages.forEach((page, i) => {
       const { el, turn } = page
+      // Split the frame at the scheduled start of this page. Only its
+      // remaining time belongs to the new target, even at a low refresh rate.
+      const waiting = clamp(page.delay, 0, dt)
       page.delay -= dt
-      if (page.delay <= 0 || snap) turn.goal = move ? 1 : 0
-      else active = true
-      if (turn.step(dt, snap, 240, 26.6)) active = true
+      if (waiting && !snap) turn.step(waiting, false, 240, 26.6)
+      if (page.delay <= 0 || snap) {
+        turn.goal = move ? 1 : 0
+        if (turn.step(dt - waiting, snap, 240, 26.6)) active = true
+      } else active = true
       const angle = turn.x * this.angle * 0.7 ** i
       const gap = Math.max(0, prior - angle)
       el.style.transform = 'translateZ(' + (5 - i) * 0.6 + 'px) rotate' + axis + '(' + angle * sign + 'deg)'
@@ -743,7 +752,8 @@ export class GrowOrbit extends HTMLElement {
         this.#position.x = start - dx / step
         this.#draw()
       },
-      end: (cancel, v) => {
+      end: (cancel, v, dx) => {
+        if (!cancel) this.#position.x = start - dx / step
         this.#dragging = false
         this.#stage.removeAttribute('data-drag')
         this.#position.velocity = cancel ? 0 : (-v * 1000) / step

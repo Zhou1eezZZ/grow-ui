@@ -7,6 +7,18 @@ export async function testScenes(page, base) {
   const cart = demo.locator('grow-cart-bar')
   const total = async () => cart.evaluate((bar) => [bar.amount, bar.count, bar.disabled])
   await cart.waitFor()
+  // The scene is rerendered on every choice. Keep consecutive arrow presses
+  // inside the same radio group, including when a scene module loads slowly.
+  const selector = page.locator('#sceneHeading grow-segmented')
+  await selector.getByRole('radio', { name: '购物' }).focus()
+  for (const [key, scene] of [
+    ['ArrowRight', 'album'],
+    ['ArrowLeft', 'shop']
+  ]) {
+    await page.keyboard.press(key)
+    await page.locator('[data-case="' + scene + '"]').waitFor()
+    assert.ok(await selector.getByRole('radio', { checked: true }).evaluate((el) => el.matches(':focus')))
+  }
   assert.deepEqual(await total(), [799, 1, false])
   await demo.getByRole('button', { name: '领取', exact: true }).click()
   assert.deepEqual(await total(), [749, 1, false])

@@ -124,6 +124,8 @@ export async function testCommerce(page, base) {
   await button('ticket', '领取').press('Enter')
   assert.equal(await coupon.evaluate((el) => el.claimed), true)
   assert.ok(await button('ticket', '已领取').isDisabled())
+  assert.ok(await coupon.locator('[part=ticket]').evaluate((el) => el.matches(':focus')))
+  await page.keyboard.press('Enter')
   assert.deepEqual(
     (await changes()).map((e) => e[1]),
     ['claim', 'change']

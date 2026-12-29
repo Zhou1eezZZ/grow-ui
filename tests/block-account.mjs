@@ -141,7 +141,7 @@ async function checkComments(page, base) {
   await root.locator('[data-fail]').click()
   await composer.press('Control+Enter')
   const item = root
-    .locator('article')
+    .locator('[data-entry]')
     .filter({ has: page.locator('[data-body]').filter({ hasText: '纯文本' }) })
     .last()
   await item.locator('[data-retry]').waitFor()
@@ -156,10 +156,10 @@ async function checkComments(page, base) {
   await root.locator('[data-keep]').click()
   await item.locator('[data-withdraw]').click()
   await root.locator('[data-retract]').click()
-  await root.locator('article[data-state=gone]').waitFor()
+  await root.locator('[data-entry][data-state=gone]').waitFor()
   assert.equal(await count(), '3')
   await root.locator('[data-send]').click()
-  await root.locator('article[data-state=sent]').filter({ hasText: '原来的草稿' }).waitFor()
+  await root.locator('[data-entry][data-state=sent]').filter({ hasText: '原来的草稿' }).waitFor()
   assert.equal(await count(), '4')
 }
 

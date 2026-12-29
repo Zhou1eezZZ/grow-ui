@@ -236,6 +236,16 @@ async function check(page, lang, id) {
     await field.locator('[part=control]').click()
     await field.locator('grow-calendar').waitFor()
     await page.keyboard.press('Escape')
+  } else if (id === 'number') {
+    // The generated code must retain a real effect name, timer cleanup,
+    // and the same data bindings as the live demo in every framework.
+    const number = page.locator('grow-number')
+    await page.locator('[data-number-next]').click()
+    assert.deepEqual(await number.evaluate((el) => [el.effect, el.digits, el.value]), ['roll', 2, 12480.5])
+    await page.locator('[data-update]').click()
+    assert.equal(await number.evaluate((el) => el.value), 15080.5)
+    await page.locator('[data-reset]').click()
+    assert.equal(await number.evaluate((el) => el.value), 12480.5)
   } else if (id === 'stepper') {
     const input = page.locator('grow-stepper input')
     const before = Number(await input.inputValue())
@@ -247,7 +257,7 @@ async function check(page, lang, id) {
 }
 try {
   const samples = await capture()
-  assert.ok(samples.length >= 110, 'Incomplete example catalog')
+  assert.ok(samples.length >= 113, 'Incomplete example catalog')
   await prepare(samples)
   let failures = 0
   for (const key of engines) {

@@ -376,7 +376,7 @@ function demo(item, full = false) {
 function stage(item, lazy) {
   if (!lazy || !item.module) return `<grow-stack center data-stage>${demo(item)}</grow-stack>`
   return `<grow-stack center data-stage data-preview="idle" tabindex="-1" role="group" aria-label="${item.name}预览">
-    <grow-button data-load-preview variant="ghost" aria-label="加载${item.name}预览">加载预览</grow-button>
+    <grow-button data-load-preview variant="ghost" aria-label="加载预览 · ${item.name}">加载预览</grow-button>
   </grow-stack>`
 }
 
@@ -412,6 +412,7 @@ export function catalog() {
       </grow-stack>
       <grow-button variant="ghost" size="sm" shape="circle" data-next-group aria-label="显示后面的分类">${icon('arrow', 15)}</grow-button>
     </grow-stack>
+    <h2 data-sr>交互预览</h2>
     ${cards(ordered, true)}
     <grow-stack hidden id="emptyGallery" center gap="12">
       ${icon('search', 30)}<p role="status">没有匹配的组件</p>
@@ -551,6 +552,7 @@ export function detail(item) {
     <h1>${item.name} <span lang="en">${item.en}</span></h1>
     <p>${item.description}</p>
     ${item.id === 'icon' ? link('icons', '打开 Grow Icons 图标库 ' + icon('arrow', 16, 'animated'), 'data-all-icons') : ''}
+    <h2 data-sr>交互预览</h2>
     <grow-card data-demo="${item.id}" data-full>
       <grow-stack center data-stage>${demo(item, true)}</grow-stack>
     </grow-card>
@@ -652,6 +654,20 @@ function bindFilters(root, signal) {
   observer.observe(bar)
   signal.addEventListener('abort', () => observer.disconnect(), { once: true })
   bar.addEventListener('scroll', size, { passive: true, signal })
+  // Native focus scrolling can leave a partly visible category behind the
+  // track's edge fade. Reveal the entire control without scrolling the page.
+  bar.addEventListener(
+    'focusin',
+    (event) => {
+      const item = event.target.closest('[data-filter]')
+      if (!item) return
+      const box = item.getBoundingClientRect()
+      const track = bar.getBoundingClientRect()
+      const offset = Math.min(0, box.left - track.left - 10) || Math.max(0, box.right - track.right + 10)
+      if (offset) bar.scrollLeft += offset
+    },
+    { signal }
+  )
   size()
   const reveal = filters.find((b) => b.dataset.filter === group)
   if (reveal && reveal.offsetLeft > bar.clientWidth) bar.scrollLeft = reveal.offsetLeft - bar.clientWidth / 2
@@ -708,12 +724,12 @@ function watchPreviews(root, signal) {
     const waiting = () => {
       stage.dataset.preview = 'idle'
       action.textContent = '加载预览'
-      action.setAttribute('aria-label', '加载' + item.name + '预览')
+      action.setAttribute('aria-label', '加载预览 · ' + item.name)
     }
     stage.dataset.preview = 'loading'
     stage.setAttribute('aria-busy', 'true')
     action.textContent = '正在加载预览…'
-    action.setAttribute('aria-label', '正在加载' + item.name + '预览')
+    action.setAttribute('aria-label', '正在加载预览… ' + item.name)
     try {
       await hydrate([item])
       if (signal.aborted || !stage.isConnected) return
@@ -736,7 +752,7 @@ function watchPreviews(root, signal) {
       if (card.hidden) return waiting()
       stage.dataset.preview = 'error'
       action.textContent = '加载失败，重试'
-      action.setAttribute('aria-label', item.name + '预览加载失败，重试')
+      action.setAttribute('aria-label', '加载失败，重试 · ' + item.name)
       if (!action.isConnected) stage.replaceChildren(action)
     } finally {
       stage.removeAttribute('aria-busy')

@@ -2,15 +2,17 @@
 
 让拖动跟着手走，让松手后的物体带着刚才的速度继续走。方向变了就从眼前的位置折返。这个独立的 ES 模块包没有运行时依赖，包含 TypeScript 声明。纯计算可在 Node、浏览器或其他 JavaScript 宿主中使用。浏览器适配器按需引入，导入本身不会改写页面、注册组件或播放声音。
 
+本包自研代码使用 [MIT 许可证](./LICENSE)。
+
 ## 使用与交付
 
-安装 [GitHub Pages 上的版本包](https://zhou1eezzz.github.io/grow-ui/grow-motion-0.1.0.tgz)，也可先在[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)对比几种手感。实验室操作见[演示指南](../docs/physics-lab.md)。
+安装 [GitHub Pages 上的版本包](https://zhou1eezzz.github.io/grow-ui/grow-motion-1.0.0.tgz)，也可先在[动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion)对比几种手感。实验室操作见[演示指南](https://zhou1eezzz.github.io/grow-ui/#physics-lab)。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-motion-0.1.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-motion-1.0.0.tgz
 ```
 
-在仓库的 `motion/` 中运行 `npm ci`，再用 `npm pack` 构建本地安装包。应用可用 `npm install /实际路径/grow-motion-0.1.0.tgz` 安装。无打包工具时，把整个 `motion/dist/` 同级复制到站点的 `motion/`，将示例的导入路径改为 `./motion/index.js` 或对应子入口。模块间使用相对路径。
+在仓库的 `motion/` 中运行 `npm ci`，再用 `npm pack` 构建本地安装包。应用可用 `npm install /实际路径/grow-motion-1.0.0.tgz` 安装。无打包工具时，把整个 `motion/dist/` 同级复制到站点的 `motion/`，将示例的导入路径改为 `./motion/index.js` 或对应子入口。模块间使用相对路径。
 
 | 入口                   | 可用函数                                                 | 适合的任务                            |
 | ---------------------- | -------------------------------------------------------- | ------------------------------------- |

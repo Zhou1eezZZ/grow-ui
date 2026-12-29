@@ -134,7 +134,7 @@ export function simulateCheckout(order, { scenario = 'normal', signal } = {}) {
 export function checkoutView() {
   return `<grow-stack data-checkout gap="20">
   <grow-stack row spread wrap gap="8">
-    <h3 tabindex="-1" data-checkout-title>填写订单</h3>
+    <h2 tabindex="-1" data-checkout-title>填写订单</h2>
     <grow-badge dot tone="accent">本地模拟 · 无需付款</grow-badge>
   </grow-stack>
   <grow-steps label="下单进度" current="1"><span>填写</span><span>核对</span><span>结果</span></grow-steps>

@@ -22,6 +22,11 @@ try {
   assert.throws(() => consumer.resolve('grow-ui'))
   const pkg = JSON.parse(await readFile(join(cwd, 'node_modules/grow-icons/package.json'), 'utf8'))
   assert.equal(pkg.version, version)
+  assert.equal(pkg.license, 'MIT')
+  assert.equal(
+    await readFile(join(cwd, 'node_modules/grow-icons/LICENSE'), 'utf8'),
+    await readFile('LICENSE', 'utf8')
+  )
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [])
   const load = (entry) => import(pathToFileURL(consumer.resolve(entry)).href)
   const { toSVG, registerIcons } = await load('grow-icons')

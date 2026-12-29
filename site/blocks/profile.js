@@ -16,7 +16,7 @@ export default {
       </grow-stack>
       <grow-stack row wrap gap="8" role="group" aria-label="选择头像">
         <grow-button variant="ghost" shape="circle" data-avatar="initials" aria-label="文字头像">
-          <grow-avatar decorative size="32" name="许遥"></grow-avatar>
+          <grow-avatar decorative aria-hidden="true" size="32" name="许遥"></grow-avatar>
         </grow-button>
         <grow-button variant="ghost" shape="circle" data-avatar="aurora" aria-label="极光头像">
           <grow-avatar decorative size="32" name="极光" src="./assets/aurora.webp"></grow-avatar>
@@ -120,7 +120,10 @@ export default {
         const picked = avatar === option.dataset.avatar
         option.setAttribute('aria-pressed', String(picked))
         const chip = option.querySelector('grow-avatar')
-        if (option.dataset.avatar === 'initials') chip.name = label
+        if (option.dataset.avatar === 'initials') {
+          chip.name = label
+          option.setAttribute('aria-label', '文字头像 · ' + label)
+        }
         if (picked) {
           const src = chip.getAttribute('src') || ''
           if (face.src !== src) face.src = src

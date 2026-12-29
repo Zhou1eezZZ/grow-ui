@@ -278,4 +278,62 @@ export async function testDates(page, base) {
     if (viewport) await page.setViewportSize(viewport)
     await page.emulateMedia({ reducedMotion: null })
   }
+  await testShrinkingViewport(page.context().browser(), base)
+}
+
+// A virtual keyboard can hide the trigger while the editor in the floating
+// layer still fits. Exercise both a nested calendar input and a search field.
+async function testShrinkingViewport(browser, base) {
+  const full = { width: 320, height: 612 }
+  const phone = await browser.newPage({ viewport: full, hasTouch: true, reducedMotion: 'reduce' })
+  phone.setDefaultTimeout(6500)
+  const errors = []
+  phone.on('pageerror', (error) => errors.push(error.message))
+  async function shrink(input) {
+    await input.tap()
+    await phone.setViewportSize({ width: 320, height: 355 })
+    await phone.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    )
+    assert.ok(
+      await input.evaluate((node) => {
+        const r = node.getBoundingClientRect()
+        return node.matches(':focus') && r.top >= 0 && r.bottom <= innerHeight
+      }),
+      'the active popup editor remains on screen'
+    )
+  }
+  try {
+    await phone.goto(base + '#components/date-picker')
+    const date = phone.locator('[data-full] grow-date-picker').first()
+    await date.getByRole('combobox').tap()
+    await date.locator('[part=year-trigger]').tap()
+    const year = date.locator('[part=year-input]')
+    await shrink(year)
+    await phone.keyboard.type('2011')
+    assert.equal(await year.inputValue(), '2011')
+    await phone.setViewportSize(full)
+    await phone.keyboard.press('Enter')
+    await date.locator('[part=choice]').nth(8).tap()
+    await date.locator('[data-date^="2011-"]').first().waitFor()
+    await phone.keyboard.press('Escape')
+    assert.ok(await date.getByRole('combobox').evaluate((el) => el.matches(':focus')))
+
+    await phone.goto(base + '#components/cascader')
+    const region = phone.locator('[data-full] grow-cascader').first()
+    await region.locator('[part=trigger]').tap()
+    const search = region.locator('[part=search]')
+    await shrink(search)
+    await search.fill('浙江 杭州 滨江')
+    await phone.keyboard.press('Enter')
+    assert.equal(await region.evaluate((el) => el.value), 'binjiang')
+    await phone.setViewportSize(full)
+    await region.locator('[part=trigger]').tap()
+    await region.locator('[part=search]').tap()
+    await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await region.locator('[part=panel]').first().waitFor({ state: 'hidden' })
+    assert.deepEqual(errors, [])
+  } finally {
+    await phone.close()
+  }
 }

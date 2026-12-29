@@ -1,4 +1,4 @@
-import { define, mount, emit, focusByInput } from './core.js'
+import { upgradeProps, define, mount, emit, focusByInput } from './core.js'
 
 export class GrowOption extends HTMLElement {
   constructor() {
@@ -22,6 +22,9 @@ export class GrowOption extends HTMLElement {
     `
     )
     focusByInput(this.control)
+  }
+  connectedCallback() {
+    upgradeProps(this, ['value', 'disabled'])
   }
   get control() {
     return this.shadowRoot.querySelector('button')
@@ -49,6 +52,7 @@ define('grow-option', GrowOption)
 
 // A parent may connect before its children are upgraded during innerHTML parsing.
 const optionValue = (el) => el.getAttribute('value') ?? el.textContent.trim()
+const available = (el) => !el.hidden && !el.hasAttribute('disabled')
 
 export class GrowSegmented extends HTMLElement {
   static observedAttributes = ['value', 'disabled', 'label', 'aria-label']
@@ -86,8 +90,17 @@ export class GrowSegmented extends HTMLElement {
       if (target && target.parentElement === this && !e.defaultPrevented) this.#choose(target)
     })
     this.addEventListener('keydown', (e) => {
-      if (this.disabled || this.#disabledByForm) return
-      const enabled = this.options.filter((option) => !option.disabled)
+      if (
+        this.disabled ||
+        this.#disabledByForm ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return
+      const enabled = this.options.filter(available)
       if (!enabled.length) return
       const dir = getComputedStyle(this).direction === 'rtl' ? -1 : 1
       const i = enabled.indexOf(this.#selected)
@@ -109,6 +122,7 @@ export class GrowSegmented extends HTMLElement {
 
   connectedCallback() {
     this.#initial ??= this.getAttribute('value') ?? ''
+    upgradeProps(this, ['value', 'disabled'])
     // During an innerHTML upgrade the group can connect before its options.
     queueMicrotask(() => {
       if (this.isConnected) this.#sync()
@@ -118,7 +132,7 @@ export class GrowSegmented extends HTMLElement {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['disabled', 'value', 'label', 'aria-label']
+      attributeFilter: ['disabled', 'hidden', 'value', 'label', 'aria-label']
     })
     this.#sync()
   }
@@ -160,7 +174,7 @@ export class GrowSegmented extends HTMLElement {
   }
 
   #choose(option) {
-    if (this.disabled || this.#disabledByForm || option.disabled || this.#selected === option) return
+    if (this.disabled || this.#disabledByForm || !available(option) || this.#selected === option) return
     this.#user = true
     this.value = option.value
     this.#user = false
@@ -169,7 +183,7 @@ export class GrowSegmented extends HTMLElement {
   }
   #sync() {
     const options = this.options
-    const enabled = options.filter((o) => !o.hasAttribute('disabled'))
+    const enabled = options.filter(available)
     this.#selected = enabled.find((o) => optionValue(o) === this.getAttribute('value')) ?? enabled[0]
     this.#track.setAttribute(
       'aria-label',

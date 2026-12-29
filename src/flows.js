@@ -289,7 +289,7 @@ export class GrowUploader extends HTMLElement {
       if (action === 'remove') {
         const next = row.nextElementSibling || row.previousElementSibling
         this.removeFile(id)
-        const fallback = next?.querySelector('[part=remove]') || this.#trigger
+        const fallback = next || this.#trigger
         fallback.focus()
       } else if (action === 'cancel') this.cancel(id)
       else this.retry(id)
@@ -415,6 +415,7 @@ export class GrowUploader extends HTMLElement {
   }
   #row(item) {
     const row = make('li', 'file')
+    row.tabIndex = -1
     row.dataset.id = String(item.id)
     row.innerHTML = `<div><bdi part="file-name"></bdi><span part="state"></span>
       <span part="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></span></div>
@@ -447,6 +448,7 @@ export class GrowUploader extends HTMLElement {
   }
   #update(item) {
     const { row, state, progress, file, error } = item
+    const focused = this.shadowRoot.activeElement
     const percent = Math.round(progress * 100)
     row.dataset.state = state
     item.stateLabel.textContent =
@@ -464,6 +466,9 @@ export class GrowUploader extends HTMLElement {
       action.disabled = this.disabled || (key === 'retry' && !this.upload)
       action.setAttribute('aria-label', msg(this, label) + ' ' + file.name)
     }
+    // A disappearing action must not drop focus to the page, or hand it
+    // straight to Remove while the user may still be holding Enter.
+    if (focused?.hidden && row.contains(focused) && row.isConnected) row.focus({ preventScroll: true })
   }
   start() {
     if (!this.isConnected || this.disabled || !this.upload) return

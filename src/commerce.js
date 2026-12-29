@@ -319,7 +319,7 @@ export class GrowCoupon extends ActionCard {
   ]
   constructor() {
     super(
-      `<div class="surface" part="ticket">
+      `<div class="surface" part="ticket" tabindex="-1">
       <div class="offer">
         <h3 part="heading"></h3><grow-price part="price"></grow-price>
         <p class="muted" part="condition"></p><slot></slot>
@@ -348,10 +348,12 @@ export class GrowCoupon extends ActionCard {
       this._root.querySelector('p'),
       this.threshold ? msg(this, '满 {} 可用', formatter(this).format(this.threshold)) : msg(this, '无门槛')
     )
+    const keepFocus = this.claimed && this._button.matches(':focus')
     this._buttonState(
       this.claimed ? msg(this, '已领取') : msg(this, '领取'),
       this.claimed || this.disabled || this.amount == null || this.amount <= 0
     )
+    if (keepFocus) this._root.querySelector('[part=ticket]').focus({ preventScroll: true })
   }
   claim() {
     if (this.disabled || this.loading || this.claimed || this._claiming || !this.amount) return false

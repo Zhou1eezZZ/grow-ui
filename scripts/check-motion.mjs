@@ -20,6 +20,11 @@ try {
   const consumer = createRequire(join(cwd, 'test.mts'))
   const pkg = JSON.parse(await readFile(join(cwd, 'node_modules/grow-motion/package.json'), 'utf8'))
   assert.equal(pkg.version, version)
+  assert.equal(pkg.license, 'MIT')
+  assert.equal(
+    await readFile(join(cwd, 'node_modules/grow-motion/LICENSE'), 'utf8'),
+    await readFile('LICENSE', 'utf8')
+  )
   assert.equal(pkg.sideEffects, false)
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [])
   assert.throws(() => consumer.resolve('grow-ui'))

@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { marked } from 'marked'
 import { tokenSheet } from '../src/palette.js'
 import { exportNative } from './native.mjs'
+import { packUI } from './pack-ui.mjs'
 import { buildBlocks } from './blocks.mjs'
 import { buildIcons } from './icons.mjs'
 import { optimize } from './optimize.mjs'
@@ -71,7 +72,7 @@ await build({
 })
 const compilation = await build({
   metafile: true,
-  entryPoints: { ...entryPoints, 'grow-ui': 'src/index.js' },
+  entryPoints: { ...entryPoints, 'grow-ui': 'src/index.js', 'number-motion': 'src/number-motion.js' },
   outdir: 'dist',
   bundle: true,
   plugins: [optimize],
@@ -92,6 +93,9 @@ const entry = await minify(await readFile('dist/grow-ui.js', 'utf8'), {
 if (!entry.code) throw Error('Missing browser entry')
 await write('dist/grow-ui.js', entry.code + '\n')
 await write('dist/tokens.css', tokenSheet())
+// CSS-aware bundlers consume the stylesheet as a side effect. A declaration
+// makes this import explicit without claiming that CSS exports a JS value.
+await write('dist/tokens-css.d.ts', '// Side-effect stylesheet for CSS-aware bundlers.\nexport {}\n')
 await exportNative(resolve('dist/native'))
 await copyFile('src/grow-ui.d.ts', 'dist/grow-ui.d.ts')
 await copyFile('src/bloom.d.ts', 'dist/bloom.d.ts')
@@ -223,11 +227,14 @@ if (!libraryOnly) {
   await copyFile('site/scenes.js', 'public/scenes.js')
   await copyFile('site/checkout.js', 'public/checkout.js')
   await copyFile('tokens.json', 'public/tokens.json')
+  await copyFile('LICENSE', 'public/LICENSE.txt')
   await write('public/.nojekyll', '')
   // Markdown files are reviewed sources, never user queries.
   const docs = [
     ['start', '快速开始', 'docs/start.md'],
     ['languages', '语言与书写方向', 'docs/i18n.md'],
+    ['compatibility', '版本、下载与兼容性', 'docs/compatibility.md'],
+    ['contracts', '表单注册与服务端接管', 'examples/frameworks/contracts.md'],
     ['delivery', '按需引入与类型', 'docs/delivery.md'],
     ['api', '接口手册', 'docs/api.md'],
     ['colors', '主题与颜色变量', 'docs/colors.md'],
@@ -243,7 +250,11 @@ if (!libraryOnly) {
     ['blocks-dialogue', '对话与预约模板', 'docs/blocks-dialogue.md'],
     ['checkout', '订单全流程', 'docs/checkout.md'],
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],
+    ['native-swift', 'SwiftUI 与弹簧', 'examples/ios/README.md'],
+    ['native-kotlin', 'Kotlin 弹簧', 'examples/android/README.md'],
+    ['notices', '许可与资源来源', 'THIRD_PARTY_NOTICES.md'],
     ['guide', '设计理念与指南', 'docs/design/README.md'],
+    ['decisions', '从观察到组件', 'docs/design/decisions.md'],
     ['motion-guide', '动效与可访问性', 'docs/design/motion.md'],
     ['research', '作品与文章索引', 'docs/research/README.md'],
     ['notes-01', '001–010 · 触感与材质', 'docs/research/01-10.md'],
@@ -312,11 +323,6 @@ if (!libraryOnly) {
     'public/index.html',
     (await readFile('site/index.html', 'utf8')).replaceAll('__VERSION__', manifest.version)
   )
-  // The installation archive uses the same whitelist as any npm release.
-  if (!fast) {
-    execFileSync('npm', ['pack', '--ignore-scripts', '--pack-destination', 'public', '--silent'], {
-      stdio: 'inherit'
-    })
-  }
+  if (!fast) await packUI(manifest.version)
   console.log('grow-ui ' + manifest.version + ' · ' + docs.length + ' chapters generated')
 }

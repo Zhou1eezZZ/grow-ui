@@ -73,7 +73,10 @@ export async function testFlows(p, base) {
     }),
     0.7
   )
-  await queue.getByRole('button', { name: 'Cancel upload <img>.txt' }).click()
+  const first = queue.locator('[part=file]').first()
+  const rowFocused = () => first.evaluate((el) => el.matches(':focus'))
+  await queue.getByRole('button', { name: 'Cancel upload <img>.txt' }).press('Enter')
+  assert.ok(await rowFocused())
   assert.deepEqual(await p.evaluate(() => [actions.length, actions[0].options.signal.aborted]), [3, true])
   await p.evaluate(() => {
     actions[0].resolve('stale')
@@ -85,16 +88,17 @@ export async function testFlows(p, base) {
     'failed',
     'done'
   ])
-  await queue.evaluate((el) => {
-    el.retry(1)
-    el.retry(2)
-  })
+  await first.locator('[part=retry]').press('Enter')
+  assert.ok(await rowFocused())
+  await queue.evaluate((el) => el.retry(2))
   await p.waitForFunction(() => actions.length === 5)
+  await first.locator('[part=cancel]').focus()
   await p.evaluate(() => {
     actions[0].options.progress(1)
     actions[3].resolve('fresh')
   })
   assert.equal(await queue.evaluate((el) => el.items[0].result), 'fresh')
+  assert.ok(await rowFocused())
   assert.equal(await queue.evaluate((el) => el.items[2].progress), 1)
   await queue.evaluate((el) => el.clear())
   assert.deepEqual(await p.evaluate(() => queueChanges), [

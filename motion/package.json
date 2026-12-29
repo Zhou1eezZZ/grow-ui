@@ -1,9 +1,9 @@
 {
   "name": "grow-motion",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Grow Motion · 可中断的数值动效、手势与共享元素转场",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git",

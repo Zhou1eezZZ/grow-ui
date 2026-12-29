@@ -6,6 +6,7 @@ import type {
   Choice,
   CompletionOption,
   GrowReaction,
+  NumberEffect,
   OrderStep,
   SkuOption,
   SkuVariant
@@ -122,6 +123,7 @@ type Options = {
   'grow-tree': Label
   'grow-fab': { actions?: readonly AppbarAction[] | string }
   'grow-share-sheet': { actions?: readonly AppbarAction[] | string }
+  'grow-number': { 'min-digits'?: Numeric; effect?: NumberEffect }
   'grow-countdown': { target?: string | Date | number | null }
   'grow-sku-picker': { options?: readonly SkuOption[] | string; variants?: readonly SkuVariant[] | string }
   'grow-order-status': { steps?: readonly OrderStep[] | string }

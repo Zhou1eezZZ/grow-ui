@@ -16,7 +16,7 @@ export function packageExports() {
     './events': { types: './dist/events.d.ts' },
     './custom-elements.json': './dist/custom-elements.json',
     './tokens.json': './tokens.json',
-    './tokens.css': './dist/tokens.css'
+    './tokens.css': { types: './dist/tokens-css.d.ts', default: './dist/tokens.css' }
   }
 }
 

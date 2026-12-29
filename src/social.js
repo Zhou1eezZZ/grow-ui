@@ -317,13 +317,35 @@ export class GrowAvatarGroup extends Component {
 reflect(GrowAvatarGroup, ['label'], ['expanded'])
 define('grow-avatar-group', GrowAvatarGroup)
 
+const numberTimes = {
+  auto: 380,
+  count: 1200,
+  roll: 700,
+  slide: 380,
+  pop: 420,
+  morph: 460,
+  flip: 560,
+  none: 0
+}
+
 export class GrowNumber extends Component {
-  static observedAttributes = ['value', 'locale', 'digits', 'compact', 'duration', 'min-digits', 'quiet']
+  static observedAttributes = [
+    'value',
+    'locale',
+    'digits',
+    'compact',
+    'duration',
+    'min-digits',
+    'quiet',
+    'effect'
+  ]
   #box
   #actual
   #face
   #formatter
   #formatted = ''
+  #last = -Infinity
+  #burst = 0
   #shown = 0
   #velocity = 0
   #frame
@@ -332,8 +354,7 @@ export class GrowNumber extends Component {
     super()
     const root = mount(
       this,
-      `<slot name="prefix"></slot><span part="number"><span part="value" aria-atomic="true"></span>
-      <span part="motion" aria-hidden="true" hidden></span></span><slot name="suffix"></slot>`,
+      `<slot name="prefix"></slot><span part="number"><span part="value" aria-atomic="true"></span><span part="motion" aria-hidden="true" hidden></span></span><slot name="suffix"></slot>`,
       `
       :host{display:inline-flex;align-items:baseline;vertical-align:baseline;font-variant-numeric:tabular-nums;
         direction:inherit;unicode-bidi:isolate}
@@ -362,8 +383,16 @@ export class GrowNumber extends Component {
   set digits(v) {
     this.setAttribute('digits', v)
   }
+  get effect() {
+    const key = this.getAttribute('effect')
+    return Object.hasOwn(numberTimes, key) ? key : 'auto'
+  }
+  set effect(key) {
+    this.setAttribute('effect', key)
+  }
   get duration() {
-    return number(this, 'duration', 380, 0, 2400)
+    const ms = numberTimes[this.effect]
+    return ms && number(this, 'duration', ms, 0, 2400)
   }
   set duration(v) {
     this.setAttribute('duration', v)
@@ -387,6 +416,7 @@ export class GrowNumber extends Component {
     this.#box.removeAttribute('data-running')
     this.#box.style.removeProperty('width')
     this.#face.hidden = true
+    this.#face.replaceChildren()
     this.#velocity = 0
     this.#shown = this.value
   }
@@ -413,35 +443,56 @@ export class GrowNumber extends Component {
     const velocity = this.#velocity
     const start = this.#shown,
       from = format.format(start)
-    const ms = this.duration
+    const ms = this.duration,
+      mode = this.effect
+    const now = performance.now()
+    this.#burst = name === 'value' && now - this.#last < 140 ? this.#burst + 1 : 0
+    this.#last = name === 'value' ? now : -Infinity
+    const rapid = this.#burst >= 3
+    const custom = mode !== 'auto' && mode !== 'count'
+    const carry = custom && this.#face.firstElementChild
     const animated =
-      name === 'value' && ms > 0 && !reduced() && !this.ownerDocument.hidden && this.offsetWidth > 0
-    const before = animated ? this.#box.getBoundingClientRect().width : 0
+      !rapid && name === 'value' && ms > 0 && !reduced() && !this.ownerDocument.hidden && this.offsetWidth > 0
+    const width = () => parseFloat(getComputedStyle(this.#box).width)
+    const before = animated ? width() : 0
     this.#finish()
     // Keep the final value as the only real text. The transient paint layer
     // does not contribute extra digits to selection, copying or live regions.
-    this.#actual.setAttribute('aria-live', this.quiet ? 'off' : 'polite')
+    this.#actual.setAttribute('aria-live', this.quiet || rapid ? 'off' : 'polite')
     this.#box.style.minWidth = this.minDigits + 'ch'
     this.#formatted = to
     this.#actual.textContent = to
-    if (!animated || from === to) return
-    const end = this.#box.getBoundingClientRect().width
+    if (!animated || (from === to && !carry)) return
+    const end = width()
     const unit = (n) => format.formatToParts(n).find((part) => part.type === 'compact')?.value
     const morph = this.compact && unit(start) !== unit(goal)
-    const fine = Math.abs(goal - start) <= 1.001 / 10 ** this.digits
+    const fine = mode === 'auto' && Math.abs(goal - start) <= 1.001 / 10 ** this.digits
     const face = this.#face
     this.#shown = start
     this.#box.setAttribute('data-running', '')
     face.hidden = false
-    face.dataset.first = from
-    face.dataset.second = morph ? to : ''
+    face.dataset.first = carry ? '' : from
+    face.dataset.second = !custom && morph ? to : ''
+    if (carry) face.append(carry)
     face.style.cssText = ''
     this.#watch = new AbortController()
     const signal = this.#watch.signal
     this.ownerDocument.addEventListener('visibilitychange', () => this.#finish(), { signal })
     matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', () => this.#finish(), { signal })
+    let paint
+    if (custom)
+      import('./number-motion.js')
+        .then(({ createDigits }) => {
+          if (!signal.aborted) paint = createDigits(face, mode, format, start, goal, ms)
+        })
+        .catch(() => {
+          if (!signal.aborted) this.#finish()
+        })
     // A count must stay between its endpoints even during a rapid reversal.
-    const path = tween(start, goal, { duration: ms, velocity: morph ? 0 : velocity })
+    // Start an explicit report count with cubic deceleration. Further writes
+    // preserve compatible incoming speed within the monotone tween's bounds.
+    const initial = velocity || (mode === 'count' ? ((goal - start) * 3000) / ms : 0)
+    const path = tween(start, goal, { duration: ms, velocity: morph ? 0 : initial })
     const began = performance.now()
     const tick = (now) => {
       const t = Math.max(0, Math.min(1, (now - began) / ms))
@@ -452,9 +503,11 @@ export class GrowNumber extends Component {
       const sample = path.at(t * ms)
       this.#shown = sample.value
       this.#velocity = morph ? 0 : sample.velocity
-      const progress = (sample.value - start) / (goal - start)
+      const progress = goal === start ? t : (sample.value - start) / (goal - start)
       if (before !== end) this.#box.style.width = before + (end - before) * progress + 'px'
-      if (morph) {
+      if (custom) {
+        if (paint) paint(t, progress)
+      } else if (morph) {
         face.style.setProperty('--first', 1 - t)
         face.style.setProperty('--second', t)
         this.#shown = t < 0.5 ? start : goal

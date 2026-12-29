@@ -193,82 +193,131 @@ export default [
     id: 'number',
     name: '数字过渡',
     en: 'Number',
-    description: '数字变化时保持单位、列宽和阅读顺序稳定，连续更新从当前值接续。',
+    description: '按变化来源选择计数、逐位滚动、上下滑动、轻弹、单位切换或翻页。',
     preview:
       '<grow-number value="12384" style="font-size:30px;font-weight:650"><span slot="suffix" style="font-size:14px;margin-inline-start:6px">步</span></grow-number>',
-    html: `<grow-stack gap="18" center>
-  <grow-segmented label="数值场景" value="steps">
-    <grow-option value="steps">步数</grow-option>
-    <grow-option value="fans">关注</grow-option>
-    <grow-option value="live">实时</grow-option>
-  </grow-segmented>
-  <grow-number locale="zh-CN" value="1284" min-digits="5" style="font-size:32px;font-weight:650">
+    html: `<grow-stack gap="18" center style="width:100%;max-width:590px">
+  <grow-stack row gap="3" style="width:100%;max-width:590px">
+    <grow-button data-number-back variant="ghost" size="sm" shape="circle" aria-label="上一个数值场景">
+      <grow-icon name="back" size="16"></grow-icon>
+    </grow-button>
+    <grow-segmented label="数值场景" value="steps" style="width:auto;min-width:0;flex:1">
+      <grow-option value="steps">步数</grow-option>
+      <grow-option value="balance">余额</grow-option>
+      <grow-option value="quantity">数量</grow-option>
+      <grow-option value="likes">点赞</grow-option>
+      <grow-option value="fans">关注</grow-option>
+      <grow-option value="seconds">倒计时</grow-option>
+      <grow-option value="live">实时</grow-option>
+      <grow-option value="auto">自动</grow-option>
+    </grow-segmented>
+    <grow-button data-number-next variant="ghost" size="sm" shape="circle" aria-label="下一个数值场景">
+      <grow-icon name="arrow" size="16"></grow-icon>
+    </grow-button>
+  </grow-stack>
+  <grow-number locale="zh-CN" effect="count" value="1284" min-digits="5" style="font-size:clamp(25px,6vw,34px);font-weight:650">
+    <span slot="prefix" style="font-size:.62em;margin-inline-end:5px" hidden>¥</span>
     <span slot="suffix" style="font-size:14px;margin-inline-start:7px">步</span>
   </grow-number>
   <grow-stack row gap="8" center wrap>
-    <grow-button data-update variant="secondary">增加 350 步</grow-button>
+    <grow-button data-less variant="secondary" hidden>减少一件</grow-button>
+    <grow-button data-update>增加 350 步</grow-button>
     <grow-button data-reset variant="ghost">重置</grow-button>
   </grow-stack>
-  <output aria-live="polite"></output>
+  <output aria-live="polite" style="text-align:center"></output>
 </grow-stack>`,
     setup: function (root) {
       const field = root.querySelector('grow-number')
       const choose = root.querySelector('grow-segmented')
-      const suffix = field.querySelector('[slot=suffix]')
-      const next = root.querySelector('[data-update]')
-      const state = root.querySelector('output')
-      let timer
+      const update = root.querySelector('[data-update]')
+      const less = root.querySelector('[data-less]')
+      const status = root.querySelector('output')
       const modes = {
-        steps: [1284, '步', 1200, '增加 350 步', '汇总统计 · 从眼前的数字继续增长'],
-        fans: [9999, '人关注', 460, '增加一人', '换单位 · 观察 9999 和 1 万之间的变化'],
-        live: [324, '人在线', 0, '连续更新 10 次', '高频数据 · 只展示当前值']
+        steps: [1284, '步', 'count', '增加 350 步', '连续计数 · 再点一次，从眼前的读数继续'],
+        balance: [12480.5, '', 'roll', '下一笔交易', '逐位滚动 · 观察保持不动的小数部分'],
+        quantity: [1, '件', 'slide', '增加一件', '上下滑动 · 增加向上，减少向下'],
+        likes: [128, '赞', 'pop', '点赞', '轻弹 · 用一次直接反馈确认操作'],
+        fans: [9999, '人关注', 'morph', '增加一人', '单位切换 · 在 9999 和 1 万之间交替'],
+        seconds: [60, '秒', 'flip', '减少一秒', '翻页 · 只翻动发生变化的位'],
+        live: [324, '人在线', 'none', '连续更新 10 次', '高频数据 · 只展示最新值'],
+        auto: [100, '积分', 'auto', '增加一点', '自动 · 小幅变化附带轻微回弹']
       }
-      const stop = () => {
+      let timer
+      let index = 0
+      function stop() {
         clearInterval(timer)
-        next.disabled = false
+        update.disabled = false
       }
-      const reset = () => {
+      function reset() {
         stop()
         const mode = choose.value
-        const [initial, unit, ms, text, tip] = modes[mode]
+        const selected = modes[mode]
+        if (!Object.hasOwn(modes, mode) || !selected) return
+        const [initial, unit, effect, label, hint] = selected
+        index = 0
         field.duration = 0
+        field.effect = effect
         field.compact = mode === 'fans'
+        field.digits = mode === 'balance' ? 2 : 0
         field.quiet = mode === 'live'
+        field.minDigits = mode === 'balance' ? 9 : mode === 'seconds' ? 2 : mode === 'steps' ? 5 : 4
         field.value = initial
-        suffix.textContent = unit
-        field.duration = ms
-        next.textContent = text
-        state.textContent = tip
+        field.removeAttribute('duration')
+        field.querySelector('[slot=prefix]').hidden = mode !== 'balance'
+        field.querySelector('[slot=suffix]').textContent = unit
+        less.hidden = mode !== 'quantity'
+        less.disabled = true
+        update.textContent = label
+        status.textContent = hint
       }
       choose.addEventListener('change', reset)
+      function cycle(step) {
+        const list = choose.options
+        const i = list.findIndex((item) => item.value === choose.value)
+        list[(i + step + list.length) % list.length]?.click()
+      }
+      root.querySelector('[data-number-back]').onclick = () => cycle(-1)
+      root.querySelector('[data-number-next]').onclick = () => cycle(1)
       root.querySelector('[data-reset]').onclick = reset
-      next.onclick = () => {
-        if (choose.value === 'steps') field.value += 350
-        else if (choose.value === 'fans') {
-          field.value = field.value === 9999 ? 10000 : 9999
-          next.textContent = field.value === 9999 ? '增加一人' : '减少一人'
-        } else {
-          let index = 0
+      less.onclick = () => {
+        field.value--
+        less.disabled = field.value <= 1
+      }
+      update.onclick = () => {
+        const mode = choose.value
+        if (mode === 'steps') field.value += 350
+        else if (mode === 'balance')
+          field.value = [15080.5, 13781.5, 100281.5, 12480.5][index++ % 4] ?? field.value
+        else if (mode === 'fans' || mode === 'likes') {
+          const selected = modes[mode]
+          if (!selected) return
+          const initial = selected[0]
+          field.value = field.value === initial ? initial + 1 : initial
+          update.textContent =
+            field.value === initial ? selected[3] : mode === 'fans' ? '减少一人' : '取消点赞'
+        } else if (mode === 'seconds') field.value = field.value > 0 ? field.value - 1 : 60
+        else if (mode === 'live') {
+          let i = 0
           const changes = [2, -3, 4, 3, -1, 5, -2, 1, 1, -3]
-          next.disabled = true
-          state.textContent = '正在更新在线人数'
+          update.disabled = true
+          status.textContent = '正在更新在线人数'
           timer = setInterval(() => {
-            if (!root.isConnected) {
+            if (!root.isConnected) return stop()
+            field.value += changes[i++] ?? 0
+            if (i === changes.length) {
               stop()
-              return
-            }
-            field.value += changes[index++]
-            if (index === changes.length) {
-              stop()
-              state.textContent = '更新完成 · 当前 ' + field.value + ' 人在线'
+              status.textContent = '更新完成 · 当前 ' + field.value + ' 人在线'
             }
           }, 100)
+        } else {
+          field.value++
+          less.disabled = false
         }
       }
       reset()
       return stop
     },
-    note: '步数采用连续计数，关注数跨过一万时用中文紧凑格式，实时人数直接显示当前值。开启减少动态时，三种场景都保留最终结果。',
+    note: '切换数值场景，再点击操作按钮。余额示例保留两位小数，倒计时逐次减一秒，实时人数合并播报。减少动态时直接显示最终值。',
     guide: 'notes-34/035'
   }
 ]

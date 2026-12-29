@@ -11,7 +11,16 @@ const out = 'dist/esm'
 const write = (path, source) => writeFile(out + '/' + path, source.trimEnd() + '\n')
 const tree = (id, text) =>
   ts.createSourceFile(id + '.js', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
-const groupFiles = ['core', 'field-frame', 'palette', 'anchor', 'calendar', 'picker-core', ...groupNames]
+const groupFiles = [
+  'core',
+  'field-frame',
+  'palette',
+  'anchor',
+  'calendar',
+  'picker-core',
+  'number-motion',
+  ...groupNames
+]
 const art = ['internal', 'element', 'core', 'more', 'paths/core', 'paths/more', 'paths/ui']
 const ssrBase = "import { ElementBase as HTMLElement } from './element-base.js'\n"
 
@@ -161,8 +170,12 @@ export async function buildModules({ map, lazy, manifest, all }) {
     outdir: 'dist/register',
     plugins: [
       {
-        name: 'icon-motion-on-demand',
+        name: 'optional-motion',
         setup(b) {
+          b.onResolve({ filter: /^\.\/number-motion\.js$/ }, () => ({
+            path: '../number-motion.js',
+            external: true
+          }))
           b.onResolve({ filter: /^\.\.\/\.\.\/icons\/motion\.js$/ }, () => ({
             path: '../icons/motion.js',
             external: true

@@ -27,7 +27,7 @@ const css =
     overflow-wrap:anywhere;border-radius:var(--grow-radius-panel);font-size:14px}
   [role=tooltip]{font-size:13px;padding:7px 12px;border-radius:10px;inline-size:max-content;
     max-inline-size:min(260px,100vw - 32px);color:var(--grow-canvas);background:var(--grow-fg);border:none}
-  :host([data-tip]) [part=trigger]{padding:7px 12px;background:none;border:0}
+  :host(grow-tooltip) [part=trigger]{padding:7px 12px;background:none;border:0}
   [part=heading]{display:block;font-weight:650;margin-bottom:5px;font-size:15px}
   [part=panel] p{margin:0;color:var(--grow-muted)}
   [part=actions]{margin-top:16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
@@ -151,7 +151,6 @@ class Flyout extends HTMLElement {
       this._sync()
       if (this.open) this._place()
     })
-    this.toggleAttribute('data-tip', this.tip)
     this._sync()
     if (this.hasAttribute('open')) this.show()
   }
@@ -343,17 +342,17 @@ export class GrowInbox extends HTMLElement {
       [part=count]{background:var(--grow-accent);color:var(--grow-on-accent);padding:1px 7px;font-size:12px;
         font-weight:650;font-variant-numeric:tabular-nums;border-radius:20px}
       [part=items]{display:grid;gap:8px;isolation:isolate;position:relative;padding-bottom:var(--extra,0px)}
-      section{position:relative;z-index:1;min-height:78px;display:flex;align-items:center;flex-wrap:wrap;
+      [part=item]{position:relative;z-index:1;min-height:78px;display:flex;align-items:center;flex-wrap:wrap;
         border:1px solid var(--grow-line);border-radius:18px;padding:12px 8px 12px 16px;
         background:var(--grow-surface);box-shadow:0 4px 10px -5px #0001}
-      section[data-read]{color:var(--grow-muted)}
-      section:not([data-read]) b::before{content:"";display:inline-block;width:7px;height:7px;margin-inline-end:7px;background:var(--grow-active);border-radius:50%}
+      [part=item][data-read]{color:var(--grow-muted)}
+      [part=item]:not([data-read]) b::before{content:"";display:inline-block;width:7px;height:7px;margin-inline-end:7px;background:var(--grow-active);border-radius:50%}
       [part=items][data-stacked]::before,[part=items][data-stacked]::after{content:'';position:absolute;
         background:var(--grow-soft);border:1px solid var(--grow-line);border-radius:18px;
         inset:18px 9px calc(var(--extra) - 9px);z-index:0}
       [part=items][data-stacked]::after{inset:21px 18px 0;z-index:-1}
       [part=items][data-stacked='2']::after{display:none}
-      section>div{min-width:0;flex:1;overflow-wrap:anywhere}
+      [part=item]>div{min-width:0;flex:1;overflow-wrap:anywhere}
       p{margin:3px 0 0;font-size:13px;color:var(--grow-muted)}
       [part=close]{color:var(--grow-muted);min-width:42px;display:grid;place-items:center}
       [part=action]{font-size:13px;margin-top:4px}
@@ -373,7 +372,7 @@ export class GrowInbox extends HTMLElement {
     this.#list.addEventListener('click', (e) => {
       const target = e.target.closest('button')
       if (!target) return
-      const id = target.closest('section').dataset.id
+      const id = target.closest('[part=item]').dataset.id
       if (target.part.contains('close')) return this.dismiss(id)
       const item = this.#items.find((x) => x.id === id)
       this.markRead(id)
@@ -444,7 +443,7 @@ export class GrowInbox extends HTMLElement {
     const previous = new Map([...this.#list.children].map((node) => [node.dataset.id, node]))
     const before = new Map([...previous].map(([k, node]) => [k, node.getBoundingClientRect()]))
     const focused = this.#root.activeElement
-    const wasFocused = focused?.closest('section')
+    const wasFocused = focused?.closest('[part=item]')
     const index = wasFocused ? [...this.#list.children].indexOf(wasFocused) : -1
     let count = this.#items.length
     this.#root.querySelector('strong').textContent = this.getAttribute('heading') || msg(this, '通知')
@@ -468,7 +467,7 @@ export class GrowInbox extends HTMLElement {
       const item = visible[i]
       let node = previous.get(item.id)
       if (!node) {
-        node = document.createElement('section')
+        node = document.createElement('div')
         node.setAttribute('role', 'listitem')
         node.setAttribute('part', 'item')
         node.dataset.id = item.id

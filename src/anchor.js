@@ -81,6 +81,16 @@ export function watchLayer(host, anchor, layer, layout, close, { passThrough = f
   doc[active] = chain
   layer.hidden = false
   if (layer.showPopover && !layer.matches(':popover-open')) layer.showPopover()
+  // A phone keyboard can cover the trigger while the user types into the
+  // layer above it. Only retain that editor inside the former visible area.
+  const initialBottom = bounds(host).bottom + 16
+  const editingAboveAnchor = (rect, area) => {
+    if (rect.top < area.bottom + 16 || rect.top >= initialBottom || !layer.matches(':focus-within'))
+      return false
+    let editor = doc.activeElement
+    while (editor?.shadowRoot?.activeElement) editor = editor.shadowRoot.activeElement
+    return editor?.matches('input, textarea, [contenteditable=true]')
+  }
   const schedule = () => {
     if (raf) return
     raf = win.requestAnimationFrame(() => {
@@ -92,7 +102,7 @@ export function watchLayer(host, anchor, layer, layout, close, { passThrough = f
         !r.width ||
         !r.height ||
         r.bottom <= box.top - 16 ||
-        r.top >= box.bottom + 16 ||
+        (r.top >= box.bottom + 16 && !editingAboveAnchor(r, box)) ||
         r.left >= box.right + 16 ||
         r.right <= box.left - 16
       )
@@ -129,7 +139,12 @@ export function watchLayer(host, anchor, layer, layout, close, { passThrough = f
   const resize = new ResizeObserver(schedule)
   resize.observe(anchor)
   const clip = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting && !signal.aborted) close(false)
+    if (
+      !entry.isIntersecting &&
+      !signal.aborted &&
+      !editingAboveAnchor(entry.boundingClientRect, bounds(host))
+    )
+      close(false)
   })
   clip.observe(anchor)
   layout()

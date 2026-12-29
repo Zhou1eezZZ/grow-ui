@@ -1,13 +1,13 @@
 import { svg, checkmark } from '../icons/internal.js'
 import { down, chevron, close } from '../icons/paths/core.js'
-import { define, mount, emit, bindLanguage, message as msg } from './core.js'
+import { upgradeProps, define, mount, emit, bindLanguage, message as msg } from './core.js'
 import { bounds, clamp, basePlacement, floatingCSS, inAimTriangle, watchLayer } from './anchor.js'
 
 const css =
   floatingCSS +
   `
   :host{display:block;max-width:100%;min-width:0;font-size:14px;line-height:1.5;color:var(--grow-fg)}
-  :host([data-menu]){display:inline-block}
+  :host(grow-menu){display:inline-block}
   [part=label]{display:block;font-size:14px;margin-bottom:7px;font-weight:550}
   [part=frame]{display:flex;align-items:center;border:1px solid var(--grow-border);border-radius:var(--grow-radius-control);
     min-height:46px;position:relative;background:var(--grow-surface);
@@ -28,7 +28,7 @@ const css =
   [part=clear]:hover{color:var(--grow-fg)}
   [data-placeholder],[part=empty]{color:var(--grow-muted)}
   [part=empty]{font-size:13px;text-align:center;padding:14px 6px;overflow-wrap:anywhere}
-  :host([data-menu]) [part=frame]{border-color:var(--grow-line);background:var(--grow-soft)}
+  :host(grow-menu) [part=frame]{border-color:var(--grow-line);background:var(--grow-soft)}
   [popover]{width:0;height:0;left:0;top:0;overflow:visible}
   [part=panel]{position:fixed;display:flex;flex-direction:column;overflow:hidden;max-inline-size:calc(100vw - 32px)}
   [part=panel][data-tight]{display:block;overflow:auto}
@@ -193,7 +193,6 @@ class Choices extends HTMLElement {
       for (const panel of this._panels) this._labels(panel)
       this._layout()
     })
-    this.toggleAttribute('data-menu', this._menu)
     this._observe.observe(this, {
       subtree: true,
       childList: true,
@@ -201,13 +200,18 @@ class Choices extends HTMLElement {
       attributes: true,
       attributeFilter: ['disabled', 'label', 'value']
     })
-    for (const key of ['options', 'value', 'path', 'values', 'disabled', 'required', 'open']) {
-      if (Object.hasOwn(this, key)) {
-        const v = this[key]
-        delete this[key]
-        this[key] = v
-      }
-    }
+    upgradeProps(this, [
+      'name',
+      'label',
+      'disabled',
+      'required',
+      'multiple',
+      'options',
+      'value',
+      'path',
+      'values',
+      'open'
+    ])
     this._readData()
     if (this.hasAttribute('open') && !this._dispose) this.show()
   }

@@ -37,6 +37,7 @@ export async function checkTypes(home, temp) {
     '<grow-switch checked="false" />',
     '<grow-stepper reportValidity={() => true} />',
     '<grow-calendar complete />',
+    '<grow-number effect="unknown" />',
     '<grow-icon size="large" />',
     '<grow-icon unknownProperty />',
     '<grow-icon ref={createRef<GrowCascader>()} />',

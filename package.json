@@ -1,9 +1,9 @@
 {
   "name": "grow-ui",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "会生长的 UI · 轻量、自然的 Web Components",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git"
@@ -161,7 +161,10 @@
     },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./tokens.json",
-    "./tokens.css": "./dist/tokens.css"
+    "./tokens.css": {
+      "types": "./dist/tokens-css.d.ts",
+      "default": "./dist/tokens.css"
+    }
   },
   "files": [
     "dist/esm",
@@ -179,14 +182,17 @@
     "preview": "node scripts/serve.mjs",
     "test": "npm run build && node --test tests/*.test.mjs && node tests/browser.mjs",
     "test:browser": "node tests/browser.mjs",
-    "test:package": "node scripts/check-package.mjs && node scripts/check-icons.mjs && node scripts/check-motion.mjs",
+    "test:a11y": "node tests/accessibility.mjs",
+    "test:package": "node scripts/check-package.mjs && node scripts/check-icons.mjs && node scripts/check-motion.mjs && node scripts/check-api.mjs",
     "build:icons": "node scripts/icons.mjs",
     "docs:check": "node scripts/check-sources.mjs",
     "size": "node scripts/size.mjs",
     "prepack": "node scripts/build.mjs --library",
+    "release:files": "node scripts/release-files.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "marked": "18.4.4",
     "playwright": "1.66.1",

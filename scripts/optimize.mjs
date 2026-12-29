@@ -30,6 +30,10 @@ export function shareConstructors(text) {
 export const optimize = {
   name: 'grow-ui-static-styles',
   setup(build) {
+    build.onResolve({ filter: /^\.\/number-motion\.js$/ }, () => ({
+      path: './number-motion.js',
+      external: true
+    }))
     build.onResolve({ filter: /^\.\/motion\.js$/ }, (args) => {
       if (args.importer.replaceAll('\\', '/').endsWith('/icons/element.js'))
         return { path: './icons/motion.js', external: true }

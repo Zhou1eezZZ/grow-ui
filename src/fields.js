@@ -1,6 +1,6 @@
 import { svg } from '../icons/internal.js'
 import { check } from '../icons/paths/core.js'
-import { define, emit, mount, focusByInput, bindLanguage, validation } from './core.js'
+import { upgradeProps, define, emit, mount, focusByInput, bindLanguage, validation } from './core.js'
 
 const common = `
   :host { display: block; min-width: 0; color: var(--grow-fg); font-size: 14px; line-height: 1.45 }
@@ -53,6 +53,24 @@ class Field extends HTMLElement {
     bindLanguage(this)
   }
   connectedCallback() {
+    // Apply type and bounds before setting the current value. Otherwise a
+    // native range may clamp a valid value to its default maximum of 100.
+    upgradeProps(this, [
+      'name',
+      'label',
+      'disabled',
+      'required',
+      'readOnly',
+      'type',
+      'hint',
+      'error',
+      'placeholder',
+      'autocomplete',
+      ...bounds,
+      'value',
+      'valueAsNumber',
+      'checked'
+    ])
     bindLanguage(this, () => this._sync())
     this._caption()
     this._sync()
@@ -372,6 +390,14 @@ const grip = `appearance:none; box-sizing:border-box; width:22px; height:22px; b
   border:1px solid var(--grow-border); background:white; box-shadow:0 1px 3px #0002;
   transition:scale 130ms var(--grow-ease)`
 
+// Leave the static style blocks available to the stylesheet optimizer.
+const rangeParts = `
+  input::-webkit-slider-runnable-track { ${rail} }
+  input::-moz-range-track { ${rail} }
+  input::-webkit-slider-thumb { ${grip}; margin-top:-7.5px }
+  input::-moz-range-thumb { ${grip} }
+`
+
 export class GrowSlider extends Field {
   static observedAttributes = [...attrs, ...bounds]
   constructor() {
@@ -392,10 +418,9 @@ export class GrowSlider extends Field {
       }
       [part=fill] { display:block; border-radius:inherit; height:100%; background:var(--grow-accent); box-shadow:inset 0 0 0 1px var(--grow-active) }
       input { position:relative; appearance:none; cursor:pointer; height:44px; border-radius:10px; background:none; padding:0; touch-action:pan-y pinch-zoom }
-      input::-webkit-slider-runnable-track { ${rail} }
-      input::-moz-range-track { ${rail} }
-      input::-webkit-slider-thumb { ${grip}; margin-top:-7.5px }
-      input::-moz-range-thumb { ${grip} }
+      ` +
+        rangeParts +
+        `
       @media (prefers-reduced-motion:no-preference) {
         input:enabled:active::-webkit-slider-thumb { scale:.93 }
         input:enabled:active::-moz-range-thumb { scale:.93 }

@@ -16,7 +16,13 @@
 | [微信小程序](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/) | 原生页面复用设计参数和状态规则，视图另写 WXML、WXSS | [web-view](https://developers.weixin.qq.com/miniprogram/dev/component/web-view.html) 可在符合条件的账号里整页承载 H5，外部业务页面需配置业务域名。微信文档目前列明个人类型小程序不支持此组件。 |
 | SwiftUI、Compose、[React Native](https://reactnative.dev/docs/intro-react-native-components)、[Flutter](https://docs.flutter.dev/learn/pathway/tutorial/widget-fundamentals) | 颜色、空间、动效目标、可访问性规则 | 各自封装原生控件或 Widget，重做手势、字体缩放、焦点和读屏适配。React Native 的原生视图无法直接安装 React DOM 的自定义元素。 |
 
-当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、一个纯 SwiftUI 开关和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
+当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、纯 SwiftUI 开关、Swift 与 Kotlin 的弹簧示例和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
+
+## 跨端对齐回弹
+
+[Swift 示例](../examples/ios/README.md)提供原生开关和可改向的弹簧演示。[Kotlin 示例](../examples/android/README.md)提供同一维度的位置与速度计算。两者都能在本地运行，无需载入 WebView。对常规、临界、极强阻尼、无阻尼和带初速度的情况，使用同一份[数值对照](../scripts/spring-fixtures.mjs)分别检查 256 个采样点。
+
+按 18 个逻辑单位的行程计算，80 ms 时位置约 15.3526、速度约为正 126.7133 单位每秒。此时把目标改回零，应先保留原来的位置与速度。经过 4 ms，位置约 15.6946，仍在前进。40 ms 后已折返到约 10.6043。Web 的 CSS px、iOS 的 pt 与 Android 界面的 dp 都是各自的逻辑单位，对比进度与速度时要保持坐标尺度一致。触感、系统手势和辅助技术仍需按设备验收。
 
 ## 保持运行时轻量
 

@@ -10,6 +10,7 @@ const limits = {
   symbols: 6,
   icon: 4,
   'icons/motion': 6,
+  'number-motion': 3,
   auto: 2,
   'grow-ui': 16,
   button: 4.5,

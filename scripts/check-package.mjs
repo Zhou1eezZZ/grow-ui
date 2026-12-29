@@ -20,9 +20,14 @@ try {
   const path = join(tmp, 'node_modules/grow-ui')
   const info = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'))
   assert.equal(info.version, manifest.version)
+  assert.equal(info.license, 'MIT')
+  assert.equal(await readFile(join(path, 'LICENSE'), 'utf8'), await readFile('LICENSE', 'utf8'))
   assert.deepEqual(Object.keys(info.dependencies ?? {}), [])
   const folders = await readdir(path)
-  assert.deepEqual(folders.sort(), ['README.md', 'dist', 'package.json', 'tokens.json'])
+  assert.deepEqual(folders.sort(), ['LICENSE', 'README.md', 'dist', 'package.json', 'tokens.json'])
+  const readme = await readFile(join(path, 'README.md'), 'utf8')
+  assert.ok(readme.includes('/blob/v' + manifest.version + '/docs/compatibility.md'))
+  assert.doesNotMatch(readme, /\]\(\.\/(docs|examples|icons|motion)\//)
   const files = await readdir(join(path, 'dist'), { recursive: true })
   for (const file of files) {
     assert.match(
@@ -34,7 +39,18 @@ try {
   assert.equal(schemas.modules.length, Object.keys(manifest.modules).length)
   assert.ok(files.includes('react-types.d.ts'))
   const consumer = createRequire(join(tmp, 'demo.mts'))
-  const source = []
+  const source = ["import 'grow-ui/tokens.css'"]
+  assert.equal(consumer.resolve('grow-ui/tokens.css'), join(path, 'dist/tokens.css'))
+  const styleBuild = await build({
+    stdin: { contents: source[0], resolveDir: tmp },
+    bundle: true,
+    outdir: join(tmp, 'style'),
+    write: false,
+    format: 'esm'
+  })
+  const style = styleBuild.outputFiles.find((out) => out.path.endsWith('.css'))
+  assert.ok(style?.text.includes('--grow-accent:') && style.text.includes('prefers-color-scheme'))
+  assert.ok(styleBuild.outputFiles.find((out) => out.path.endsWith('.js')).text.trim() === '')
   for (const name of entries) {
     assert.equal(consumer.resolve('grow-ui/' + name), join(path, 'dist/esm', name + '.js'))
     assert.ok(files.includes(name + '.d.ts'), name)
@@ -75,6 +91,7 @@ try {
     run(process.env.GROW_TSC || 'tsc', [
       '--noEmit',
       '--strict',
+      '--noUncheckedSideEffectImports',
       '--target',
       'ES2022',
       '--module',

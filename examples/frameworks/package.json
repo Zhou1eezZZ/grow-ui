@@ -6,7 +6,8 @@
     "test": "node --test smoke.mjs cascader.mjs",
     "test:icons": "node icon-samples.mjs",
     "test:samples": "node generated.mjs",
-    "test:delivery":"node delivery.mjs",
+    "test:delivery": "node delivery.mjs",
+    "test:contracts": "node contracts.mjs",
     "test:tsx": "node generated.mjs --tsx",
     "test:cascader": "node --test cascader.mjs"
   },

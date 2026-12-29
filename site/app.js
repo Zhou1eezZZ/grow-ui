@@ -590,6 +590,11 @@ async function route() {
           'start',
           'languages',
           'delivery',
+          'compatibility',
+          'contracts',
+          'native-swift',
+          'native-kotlin',
+          'notices',
           'api',
           'colors',
           'snippets',
@@ -624,10 +629,15 @@ async function route() {
     else el.removeAttribute('aria-current')
   }
   document.documentElement.toggleAttribute('data-demo-only', slug === 'demo')
+  const switchingScene = slug === 'scenes' && main.querySelector('#sceneHeading grow-segmented:focus-within')
   main.innerHTML = html
   main.dataset.route = slug
   document.title = title + ' · grow-ui'
-  if (!first) main.focus({ preventScroll: true })
+  if (!first) {
+    const picker = switchingScene && main.querySelector('#sceneHeading grow-segmented')
+    const target = picker || main
+    target.focus({ preventScroll: true })
+  }
   window.scrollTo(0, 0)
   bindDemos(main, signal)
   after?.()

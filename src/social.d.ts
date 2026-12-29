@@ -88,7 +88,10 @@ export declare class GrowCell extends HTMLElement {
   disabled: boolean
 }
 
+export type NumberEffect = 'auto' | 'count' | 'roll' | 'slide' | 'pop' | 'morph' | 'flip' | 'none'
+
 export declare class GrowNumber extends HTMLElement {
+  effect: NumberEffect
   value: number
   locale: string
   digits: number

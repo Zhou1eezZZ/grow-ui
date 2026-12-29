@@ -349,6 +349,22 @@ function scopedEvents(script) {
     .join('\n')
 }
 
+// The same setup function is embedded in React TSX and Angular examples.
+// Derive the effect union from the installed element declaration.
+function numberTypes(script) {
+  if (!script.includes('const modes = {')) return script
+  return script
+    .replace(
+      'const modes = {',
+      "const modes: Record<string, [number, string, HTMLElementTagNameMap['grow-number']['effect'], string, string]> = {"
+    )
+    .replace('function cycle(step)', 'function cycle(step: number)')
+    .replace(
+      'const list = choose.options',
+      "const list: HTMLElementTagNameMap['grow-option'][] = choose.options"
+    )
+}
+
 function typedSetup(script, fragment) {
   // Use the controls in this fixture as the source for literal unions. A
   // changed data attribute is checked before writing the narrower property.
@@ -361,7 +377,7 @@ function typedSetup(script, fragment) {
     ['loader.state', 'choice.dataset.state', '[data-state]', 'data-state'],
     ['sheet.placement', 'trigger.dataset.edge', '[data-edge]', 'data-edge']
   ]
-  script = script
+  script = numberTypes(script)
     .replace(
       /^( *)root\.querySelector\('([^']+)'\)\.(onchange|oninput) = \(e\) => (\{[^}]*\}|[^\n]+)/gm,
       (_, space, selector, event, body) => {
@@ -386,7 +402,6 @@ function typedSetup(script, fragment) {
     .replace('title: titles[i],', "title: titles[i] ?? '通知',")
     .replace('][i],\n    action:', "][i] ?? '',\n    action:")
     .replaceAll('][screen]', "][screen] ?? ''")
-    .replace('field.value += changes[index++]', 'field.value += changes[index++] ?? 0')
     .replace('function update(screen)', 'function update(screen: number)')
     .replace('let url,', "let url = '',")
     .replace(/\blet timer$/m, 'let timer: number | undefined')
@@ -404,11 +419,6 @@ function typedSetup(script, fragment) {
     .replace(
       'const editor = card.nextElementSibling',
       'if (!(card.nextElementSibling instanceof HTMLElement)) return\nconst editor = card.nextElementSibling'
-    )
-    .replace('const modes = {', 'const modes: Record<string, [number, string, number, string, string]> = {')
-    .replace(
-      'const mode = choose.value',
-      'const mode = choose.value\n  if (!Object.hasOwn(modes, mode) || !modes[mode]) return'
     )
   for (const [prop, value, selector, attr] of guards) {
     const key = prop + ' = ' + value
@@ -571,7 +581,7 @@ ${indent(markup)}
 }
 function angular({ source, script, disposer, markup, name, id }) {
   const symbols = script ? ', ElementRef, inject, AfterViewInit, OnDestroy' : ''
-  const work = script
+  const work = numberTypes(script)
     .replace(
       /const queue\s*=\s*root\.querySelector\('grow-uploader'\)/,
       "const queue: HTMLElementTagNameMap['grow-uploader'] | null = root.querySelector('grow-uploader')\nif (!queue) return"
@@ -585,7 +595,6 @@ function angular({ source, script, disposer, markup, name, id }) {
     .replace('let timer\n', 'let timer: ReturnType<typeof setTimeout> | undefined\n')
     .replace('let url,', "let url = '',")
     .replace('const results = {', 'const results: Record<string, string> = {')
-    .replace('const modes = {', 'const modes: Record<string, [number,string,number,string,string]> = {')
     .replace(
       "Array.from(root.querySelectorAll('grow-card'))",
       "Array.from<HTMLElement>(root.querySelectorAll('grow-card'))"

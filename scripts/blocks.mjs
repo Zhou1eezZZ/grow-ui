@@ -20,6 +20,13 @@ export const blockIds = [
 
 export async function buildBlocks(groups, map, version) {
   const index = []
+  const notice =
+    '/* grow-ui ' +
+    version +
+    ' · https://github.com/Zhou1eezZZ/grow-ui\n' +
+    'MIT covers the original code and icons. Example media are separate.\n' +
+    (await readFile('LICENSE', 'utf8')).trim() +
+    '\n*/\n'
   await mkdir('public/blocks', { recursive: true })
   for (const id of blockIds) {
     const { default: block } = await import('../site/blocks/' + id + '.js')
@@ -64,7 +71,7 @@ export async function buildBlocks(groups, map, version) {
     assert.deepEqual(Object.values(result.metafile.outputs)[0].imports, [])
     let html = blockFile(block, css, {
       runtime: result.outputFiles[0].text,
-      notice: '// grow-ui ' + version + ' · https://github.com/Zhou1eezZZ/grow-ui\n'
+      notice
     })
     const images = new Set([...html.matchAll(/\.\/assets\/([a-z-]+\.webp)/g)].map(([, file]) => file))
     for (const file of images) {

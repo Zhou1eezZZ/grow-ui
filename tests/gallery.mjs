@@ -72,4 +72,19 @@ export async function testGallery(page, base) {
   await page.locator('[data-filters]').waitFor()
   assert.equal(await page.locator('[data-demo=sortable]').isVisible(), true)
   assert.equal(await page.locator('[data-demo=search]').isVisible(), false)
+  await page.setViewportSize({ width: 320, height: 612 })
+  await page.locator('[data-overflow] [data-filters]').waitFor()
+  const track = page.locator('[data-filters]')
+  await track.evaluate((el) => (el.scrollLeft = 0))
+  // Native scrolling can stop with only the first letter of a label visible.
+  for (const group of ['移动', '媒体', '导航', '表单']) {
+    const button = track.locator('[data-filter="' + group + '"] button')
+    await button.focus()
+    const rail = await track.boundingBox()
+    const item = await button.boundingBox()
+    assert.ok(
+      item.x >= rail.x + 8 && item.x + item.width <= rail.x + rail.width - 8,
+      group + ' fully visible on focus'
+    )
+  }
 }
