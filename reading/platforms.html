@@ -1,5 +1,6 @@
 <h1>grow-ui 跨框架与跨端接入</h1>
 <p><strong>有浏览器 DOM 的页面可以共用一份组件代码。换成原生视图或小程序组件时，共用设计参数、交互规则和验收用例，另写渲染层。</strong> 选型时先看页面由谁绘制，再看业务使用哪门语言。</p>
+<p><a href="#snippets">多平台示例</a>说明七种可复制代码、下载文件和独立预览地址，也提供 Flutter、React Native 与小程序的容器用法。</p>
 <h2 id="s1">选一条接入路径</h2>
 <div data-table tabindex="0"><table>
 <thead>
@@ -10,7 +11,7 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>HTML、React DOM 19、Vue 3、Svelte 5</td>
+<td>HTML、React DOM 19、Vue 3、Svelte 5、Angular 20</td>
 <td>同一份 Web 组件</td>
 <td>客户端加载一次 ES 模块。框架负责业务状态，控件负责手势、焦点和动画。</td>
 </tr>
@@ -35,7 +36,7 @@
 <td>各自封装原生控件或 Widget，重做手势、字体缩放、焦点和读屏适配。React Native 的原生视图无法直接安装 React DOM 的自定义元素。</td>
 </tr>
 </tbody></table></div>
-<p>当前交付 Web 组件、Swift / Kotlin / Dart 三份原生常量和一个 SwiftUI 示例。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。</p>
+<p>当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、一个纯 SwiftUI 开关和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。</p>
 <h2 id="s2">保持运行时轻量</h2>
 <ol>
 <li>组件直接继承 <code>HTMLElement</code>，交给浏览器注册。React、Vue、Svelte 只存在于使用它们的业务工程。开发工具和示例依赖留在构建、测试阶段。</li>

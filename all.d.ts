@@ -1,6 +1,7 @@
 export { type ThemeMode, type Feedback, setTheme, getTheme, resolvedTheme, notify, iconNames, GrowButton, GrowInput, GrowSwitch, GrowCheckbox, GrowSlider, GrowSegmented, GrowOption, GrowDialog, GrowToast, GrowStack, GrowGrid, GrowCard, GrowBadge, GrowCode, GrowIcon } from './grow-ui.js'
 export { GrowBloom } from './bloom.js'
 export { symbolNames } from './symbols.js'
+export { type PaletteMode, type PaletteKey, type PaletteColors, type GrowPalette, type PaletteOptions, type PalettePreset, type PaletteIssue, type PaletteInput, palettePresets, paletteKeys, normalizeColor, suggestSecondary, contrastRatio, createPalette, checkPalette, applyPalette, resetPalette, paletteCSS } from './colors.js'
 export { type Choice, type ChoiceAction, type ChoiceChange, GrowCascader, GrowSelect, GrowMenu } from './choices.js'
 export { GrowTextarea, GrowRadio, GrowRadioGroup, GrowStepper, GrowRating, GrowPinInput, GrowTagInput, GrowSearch, GrowDatePicker, GrowTimePicker, GrowFilePicker } from './forms.js'
 export { type CalendarSelection, GrowCalendar, type RangeSelection, GrowRange, GrowColorPicker, GrowPassword, type CompletionOption, GrowAutocomplete } from './pickers.js'

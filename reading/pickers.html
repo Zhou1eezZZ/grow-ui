@@ -1,5 +1,5 @@
 <h1>日期与筛选</h1>
-<p>将 <code>pickers.js</code> 放在示例页面旁，即可独立使用这五种控件。安装项目归档后，打包工具也可通过 <code>import &#39;grow-ui/pickers&#39;</code> 加载。要调起设备的原生日期或时间面板，参见<a href="#forms">表单与输入</a>。</p>
+<p>将 <code>pickers.js</code> 放在示例页面旁，即可独立使用这五种控件。安装项目归档后，打包工具也可通过 <code>import &#39;grow-ui/pickers&#39;</code> 加载。需要收起成一行的日期框时，参见<a href="#forms">日期选择</a>。两者共用同一份月历。</p>
 <p>这些控件可配合原生表单使用。<code>name</code> 指定提交字段，<code>value</code> 设置初值，<code>.value</code> 读写当前字符串。通过属性赋值及 <code>form.reset()</code> 更新状态时不额外派发操作事件。通用接口如下。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -36,8 +36,6 @@
   name=&quot;stay&quot;
   mode=&quot;range&quot;
   required
-  min=&quot;2027-03-01&quot;
-  max=&quot;2027-05-31&quot;
   month=&quot;2027-03&quot;
 &gt;&lt;/grow-calendar&gt;
 &lt;output id=&quot;nights&quot; aria-live=&quot;polite&quot;&gt;请选择入住日期&lt;/output&gt;
@@ -56,6 +54,8 @@
   })
 &lt;/script&gt;
 </code></pre>
+<p><strong>快速定位</strong>　点顶部年份，在 12 个年份中选择，或用两侧箭头前后翻 12 年。要跳到较早的年份，可在“输入年份”中填写后点“前往”或按 Enter。选好年份会出现全年 12 个月。点击顶部月份也可直接打开月份视图，在这里用左右箭头逐年切换。</p>
+<p>选择月份后回到日期网格。点“今天”可直接定位到设备本地的今天。若今天在可选日期之外，该按钮停用。浏览年份、月份和定位今天都只改变视图。尚未确认的日期区间会保留，选齐后才形成完整值。</p>
 <p>默认单日模式选一次即可。<code>mode=&quot;range&quot;</code> 先选一端，再选另一端，控件会按日期顺序排列。选齐后再次点按任意日期可重新开始。允许首尾同一天，若产品要求至少住一晚，请额外检查 <code>days &gt; 0</code>。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -71,6 +71,18 @@
 <tr>
 <td><code>min</code>、<code>max</code></td>
 <td>最早和最晚可选日，含边界。格式为 <code>YYYY-MM-DD</code>。日期超出范围时不可选</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>以天为单位，默认 1。以最早日期、初始日期或 1970-01-01 为步长起点。不满足步长的日期不能选中</td>
+</tr>
+<tr>
+<td><code>.view</code>、<code>.showYears()</code>、<code>.showMonths()</code>、<code>.showDays()</code></td>
+<td>当前视图分别为 <code>years</code>、<code>months</code> 或 <code>days</code>。调用对应方法可打开该视图</td>
+</tr>
+<tr>
+<td><code>.today()</code></td>
+<td>定位今天，不改变当前值</td>
 </tr>
 <tr>
 <td><code>month</code></td>
@@ -94,7 +106,7 @@
 </tr>
 </tbody></table></div>
 <p>每次点选都会触发 <code>input</code>，选齐或点“清空”时另触发 <code>change</code>。两者的 <code>detail</code> 均含 <code>value</code>、<code>start</code>、<code>end</code>、<code>complete</code> 和 <code>days</code>。</p>
-<p>方向键移动一天或一周，Home、End 跳到本周首尾，Page Up、Page Down 切换月份，加 Shift 切换年份。空格或 Enter 确认。指针悬停只预览范围。</p>
+<p>方向键移动一天或一周，Home、End 跳到本周首尾，Page Up、Page Down 切换月份，加 Shift 切换年份。空格或 Enter 确认。指针悬停只预览范围。年、月视图中也能用方向键、Home 与 End 移动，Page Up 和 Page Down 翻页。按 Esc 返回日期网格。</p>
 <h2 id="range">grow-range · 双端滑杆</h2>
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./pickers.js&quot;&gt;&lt;/script&gt;
 &lt;grow-range

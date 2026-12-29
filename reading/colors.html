@@ -1,0 +1,115 @@
+<h1>主题配色</h1>
+<p><a href="#themes">打开主题编辑器</a>。官网右上角的双色圆点也能在当前页调色。可以在日期框、购物场景和首页生长动画之间切换，查看同一套颜色的实际效果。</p>
+<h2 id="s1">从一个颜色开始</h2>
+<p>先安装<a href="#start">固定版本</a>。把一个十六进制颜色交给 <code>applyPalette</code>，它会生成浅色、深色两套各 19 个角色，立即应用在整个页面。</p>
+<pre><code class="language-js">import &#39;grow-ui/button&#39;
+import { applyPalette } from &#39;grow-ui/colors&#39;
+
+applyPalette(&#39;#7557ED&#39;)
+</code></pre>
+<p>零构建页面可使用下面的写法。文字和图标使用计算过的前景色，按钮使用主色或辅助色填充。</p>
+<pre><code class="language-html">&lt;grow-button&gt;开始专注&lt;/grow-button&gt;
+&lt;grow-button variant=&quot;accent-secondary&quot;&gt;收藏计划&lt;/grow-button&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;https://zhou1eezzz.github.io/grow-ui/button.js&#39;
+  import { applyPalette } from &#39;https://zhou1eezzz.github.io/grow-ui/colors.js&#39;
+  applyPalette({ primary: &#39;#7557ed&#39;, secondary: &#39;#ef83a3&#39; })
+&lt;/script&gt;
+</code></pre>
+<p><strong>外观与配色独立。</strong> <code>setTheme(&#39;system&#39;)</code> 控制何时选浅色或深色。<code>applyPalette</code> 决定两套颜色各自的内容。换色不改变明暗偏好，切换明暗也不会改写种子颜色。没有系统深色偏好时使用浅色。</p>
+<h2 id="s2">在官网编辑</h2>
+<ol>
+<li>点右上角双色圆点，在薄荷、深海、鸢尾、珊瑚、松林、石墨之间切换。首页标志、动效、表单和已打开的示例会一起更新。摄影、视频和插图保留原始颜色。</li>
+<li>在主色框输入 HEX，或点色块打开设备取色器。开启「自动搭配」时，换主色会连同辅助色一起调整。直接编辑辅助色会锁定它，方便在固定品牌搭配下反复调主色。</li>
+<li>「从主色生成整套配色」只保留当前主色，并重新生成所有配套值。可以撤销。每个预设单独保存，切回来会看到上次的修改，虚线圈标注已编辑的预设。</li>
+<li>打开「全部变量」，在「更多颜色」中调整中性色、成功、警告、错误和信息色。两个专注计划卡片共用数值，方便同时观察深浅主题下的按钮、滑杆、开关和文字。</li>
+<li>在「颜色变量」里选择浅色或深色，再点一个色块。这里调整的是单个输出值。对比不足时会提示具体的一对颜色和实际比值，保留上次可用的配色。「恢复自动」仅取消当前变量的覆盖。</li>
+<li>在导出区选择 CSS、JS 或 JSON，复制或下载。CSS 包含两套颜色和系统偏好媒体查询。JS 包含用于重建配色的参数。JSON 直接给出两张完整颜色表，可交给其他渲染层。</li>
+</ol>
+<p>官网将设置保存在当前浏览器的本地存储。隐私策略禁止写入时，本页仍可调色。组件库本身不替应用读写存储。若之前手动固定过深色，可从双色圆点改回「跟随系统」。</p>
+<h2 id="s3">组合颜色、覆盖单个变量</h2>
+<pre><code class="language-js">import { createPalette, checkPalette, applyPalette } from &#39;grow-ui/colors&#39;
+
+const palette = createPalette(&#39;#3366ee&#39;, {
+  secondary: &#39;#eb793d&#39;,
+  neutral: &#39;#66758f&#39;,
+  danger: &#39;#bd1739&#39;,
+  light: { canvas: &#39;#f7faff&#39; },
+  dark: { surface: &#39;#14192a&#39; }
+})
+const issues = checkPalette(palette)
+if (issues.length === 0) applyPalette(palette)
+else console.table(issues)
+</code></pre>
+<p><code>primary</code> 是必填种子。其余种子可选，包括 <code>secondary</code>、<code>neutral</code>、<code>success</code>、<code>warning</code>、<code>danger</code>、<code>info</code>。输入允许三位或六位十六进制值，可省略井号。返回不带透明度的小写六位 HEX。外观覆盖使用 <code>light</code> 和 <code>dark</code> 两个对象，键名省略 <code>--grow-</code> 前缀。精确覆盖的值原样保留，因此生产接入前请主动检查。</p>
+<h2 id="s4">局部皮肤和恢复</h2>
+<pre><code class="language-html">&lt;section id=&quot;member&quot;&gt;
+  &lt;grow-button&gt;加入会员&lt;/grow-button&gt;
+  &lt;div data-grow-theme=&quot;dark&quot;&gt;
+    &lt;grow-button&gt;夜间预览&lt;/grow-button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;grow-button id=&quot;restore&quot; variant=&quot;secondary&quot;&gt;恢复页面配色&lt;/grow-button&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./button.js&#39;
+  import { applyPalette, resetPalette } from &#39;./colors.js&#39;
+  const box = document.querySelector(&#39;#member&#39;)
+  applyPalette(&#39;#f06c40&#39;, box)
+  document.querySelector(&#39;#restore&#39;).onclick = () =&gt; resetPalette(box)
+&lt;/script&gt;
+</code></pre>
+<p>局部容器继承当前外观。容器中的深色预览使用同一方案的深色表。<code>resetPalette(box)</code> 撤销组件库在该容器上安装的变量，恢复上层方案，不重置应用的其他行内样式。业务也可以直接在元素上写 <code>--grow-accent</code> 和 <code>--grow-on-accent</code>，这类显式 CSS 设置优先于继承值。</p>
+<h2 id="s5">颜色 API</h2>
+<p>从 <code>grow-ui/colors</code> 或全量 <code>grow-ui/all</code> 导入。仅做数据计算时使用独立的 <code>colors</code> 入口，无需启动 DOM。<code>applyPalette</code>、<code>resetPalette</code> 需要浏览器。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>palettePresets</code>、<code>paletteKeys</code></td>
+<td>预设数组和颜色角色名称。示例为 <code>applyPalette(palettePresets[2])</code></td>
+</tr>
+<tr>
+<td><code>normalizeColor(value)</code></td>
+<td>统一 HEX 格式。无效值抛出 <code>TypeError</code></td>
+</tr>
+<tr>
+<td><code>suggestSecondary(primary)</code></td>
+<td>给出与主色搭配的辅助色建议</td>
+</tr>
+<tr>
+<td><code>createPalette(seed, options?)</code></td>
+<td>从一个色值生成 <code>{ light, dark }</code>。也可传单个带 <code>primary</code> 的对象。纯函数</td>
+</tr>
+<tr>
+<td><code>contrastRatio(a, b)</code></td>
+<td>两个 sRGB 实色的对比度，1 到 21。判定使用原始精度</td>
+</tr>
+<tr>
+<td><code>checkPalette(value)</code></td>
+<td>返回不满足当前检查规则的颜色对。每项包含 <code>mode</code>、<code>foreground</code>、<code>background</code>、<code>ratio</code>、<code>minimum</code></td>
+</tr>
+<tr>
+<td><code>applyPalette(value, target?)</code></td>
+<td>默认应用在文档根，也可传入一个容器。接受主色、参数对象或完整颜色表，返回实际使用的颜色表</td>
+</tr>
+<tr>
+<td><code>resetPalette(target?)</code></td>
+<td>清理指定区域的覆盖。默认作用于文档根</td>
+</tr>
+<tr>
+<td><code>paletteCSS(value, mode?)</code></td>
+<td>默认输出跟随系统和显式明暗设置的 CSS。指定 <code>light</code> 或 <code>dark</code> 时只导出该侧</td>
+</tr>
+<tr>
+<td><code>grow-palette-change</code></td>
+<td>在生效的元素派发并向上冒泡。读取 <code>event.detail.palette</code>，恢复时为 <code>null</code>。明暗偏好变更由 <code>grow-theme-change</code> 单独通知</td>
+</tr>
+</tbody></table></div>
+<h2 id="s6">生成与验收</h2>
+<p>主色在浅色版本保留输入值，深色版本会适当抬高明度，限制最高亮度。自动辅助色从主色相偏移约 69 度，低彩度输入使用克制的灰蓝搭配。背景与文字取低彩度的同系色。需要压进 sRGB 色域时，在固定明度和色相的前提下逐步减少彩度。空间转换依据 <a href="https://www.w3.org/TR/css-color-4/#ok-lab" target="_blank" rel="noopener noreferrer">CSS Color 4 的 Oklab / OKLCH 定义</a>。</p>
+<p>颜色取整成最终 HEX 后检验主色和辅助色上的文字、正文、次要文字、强调和状态色。项目使用 4.5∶1 的普通文字检查线，控件边界使用 3∶1。依据见 <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">WCAG 文本对比度</a>和<a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" target="_blank" rel="noopener noreferrer">非文本对比度</a>。</p>
+<p>这个检查只覆盖声明过的实色对。半透明遮罩、图像、复杂渐变、禁用和悬停状态还需看最终渲染。不要用颜色单独传达错误或唯一的操作入口。完整命名和默认值见<a href="#api">接口手册</a>。</p>

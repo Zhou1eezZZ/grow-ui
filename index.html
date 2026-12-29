@@ -1,32 +1,57 @@
 <!doctype html>
-<html lang="zh-CN" data-grow-theme="dark">
+<html lang="zh-CN" data-grow-theme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="grow-ui 是一套轻量、跨框架的 Web Components，内置自然的物理动效与明暗主题。在线体验组件，查阅设计指南与分期研究笔记。">
-  <meta name="theme-color" content="#080b0e">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#f9fcfb">
+  <meta name="color-scheme" content="light dark">
   <title>grow-ui · 会生长的 UI 组件库</title>
+  <style id="grow-initial-colors"></style>
   <script>
-    try {
-      const v = localStorage.getItem('grow-ui:theme')
-      if (['dark', 'light', 'system'].includes(v)) document.documentElement.dataset.growTheme = v
-    } catch {}
+    // Resolve mode and saved colors before the first stylesheet can paint.
+    ;(() => {
+      const root = document.documentElement
+      let palette
+      try {
+        const choice = localStorage.getItem('grow-ui:theme')
+        if (choice === 'dark' || choice === 'light') root.dataset.growTheme = choice
+        palette = JSON.parse(localStorage.getItem('grow-ui:palette:v1'))?.colors
+      } catch {}
+      const mode = root.dataset.growTheme
+      const dark = mode === 'dark' || (mode === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+      const colors = []
+      let bg = dark ? '#080c0c' : '#f9fcfb'
+      if (palette) for (const tone of ['light','dark']) {
+        for (const [key, hex] of Object.entries(palette[tone] || {})) {
+          if (/^[a-z-]{1,25}$/.test(key) && typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex)) {
+            colors.push('--grow-'+tone+'-'+key+':'+hex)
+            if (key === 'canvas' && (tone === 'dark') === dark) bg = hex
+          }
+        }
+      }
+      document.querySelector('meta[name="theme-color"]').content = bg
+      document.querySelector('#grow-initial-colors').textContent =
+        ':where(:root){color-scheme:'+(dark?'dark':'light')+';background:'+bg+';'+colors.join(';')+'}'
+    })()
   </script>
+  <link rel="preload" href="./assets/museomoderno.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="./assets/sprout.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/sprout.svg?v=3" type="image/svg+xml">
   <link id="grow-ui-tokens" rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./collection.css">
   <link rel="stylesheet" href="./scenes.css">
+  <link rel="stylesheet" href="./themes.css">
+  <link rel="stylesheet" href="./guide-code.css">
   <link rel="modulepreload" href="./grow-ui.js">
   <script type="module" src="./app.js"></script>
 </head>
-<body data-version="0.2.0">
+<body data-version="0.3.0">
   <grow-button id="skip" href="#main">跳到正文</grow-button>
   <header>
     <grow-stack row spread id="bar" gap="20">
-      <grow-button variant="link" href="#home" data-logo aria-label="grow-ui 首页"><img src="./assets/sprout.svg" width="36" height="36" alt="">grow-ui</grow-button>
+      <grow-button variant="link" href="#home" data-logo aria-label="grow-ui 首页"><span data-sprout aria-hidden="true"></span><span data-wordmark>grow-u<span>i</span></span></grow-button>
       <nav aria-label="主导航">
         <grow-button variant="link" href="#home">首页</grow-button>
         <grow-button variant="link" href="#start">文档</grow-button>
@@ -39,8 +64,11 @@
         <grow-button id="search" size="sm" variant="ghost" aria-label="搜索文档">
           <grow-icon name="search" size="16"></grow-icon><span>搜索文档</span><kbd aria-hidden="true">⌘ K</kbd>
         </grow-button>
-        <grow-button id="theme" variant="ghost" shape="circle" aria-label="切换浅色模式" title="切换浅色模式">
-          <grow-icon name="sun" size="20"></grow-icon>
+        <grow-button id="paletteToggle" variant="ghost" aria-label="主题配色" title="主题配色" aria-haspopup="dialog" aria-expanded="false">
+          <span data-color-indicator aria-hidden="true"></span><span data-color-text>配色</span>
+        </grow-button>
+        <grow-button id="theme" variant="ghost" shape="circle" aria-label="切换深色模式" title="切换深色模式">
+          <grow-icon name="moon" size="20"></grow-icon>
         </grow-button>
         <grow-button data-git variant="ghost" shape="circle" title="GitHub 仓库" aria-label="GitHub 仓库" href="https://github.com/Zhou1eezZZ/grow-ui" target="_blank">
           <span data-github aria-hidden="true"></span>
@@ -49,11 +77,13 @@
       </grow-stack>
     </grow-stack>
   </header>
+  <grow-card id="colorsPanel" hidden role="dialog" aria-label="外观与配色" pad="0"></grow-card>
   <main tabindex="-1" id="main"></main>
   <footer>
     <grow-stack row wrap spread>
-      <grow-stack row gap="10"><img width="25" height="25" src="./assets/sprout.svg" alt="">grow-ui <span>v0.2.0</span></grow-stack>
+      <grow-stack row gap="10"><span data-sprout aria-hidden="true"></span><span data-wordmark>grow-u<span>i</span></span> <span>v0.3.0</span></grow-stack>
       <grow-stack row wrap gap="22">
+        <grow-button variant="link" href="#themes">主题配色</grow-button>
         <grow-button variant="link" href="#platforms">跨端接入</grow-button>
         <grow-button variant="link" href="#research">研究笔记</grow-button>
         <grow-button variant="link" href="#update">更新记录</grow-button>

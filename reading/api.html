@@ -1,4 +1,4 @@
-<h1>grow-ui 接口手册 · v0.2.0</h1>
+<h1>grow-ui 接口手册 · v0.3.0</h1>
 <p>基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 <code>auto.js</code> 根据标签加载，或用 <code>all.js</code> 一次注册全部标签。下方基础控件示例默认已引入 <code>grow-ui.js</code>，其余组的脚本放在各自手册里。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
 <h2 id="s1">按任务查找组件</h2>
 <div data-table tabindex="0"><table>
@@ -188,7 +188,7 @@ import { notify } from &#39;./overlays.js&#39;
 </thead>
 <tbody><tr>
 <td><code>variant</code></td>
-<td>省略为实色主按钮。另有 <code>secondary</code>、<code>neutral</code>、<code>soft</code>、<code>ghost</code>、<code>link</code>、<code>danger</code></td>
+<td>省略为实色主按钮。另有 <code>secondary</code>、<code>accent-secondary</code>、<code>neutral</code>、<code>soft</code>、<code>ghost</code>、<code>link</code>、<code>danger</code></td>
 </tr>
 <tr>
 <td><code>size</code>、<code>block</code></td>
@@ -215,7 +215,7 @@ import { notify } from &#39;./overlays.js&#39;
 <td>转给内部按钮或链接。只有图标时提供动作名称</td>
 </tr>
 </tbody></table></div>
-<p>默认插槽接收文字或图标。监听 <code>click</code>，可用 <code>event.preventDefault()</code> 取消默认操作。<code>.focus(options)</code>、<code>.click()</code> 转给内部控件，<code>.form</code> 只读。表单提交使用临时原生按钮，<code>submit</code> 事件的 <code>submitter</code> 是该按钮，可读取它的 <code>name</code> 和 <code>value</code>。部件为 <code>base</code>、<code>content</code>。</p>
+<p><code>secondary</code> 在中性表面加入少量辅助色，<code>accent-secondary</code> 使用主题的辅助色与配套前景色。默认插槽接收文字或图标。监听 <code>click</code>，可用 <code>event.preventDefault()</code> 取消默认操作。<code>.focus(options)</code>、<code>.click()</code> 转给内部控件，<code>.form</code> 只读。表单提交使用临时原生按钮，<code>submit</code> 事件的 <code>submitter</code> 是该按钮，可读取它的 <code>name</code> 和 <code>value</code>。部件为 <code>base</code>、<code>content</code>。</p>
 <h2 id="s4">表单字段通用接口</h2>
 <p>下面四个字段各有一个原生输入控件，通过 <code>ElementInternals</code> 参与外层表单。可放在 <code>form</code> 内，或用 <code>form=&quot;表单ID&quot;</code> 关联。表单会忽略禁用和没有名称的字段。</p>
 <div data-table tabindex="0"><table>
@@ -296,6 +296,7 @@ mail.addEventListener(&#39;input&#39;, () =&gt; { mail.error = &#39;&#39; }, { o
 <li>组的 <code>.options</code> 返回直接选项数组。<code>.value</code> 返回当前可用选项的值。指定值无效或被禁用时回退到第一项可用值，没有可用项时返回空字符串。用 <code>name</code>、<code>form</code> 参与表单，重置时恢复首次连接的选择。分组没有 <code>required</code> 校验。</li>
 <li>用户切换选项时，组依次派发 <code>input</code> 和 <code>change</code>。方向键循环选择并跳过禁用项，Home 和 End 跳到首尾。组的部件为 <code>track</code>、<code>indicator</code>。</li>
 </ul>
+<p>鼠标和触摸选中时，底板滑向新值。用键盘进入或切换时，只在当前选项内绘制焦点环，外层不会重复描边。选项按钮的样式部件为 <code>base</code>。</p>
 <h2 id="s9">grow-dialog · 模态对话框</h2>
 <pre><code class="language-html">&lt;grow-button id=&quot;ask&quot;&gt;移除下载&lt;/grow-button&gt;
 &lt;grow-dialog id=&quot;confirm&quot; heading=&quot;移除本地下载？&quot;&gt;
@@ -375,7 +376,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </code></pre>
 <p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用焦点色绘制第二条路径，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
 <p><code>animated</code> 在指针移入或焦点进入时描画图标。图标位于 <code>grow-button</code> 或 <code>grow-option</code> 内时由最近的控件触发。<code>.play()</code> 手动播放一次，减少动态时跳过。</p>
-<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.2.0 内置以下 36 个名称。</p>
+<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.3.0 内置以下 36 个名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
@@ -450,6 +451,7 @@ GrowIcon.register({ &#39;flight-path&#39;: [&#39;M3 18Q7 4 20 7&#39;, &#39;M15 3
 <p><code>language</code> 指定标题栏文字，默认 <code>HTML</code>。组件对标签和部分 JS 关键字做简单着色。源码来自去除首尾空白的文本内容，写 HTML 时转义尖括号，动态内容直接赋给 <code>.code</code>。</p>
 <p><code>.copy()</code> 返回 <code>Promise&lt;boolean&gt;</code>。写入剪贴板成功后派发 <code>grow-copy</code>，<code>event.detail.code</code> 是本次复制的文本。浏览器拒绝写入时，组件尝试选中代码并提示手动复制，返回 <code>false</code>。部件为 <code>bar</code>、<code>copy</code>、<code>body</code>。</p>
 <h2 id="s13">排列与容器</h2>
+<p>徽标可使用 <code>tone=&quot;accent&quot;</code>、<code>secondary</code>、<code>success</code>、<code>info</code>、<code>warning</code> 和 <code>danger</code>。状态色随主题变化，状态名称需要同时可读。</p>
 <pre><code class="language-html">&lt;grow-grid gap=&quot;16&quot; style=&quot;--grow-min: 210px&quot;&gt;
   &lt;grow-card pad=&quot;20&quot; raised&gt;
     &lt;grow-stack row spread gap=&quot;12&quot;&gt;
@@ -482,10 +484,12 @@ GrowIcon.register({ &#39;flight-path&#39;: [&#39;M3 18Q7 4 20 7&#39;, &#39;M15 3
 </tr>
 <tr>
 <td><code>grow-badge</code></td>
-<td>默认中性色。<code>tone=&quot;accent&quot;</code> 或 <code>tone=&quot;danger&quot;</code> 改变语义色，<code>dot</code> 添加圆点。适合不换行的短文字</td>
+<td>默认中性色。<code>tone</code> 可取 <code>accent</code>、<code>secondary</code>、<code>danger</code>、<code>info</code>、<code>success</code>、<code>warning</code>，<code>dot</code> 添加圆点。适合不换行的短文字</td>
 </tr>
 </tbody></table></div>
 <h2 id="s14">主题与切换</h2>
+<p><a href="#themes">打开官网主题编辑器</a> · <a href="#colors">配色生成与导出</a></p>
+<p><code>grow-ui/colors</code> 提供 <code>createPalette</code>、<code>applyPalette</code>、<code>resetPalette</code> 和 <code>paletteCSS</code>，支持页面级和局部的主色、辅助色和状态色。默认系统偏好与明暗切换由基础入口处理，两者可以独立使用。</p>
 <pre><code class="language-html">&lt;grow-button id=&quot;appearance&quot; variant=&quot;secondary&quot;&gt;切换明暗&lt;/grow-button&gt;
 &lt;script type=&quot;module&quot;&gt;
   import { resolvedTheme, setTheme } from &#39;./grow-ui.js&#39;
@@ -532,82 +536,118 @@ GrowIcon.register({ &#39;flight-path&#39;: [&#39;M3 18Q7 4 20 7&#39;, &#39;M15 3
 </tr>
 </thead>
 <tbody><tr>
-<td>画布</td>
+<td>页面背景</td>
 <td><code>canvas</code></td>
-<td><code>#f9fbfb</code></td>
-<td><code>#080b0e</code></td>
+<td><code>#f9fcfb</code></td>
+<td><code>#080c0c</code></td>
 </tr>
 <tr>
-<td>表面</td>
+<td>卡片与输入表面</td>
 <td><code>surface</code></td>
 <td><code>#ffffff</code></td>
-<td><code>#11161b</code></td>
+<td><code>#101616</code></td>
 </tr>
 <tr>
 <td>弱底</td>
 <td><code>soft</code></td>
-<td><code>#edf1f2</code></td>
-<td><code>#1c232a</code></td>
+<td><code>#eaf1f0</code></td>
+<td><code>#1a2423</code></td>
 </tr>
 <tr>
 <td>正文</td>
 <td><code>fg</code></td>
-<td><code>#10161b</code></td>
-<td><code>#f1f5f6</code></td>
+<td><code>#0e1717</code></td>
+<td><code>#f1f6f5</code></td>
 </tr>
 <tr>
 <td>辅助文字</td>
 <td><code>muted</code></td>
-<td><code>#56626b</code></td>
-<td><code>#a0abb5</code></td>
+<td><code>#4e6664</code></td>
+<td><code>#9ab4b2</code></td>
 </tr>
 <tr>
 <td>分隔线</td>
 <td><code>line</code></td>
-<td><code>#dce3e5</code></td>
-<td><code>#283138</code></td>
+<td><code>#d9e4e3</code></td>
+<td><code>#293332</code></td>
 </tr>
 <tr>
-<td>控件边界</td>
+<td>控件边框</td>
 <td><code>border</code></td>
-<td><code>#77858c</code></td>
-<td><code>#788792</code></td>
+<td><code>#6d8281</code></td>
+<td><code>#798e8d</code></td>
 </tr>
 <tr>
-<td>强调面</td>
+<td>主色</td>
 <td><code>accent</code></td>
 <td><code>#39e6be</code></td>
-<td><code>#6af4ce</code></td>
+<td><code>#69f5d0</code></td>
 </tr>
 <tr>
-<td>强调面上的字</td>
+<td>主色上的字</td>
 <td><code>on-accent</code></td>
-<td><code>#06251e</code></td>
-<td><code>#052119</code></td>
+<td><code>#09121b</code></td>
+<td><code>#09121b</code></td>
 </tr>
 <tr>
-<td>选中边界</td>
+<td>选中边界与强调文字</td>
 <td><code>active</code></td>
-<td><code>#008567</code></td>
-<td><code>#5ae9c3</code></td>
+<td><code>#007760</code></td>
+<td><code>#41ebc3</code></td>
 </tr>
 <tr>
-<td>焦点</td>
+<td>焦点与链接</td>
 <td><code>focus</code></td>
-<td><code>#006b58</code></td>
-<td><code>#6af4ce</code></td>
+<td><code>#006450</code></td>
+<td><code>#56fad1</code></td>
+</tr>
+<tr>
+<td>光晕</td>
+<td><code>glow</code></td>
+<td><code>#00be9b</code></td>
+<td><code>#3ee9c1</code></td>
+</tr>
+<tr>
+<td>辅助色</td>
+<td><code>secondary</code></td>
+<td><code>#4685ff</code></td>
+<td><code>#79a8ff</code></td>
+</tr>
+<tr>
+<td>辅助色上的字</td>
+<td><code>on-secondary</code></td>
+<td><code>#09121b</code></td>
+<td><code>#09121b</code></td>
+</tr>
+<tr>
+<td>辅助强调</td>
+<td><code>secondary-active</code></td>
+<td><code>#1854ca</code></td>
+<td><code>#99bdff</code></td>
+</tr>
+<tr>
+<td>成功</td>
+<td><code>success</code></td>
+<td><code>#007343</code></td>
+<td><code>#75d69d</code></td>
+</tr>
+<tr>
+<td>警告</td>
+<td><code>warning</code></td>
+<td><code>#854f00</code></td>
+<td><code>#fdb05f</code></td>
 </tr>
 <tr>
 <td>错误与危险</td>
 <td><code>danger</code></td>
-<td><code>#ba243e</code></td>
-<td><code>#ff8696</code></td>
+<td><code>#bb093b</code></td>
+<td><code>#ff9ca1</code></td>
 </tr>
 <tr>
-<td>发光</td>
-<td><code>glow</code></td>
-<td><code>#18bca6</code></td>
-<td><code>#60f7d6</code></td>
+<td>信息</td>
+<td><code>info</code></td>
+<td><code>#1652c8</code></td>
+<td><code>#98bdff</code></td>
 </tr>
 </tbody></table></div>
 <ul>

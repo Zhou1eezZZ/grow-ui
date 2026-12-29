@@ -16,7 +16,7 @@
 </code></pre>
 <h2 id="s2">安装固定版本</h2>
 <p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载单文件模块</a>，放进静态资源目录。</p>
-<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.2.0.tgz
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.0.tgz
 </code></pre>
 <pre><code class="language-js">import { notify } from &#39;grow-ui&#39;
 document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&gt; {
@@ -28,7 +28,7 @@ document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&g
   }
 })
 </code></pre>
-<p>真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。React、Vue、Svelte 的完整示例见<a href="#platforms">跨端接入</a>。</p>
+<p>真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。完整接入方式见<a href="#snippets">多平台示例</a>。在组件详情可选 React、Vue、Svelte、Angular、HTML、Swift 或 Kotlin。</p>
 <h2 id="s3">只加载需要的组件</h2>
 <p>每组入口都能独立运行，组件自带主题和必要的样式。用原生 HTML 写 <code>&lt;grow-…&gt;</code>，无需另外安装 UI 框架或工具类样式表。</p>
 <div data-table tabindex="0"><table>
@@ -48,6 +48,11 @@ document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&g
 <td>基础 15 个标签和主题切换</td>
 <td><code>grow-ui.js</code></td>
 <td><code>grow-ui</code></td>
+</tr>
+<tr>
+<td>单色生成、预设、局部换肤、导出</td>
+<td><code>colors.js</code></td>
+<td><code>grow-ui/colors</code></td>
 </tr>
 <tr>
 <td>级联选择、下拉与动作菜单</td>
@@ -112,7 +117,15 @@ import &#39;grow-ui/fields&#39;
 &lt;grow-bloom speed=&quot;0.85&quot;&gt;&lt;/grow-bloom&gt;
 </code></pre>
 <h2 id="s4">主题与个性化</h2>
-<p>组件默认使用系统配色，局部可用包裹层的 <code>data-grow-theme</code> 固定主题。应用可调用 <code>setTheme</code> 切换整个页面。是否保存用户偏好由产品决定。官网首次选择深色，顶部图标可以直接明暗切换。</p>
+<p>组件默认使用系统配色，局部可用包裹层的 <code>data-grow-theme</code> 固定主题。应用可调用 <code>setTheme</code> 切换整个页面。是否保存用户偏好由产品决定。官网首次跟随系统，没有深色偏好时用浅色。点顶部的太阳或月亮可手动固定外观。点旁边的双色圆点选「跟随系统」可随时恢复。</p>
+<p>打开<a href="#themes">主题编辑器</a>选择预设、修改主色或导出配色。项目里使用独立的 <code>grow-ui/colors</code> 入口即可从单色生成两套变量。</p>
+<pre><code class="language-js">import { applyPalette } from &#39;grow-ui/colors&#39;
+
+applyPalette(&#39;#8055da&#39;)
+// 提供固定辅助色时
+applyPalette({ primary: &#39;#8055da&#39;, secondary: &#39;#ed8aa6&#39; })
+</code></pre>
+<p>配色和明暗模式可以独立调整，详情见<a href="#colors">主题与颜色变量</a>。</p>
 <pre><code class="language-js">import { setTheme } from &#39;grow-ui&#39;
 
 await setTheme(&#39;dark&#39;, { origin: { x: 80, y: 42 } })

@@ -1,0 +1,95 @@
+<h1>七种示例怎么选</h1>
+<p>打开<a href="#components/date-picker">日期选择器</a>，在「使用示例」下切换技术栈。首次默认显示 React。桌面上可直接点选，窄屏用下拉选择。复制和下载对应当前显示的代码，切换不会重置上方演示。网址保留 <code>?lang=vue</code> 这样的参数，可直接分享所选版本。在当前标签页继续浏览其他组件时沿用上次选择。</p>
+<h2 id="s1">选择接入方式</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>下载文件</th>
+<th>放到哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#components/cascader?lang=react">React</a></td>
+<td><code>.jsx</code></td>
+<td>React DOM 19 客户端组件。<code>import</code> 先注册标签，再传数组和对象</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=vue">Vue</a></td>
+<td><code>.vue</code></td>
+<td>Vue 3 单文件组件。将 <code>grow-</code> 标为自定义元素，数组用属性绑定</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=svelte">Svelte</a></td>
+<td><code>.svelte</code></td>
+<td>Svelte 5 客户端。需要命令式操作时通过 <code>bind:this</code> 和 <code>onMount</code> 连接</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=angular">Angular</a></td>
+<td><code>.ts</code></td>
+<td>Angular 独立组件，已设置 <code>CUSTOM_ELEMENTS_SCHEMA</code>。模板使用真实的自定义元素</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=html">HTML</a></td>
+<td><code>.html</code></td>
+<td>无构建工具的网页。文件包含 ES 模块导入和完整交互，用静态服务器打开</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=swift">Swift</a></td>
+<td><code>.swift</code></td>
+<td>iOS 的 SwiftUI 项目，在 <code>UIViewRepresentable</code> 内用 <code>WKWebView</code> 显示示例</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=kotlin">Kotlin</a></td>
+<td><code>.kt</code></td>
+<td>Android 的 <code>WebView</code> 子类。将文件加入应用包，按顶部说明声明联网权限</td>
+</tr>
+</tbody></table></div>
+<p><strong>前端工程</strong>　先按<a href="#start">快速开始</a>安装归档，示例中用 <code>grow-ui/choices</code> 等包路径导入对应模块。业务项目已有的 React、Vue、Angular 和 Svelte 都在宿主中运行。组件运行时不依赖这些框架。框架示例以浏览器端渲染为前提，SSR 项目在客户端导入和挂载。</p>
+<p><strong>iOS 和 Android</strong>　两个示例把可编辑的 HTML 与事件处理代码放进本地源文件，联网加载 grow-ui 模块。可以用当前应用的服务地址替换示例地址。代码展示真实 Web 组件，手势和主题仍由 Web 层处理。需要纯原生系统控件时，可参考<a href="#platforms">原生设计参数与 SwiftUI 开关</a>。原生权限、文件选取、下载、系统分享、全屏和 WebView 与业务层之间的消息桥按宿主实际需要实现。</p>
+<p>平台接口可对照 <a href="https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements" target="_blank" rel="noopener noreferrer">React 自定义元素支持</a>、<a href="https://cn.vuejs.org/guide/extras/web-components.html" target="_blank" rel="noopener noreferrer">Vue 自定义元素接入</a>、<a href="https://svelte.dev/docs/svelte/lifecycle-hooks" target="_blank" rel="noopener noreferrer">Svelte 生命周期</a>、<a href="https://angular.dev/api/core/CUSTOM_ELEMENTS_SCHEMA" target="_blank" rel="noopener noreferrer">Angular 自定义元素声明</a>、<a href="https://developer.apple.com/documentation/webkit/wkwebview/loadhtmlstring%28_%3Abaseurl%3A%29" target="_blank" rel="noopener noreferrer">Apple 加载 HTML</a> 和 <a href="https://developer.android.com/develop/ui/views/layout/webapps/load-local-content" target="_blank" rel="noopener noreferrer">Android 加载 HTML</a>。</p>
+<h2 id="s2">独立预览地址</h2>
+<p>每个示例提供「独立预览」。地址形式为 <code>https://zhou1eezzz.github.io/grow-ui/#demo/组件名</code>。例如<a href="#demo/date-picker">只看日期框</a>、<a href="#demo/cascader">只看级联</a>、<a href="#demo/carousel">只看轮播</a>。独立页保留交互，隐藏站点头尾、文档目录和代码面板。</p>
+<p>以下平台可以用同一个地址试验 WebView。在产品中应把演示数据、域名和路由换成自己维护的页面。避免给非信任来源开放原生接口。</p>
+<h2 id="s3">Flutter</h2>
+<p>宿主选择 <a href="https://pub.dev/packages/webview_flutter" target="_blank" rel="noopener noreferrer">webview_flutter</a> 时，可在 State 中持有控制器，只在初始化时加载一次页面，避免每次 build 重新开始选择。</p>
+<pre><code class="language-dart">import &#39;package:flutter/material.dart&#39;;
+import &#39;package:webview_flutter/webview_flutter.dart&#39;;
+
+class DateDemo extends StatefulWidget {
+  const DateDemo({super.key});
+  @override
+  State&lt;DateDemo&gt; createState() =&gt; _DateDemoState();
+}
+
+class _DateDemoState extends State&lt;DateDemo&gt; {
+  final controller = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..loadRequest(Uri.parse(&#39;https://zhou1eezzz.github.io/grow-ui/#demo/date-picker&#39;));
+
+  @override
+  Widget build(BuildContext context) =&gt; SafeArea(
+    child: WebViewWidget(controller: controller),
+  );
+}
+</code></pre>
+<h2 id="s4">React Native</h2>
+<p>React DOM 示例用到了浏览器里的自定义元素注册表。原生页面可以通过 <a href="https://github.com/react-native-webview/react-native-webview/blob/master/docs/Guide.md" target="_blank" rel="noopener noreferrer">react-native-webview</a> 内嵌一页。使用纯原生视图时需自行实现相同交互。</p>
+<pre><code class="language-jsx">import { WebView } from &#39;react-native-webview&#39;
+
+export default function RegionDemo() {
+  return (
+    &lt;WebView
+      style={{ flex: 1 }}
+      source={{ uri: &#39;https://zhou1eezzz.github.io/grow-ui/#demo/cascader&#39; }}
+      javaScriptEnabled
+    /&gt;
+  )
+}
+</code></pre>
+<h2 id="s5">微信小程序</h2>
+<p>先核对账号资格和<a href="https://developers.weixin.qq.com/miniprogram/dev/component/web-view.html" target="_blank" rel="noopener noreferrer">业务域名配置</a>。用已配置的自有 HTTPS 域名托管页面，按平台允许的方式打开。以下示意地址须替换，不能直接把 HTML 的自定义标签贴进 WXML。</p>
+<pre><code class="language-html">&lt;web-view src=&quot;https://your-domain.example/grow-ui/#demo/cascader&quot;&gt;&lt;/web-view&gt;
+</code></pre>
+<h2 id="s6">已验证的边界</h2>
+<p>组件库仓库内的<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/generated.mjs">生成示例测试</a>从官网读取各份代码，编译 React 19、Vue 3、Svelte 5、Angular 20，并在 Chrome、Firefox 和 WebKit 分别挂载。另有逐份跨站运行 HTML、下载结果比对、iOS SDK 类型检查、Kotlin 与 Android SDK 编译。Flutter、React Native 和小程序提供宿主集成参考。本轮还在 iOS 26.3 的 iPhone 16 Pro 模拟器中装载了 Swift 日期框示例，验证中文、系统明暗和自绘年份面板。没有在 Flutter、React Native、小程序或 iPhone、Android 真机上跑交互。</p>

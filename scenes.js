@@ -540,8 +540,8 @@ function exampleFile(key, modules) {
   <title>${demo.title} · grow-ui</title>
   <link rel="stylesheet" href="${base}scenes.css">
   <style>
-    :root { --header: 0px }
-    body { margin:0; background:var(--grow-canvas); color:var(--grow-fg); font:16px/1.6 system-ui }
+    :root { --header: 0px; --grow-font: "PingFang SC", "Helvetica Neue", Arial, sans-serif }
+    body { margin:0; background:var(--grow-canvas); color:var(--grow-fg); font:16px/1.6 var(--grow-font) }
     main { width:min(850px,92vw); margin:clamp(18px,6vw,70px) auto }
     h1 { font-size:clamp(24px,4vw,34px); line-height:1.35; margin:0 0 12px }
     h3,p { margin:0 }

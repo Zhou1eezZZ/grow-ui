@@ -1,3 +1,4 @@
+import type {} from './pickers.js'
 import type { DetailElement } from './events.js'
 
 declare class FormField<Events = {}> extends DetailElement<Events> {
@@ -93,7 +94,18 @@ declare class Picker extends Numeric {
   showPicker(): void
 }
 
-export declare class GrowDatePicker extends Picker {}
+export declare class GrowDatePicker extends Picker {
+  placeholder: string
+  locale: string
+  firstDay: number
+  open: boolean
+  mode: 'single' | 'range'
+  readonly start: string
+  readonly end: string
+  readonly complete: boolean
+  readonly days: number
+  hidePicker(restoreFocus?: boolean): void
+}
 export declare class GrowTimePicker extends Picker {}
 
 export declare class GrowFilePicker extends FormField {

@@ -165,18 +165,59 @@
 <li>支持 <code>placeholder</code>、<code>autocomplete</code>、<code>inputmode</code>、<code>minlength</code>、<code>maxlength</code> 和 <code>.select()</code>。输入法确认候选词时不会触发搜索。</li>
 </ul>
 <h2 id="date-picker">grow-date-picker · 日期选择</h2>
+<p>日期框与<a href="#pickers">独立月历</a>共用同一套年月和日期视图。引入 <code>forms.js</code> 就能打开，无需额外请求模块。点按日期框，或聚焦后按 Enter、空格或上下方向键。弹出的 grow-ui 月历继承所在区域的主题。</p>
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
 &lt;grow-date-picker
-  label=&quot;春游日期&quot;
-  name=&quot;trip&quot;
-  value=&quot;2027-03-14&quot;
-  min=&quot;2027-03-01&quot;
-  max=&quot;2027-03-31&quot;
-  required
+  label=&quot;纪念日&quot;
+  name=&quot;anniversary&quot;
+  value=&quot;2021-09-17&quot;
+  hint=&quot;点年份可直接输入四位年份&quot;
 &gt;&lt;/grow-date-picker&gt;
+&lt;grow-date-picker label=&quot;旅行日期&quot; name=&quot;trip&quot; mode=&quot;range&quot; value=&quot;2027-03-30/2027-04-03&quot;&gt;&lt;/grow-date-picker&gt;
 </code></pre>
-<p>使用原生日期选择器。<code>value</code>、<code>min</code>、<code>max</code> 使用 <code>YYYY-MM-DD</code>，<code>step</code> 以天为单位，默认 1。显示顺序由浏览器和地区设置决定。只需要年月日时直接使用 <code>.value</code>，避免本地时区换算改变日期。</p>
-<p>日期和时间控件都提供 <code>.valueAsDate</code>、<code>.valueAsNumber</code>、<code>.stepUp(n)</code>、<code>.stepDown(n)</code> 和 <code>.showPicker()</code>。请在用户点按或按键回调中打开选择面板。面板的支持范围、选项与键盘交互由设备决定。</p>
+<ul>
+<li><strong>换年或换月</strong>　点标题中的年份，可按 12 年翻页或直接输入年份再按 Enter。选中年份后进入月份视图。点标题中的月份可直接选月。点“今天”定位到今天，原有选择不变。</li>
+<li><strong>提交</strong>　单日模式点选一次即确认。区间模式先选一端，再选另一端，自动按日期顺序排列。只有选齐且结果改变才向外层表单发送一次 <code>input</code> 和一次 <code>change</code>。点“清空”直接移除已选日期。</li>
+<li><strong>取消</strong>　按 Esc、点“取消”或点面板外都会放弃临时选择。表单重置时收起面板并恢复初值。禁用或只读时不能打开月历。</li>
+<li><strong>浮层</strong>　优先在输入框下方展示，空间不足时翻到上方或在安全区内居中，短屏可在面板内滚动。使用 <code>--grow-safe-top</code>、<code>--grow-safe-bottom</code> 给固定栏预留空间。</li>
+</ul>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mode</code>、<code>value</code></td>
+<td>默认 <code>single</code>，值为 <code>YYYY-MM-DD</code>。设置 <code>range</code> 后使用 <code>YYYY-MM-DD/YYYY-MM-DD</code></td>
+</tr>
+<tr>
+<td><code>min</code>、<code>max</code>、<code>step</code></td>
+<td>最早和最晚日期均包含在内，步长以天为单位，默认 1。优先以有效的 <code>min</code> 为起点，其次用初始日期，再回退到 1970-01-01。区间两端分别检查</td>
+</tr>
+<tr>
+<td><code>placeholder</code>、<code>locale</code>、<code>first-day</code></td>
+<td>空值提示、月历显示地区和每周起始日。0 为周日，默认 1 代表周一</td>
+</tr>
+<tr>
+<td><code>.start</code>、<code>.end</code>、<code>.complete</code>、<code>.days</code></td>
+<td>读取已确认的首尾日期、是否选齐及相隔的自然日数。浮层内未确认的第一天不会覆盖这些值</td>
+</tr>
+<tr>
+<td><code>.open</code>、<code>.showPicker()</code>、<code>.hidePicker()</code></td>
+<td>控制月历。收起不提交。打开和收起时分别派发 <code>grow-open</code> 和 <code>grow-close</code></td>
+</tr>
+<tr>
+<td><code>.valueAsDate</code>、<code>.valueAsNumber</code></td>
+<td>与日期输入的 UTC 零点转换一致，空值分别为 <code>null</code> 和 <code>NaN</code>。区间模式对应开始日期，移动已完整的区间时保留天数</td>
+</tr>
+<tr>
+<td><code>.stepUp(n)</code>、<code>.stepDown(n)</code></td>
+<td>向后或向前移动 n 个步长，默认 1。程序赋值和步进不主动派发编辑事件</td>
+</tr>
+</tbody></table></div>
+<p>只需要年月日时直接读取 <code>.value</code>，避免把 UTC 零点转换为本地时间时跨日。面板的年份输入仅用于定位。应用监听外层的日期框即可。</p>
 <h2 id="time-picker">grow-time-picker · 时间选择</h2>
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
 &lt;grow-time-picker
@@ -189,7 +230,7 @@
   hint=&quot;每 15 分钟一个时段&quot;
 &gt;&lt;/grow-time-picker&gt;
 </code></pre>
-<p><code>value</code>、<code>min</code>、<code>max</code> 使用 24 小时制的 <code>HH:mm</code>，需要秒时可写 <code>HH:mm:ss</code>。<code>step</code> 以秒为单位，默认 60。<code>.valueAsNumber</code> 返回从午夜开始经过的毫秒数。时间值本身不含日期或时区。浏览器面板可能允许选取不符合步长的时间，提交前可用 <code>.checkValidity()</code> 复核。</p>
+<p><code>value</code>、<code>min</code>、<code>max</code> 使用 24 小时制的 <code>HH:mm</code>，需要秒时可写 <code>HH:mm:ss</code>。<code>step</code> 以秒为单位，默认 60。<code>.valueAsNumber</code> 返回从午夜开始经过的毫秒数。时间值本身不含日期或时区。时间选择仍使用设备的时间面板，并保留 <code>.valueAsDate</code>、<code>.stepUp(n)</code>、<code>.stepDown(n)</code> 和 <code>.showPicker()</code>。浏览器面板可能允许选取不符合步长的时间，提交前可用 <code>.checkValidity()</code> 复核。</p>
 <h2 id="file-picker">grow-file-picker · 文件选择与图片预览</h2>
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;./forms.js&quot;&gt;&lt;/script&gt;
 &lt;grow-file-picker
