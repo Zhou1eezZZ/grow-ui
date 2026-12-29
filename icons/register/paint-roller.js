@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"paint-roller","paths":["M4.5 3H15.5a2 2 0 0 1 2 2V7a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM17.5 6h2q2 0 2 2v2q0 1.5-1.5 2l-8 2v1","M11.5 15H12.5a1.5 1.5 0 0 1 1.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5H11.5a1.5 1.5 0 0 1-1.5-1.5V16.5a1.5 1.5 0 0 1 1.5-1.5Z"],"motion":"write"};registerIcons(i);export default i;

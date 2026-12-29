@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"archive","paths":["M4 3.5H20a1.5 1.5 0 0 1 1.5 1.5V7a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5ZM4 8.5V18q0 2.5 2.5 2.5h11Q20 20.5 20 18V8.5","M9 13h6"],"motion":"drop"};registerIcons(i);export default i;

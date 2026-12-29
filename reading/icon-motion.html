@@ -1,0 +1,95 @@
+<h1>图标语义动效</h1>
+<p><a href="#icons">打开图标中心</a> · <a href="#icon-api">安装与样式参数</a></p>
+<p>先看静止时能否认出图标，再决定哪一笔值得动。铃铛受力后，外壳先摆，铃舌稍晚跟上。相机对焦时，镜头先收紧再打开，机身只轻轻响应。手指不需要追着图案点，按钮热区、文字基线和焦点环始终停在原处。</p>
+<p><a href="#icons-guide">三条动态图标研究手记</a>记录了设计参考。下面的节奏、转轴和实现由 Grow Icons 自行设计，公共交互原则见<a href="#motion-guide">动效规范</a>。</p>
+<h2 id="s1">让一枚图标响应交互</h2>
+<p><a href="#icon-api">安装独立的 <code>grow-icons</code> 包</a>后，按图标名导入注册入口。在应用已有的链接或按钮内放入图标，<code>animated</code> 会在指针进入或键盘焦点进入时播放一次。手指直接点击也能操作，关键信息始终写在可见的文字里。</p>
+<pre><code class="language-js">import &#39;grow-icons/register/planet&#39;
+</code></pre>
+<pre><code class="language-html">&lt;a href=&quot;#explore&quot;&gt;&lt;grow-icon name=&quot;planet&quot; size=&quot;20&quot; duotone animated&gt;&lt;/grow-icon&gt; 探索&lt;/a&gt;
+</code></pre>
+<p>图标紧邻同义文字时保留默认的读屏隐藏。图标单独表示信息时用 <code>label</code> 说明含义。纯图标按钮的可访问名称放在按钮上。</p>
+<h3>需要等到操作成功时</h3>
+<p>省略 <code>animated</code>，在业务确认成功后调用一次 <code>play()</code>。例如加入购物车后，先让文字反映真实数量，再播放车轮缓冲。不依赖动画回调更新数据。</p>
+<pre><code class="language-html">&lt;grow-icon id=&quot;cartMark&quot; name=&quot;cart&quot; duotone&gt;&lt;/grow-icon&gt;
+&lt;span id=&quot;cartCount&quot; role=&quot;status&quot;&gt;购物车 0 件&lt;/span&gt;
+</code></pre>
+<pre><code class="language-js">import &#39;grow-icons/register/cart&#39;
+
+function updateCart(total) {
+  document.querySelector(&#39;#cartCount&#39;).textContent = &#39;购物车 &#39; + total + &#39; 件&#39;
+  document.querySelector(&#39;#cartMark&#39;).play()
+}
+</code></pre>
+<p><code>play()</code> 手动播放一次，<code>.stop()</code> 立即还原画面，也会取消尚未载入的播放请求。静态使用时无需请求动效模块。首次触发才按需加载，动态文件不可用时仍能看见原图。使用纯 SVG 文件或 <code>toSVG()</code> 输出的字符串时，图形保持静态。</p>
+<h2 id="s2">从动作选笔画</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>动作</th>
+<th>需要保持的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>planet</code>、<code>compass</code></td>
+<td>星环掠过、指针回摆</td>
+<td>星环与球面的缺口对齐，亮点沿环线前进。罗盘的针绕轴摆动，表盘留在原位。</td>
+</tr>
+<tr>
+<td><code>heart</code>、<code>spark</code></td>
+<td>心跳双拍、星光绽放</td>
+<td>第一拍比第二拍有力。小星芒等主星启动后再绽开。</td>
+</tr>
+<tr>
+<td><code>bell</code>、<code>cart</code></td>
+<td>铃铛轻摆、车轮缓冲</td>
+<td>铃舌有惯性，车身和轮子一起前进，轮胎接地时轻微压缩。</td>
+</tr>
+<tr>
+<td><code>camera</code>、<code>scan</code></td>
+<td>对焦捕捉、扫描掠过</td>
+<td>镜头以自己的圆心收放。扫描线在框内上下移动，边界始终可见。</td>
+</tr>
+<tr>
+<td><code>coffee</code>、<code>rain</code></td>
+<td>热气升腾、水滴飘落</td>
+<td>相邻细线错时运动，蒸汽上升，水滴下落，回起点时淡出。</td>
+</tr>
+<tr>
+<td><code>check</code>、<code>shield</code></td>
+<td>勾选落笔</td>
+<td>保留浅色轮廓，描画时仍能看出勾的方向。</td>
+</tr>
+<tr>
+<td><code>message-dots</code>、<code>music</code></td>
+<td>逐点弹起、节拍律动</td>
+<td>输入点依次起落，音符轻晃，各自动一次就停。</td>
+</tr>
+<tr>
+<td><code>coins</code>、<code>dice</code></td>
+<td>硬币弹起、方块翻滚</td>
+<td>前景硬币在最高点露出侧边。骰子翻转四分之一圈，保持原有点数。</td>
+</tr>
+<tr>
+<td><code>scissors</code>、<code>hammer</code></td>
+<td>剪刀咬合、抡锤轻敲</td>
+<td>剪刀的握环和对应刀刃共用转轴。锤子绕握柄挥动，敲下后有短促回弹。</td>
+</tr>
+<tr>
+<td><code>syringe</code>、<code>trash</code></td>
+<td>推杆按入、掀盖轻合</td>
+<td>只移动推杆和按片，针筒保持原位。垃圾桶的盖子绕左侧掀起，桶身稳定。</td>
+</tr>
+</tbody></table></div>
+<h3>时间和空间</h3>
+<p>用 24 × 24 视图框里的坐标描述位移。图标从 16 px 放大到 32 px 时，运动距离跟着图形放大，播放时长不变。例如心形用 460 毫秒完成双拍。铃铛先从顶部摆动，铃舌晚 74 毫秒跟上，每次摆幅都比前一次小。整圈旋转先收拢外缘，停在同一朝向。</p>
+<h3>重播和减弱动态</h3>
+<p>同一图标在动作中再次触发，会从当前姿态衔接。更换名称、移除组件或隐藏页面会收回临时笔画。系统开启“减弱动态”后直接显示静态结果，中途切换同样生效。关闭该偏好后等待下一次操作，避免补播。</p>
+<h2 id="s3">给库添加新动作</h2>
+<ol>
+<li>在 24 单位视图框内画一或两条路径。第一条描述主体，第二条留给镜头、指针、状态标记等局部细节。需要依次运动的独立轮廓各用大写 <code>M</code> 起笔，相对指令保留在当前轮廓里。</li>
+<li>在 <code>icons/meaning.js</code> 把名称加入适用的动作组。<code>motionFor(name)</code> 给构建脚本返回动作 ID，<code>motionLabels</code> 提供图标中心的中文名称。单图数据只携带自己的 ID。自定义图形未指定动作或 ID 未知时，使用 <code>press</code> 轻按回弹。</li>
+<li>新增动作时在 <code>icons/motion.js</code> 定义笔画的位移、角度、缩放和透明度。内部的 <code>playIcon(svg, motion)</code> 返回幂等清理函数，只取消本次动画。外部业务代码用组件的 <code>play()</code> 即可。</li>
+<li>在深浅背景和 16、20、24、32 px 下对照起始帧、极值帧与归位帧。检查笔画不粘连、双色分层不串色、连续触发不跳回原点。用 <code>tests/icon-motion.mjs</code> 回归重播、取消、低动态以及未知动作的回退。</li>
+</ol>

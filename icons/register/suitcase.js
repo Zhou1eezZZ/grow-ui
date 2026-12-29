@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"suitcase","paths":["M6.5 6H17.5a2.5 2.5 0 0 1 2.5 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H6.5a2.5 2.5 0 0 1-2.5-2.5V8.5a2.5 2.5 0 0 1 2.5-2.5ZM9 6V3.8Q9 2 11 2h2q2 0 2 1.8V6M7 20v1.6M17 20v1.6","M9 10v6M15 10v6"],"motion":"land"};registerIcons(i);export default i;

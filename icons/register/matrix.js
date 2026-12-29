@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"matrix","paths":["M6 3H3v18h3M18 3h3v18h-3","M7.9 7.9h.2v.2h-.2ZM11.9 7.9h.2v.2h-.2ZM15.9 7.9h.2v.2h-.2ZM7.9 11.9h.2v.2h-.2ZM11.9 11.9h.2v.2h-.2ZM15.9 11.9h.2v.2h-.2ZM7.9 15.9h.2v.2h-.2ZM11.9 15.9h.2v.2h-.2ZM15.9 15.9h.2v.2h-.2Z"],"motion":"cells"};registerIcons(i);export default i;

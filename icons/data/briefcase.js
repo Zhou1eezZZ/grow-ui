@@ -1,0 +1,1 @@
+export default {"name":"briefcase","paths":["M5 6.5H19a3 3 0 0 1 3 3V17.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3ZM8.5 6.5V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5","M2 11q10 5 20 0M12 12v3"],"motion":"land"};

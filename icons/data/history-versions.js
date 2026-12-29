@@ -1,0 +1,1 @@
+export default {"name":"history-versions","paths":["M6 7.5v2M6 14.5v2M12 5h7M12 12h10M12 19h7","M8.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8.5 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"],"motion":"signal"};

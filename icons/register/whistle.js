@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"whistle","paths":["M8.5 8.5H18l3.5 1.5v5h-7.1a6 6 0 1 1-5.9-6.5ZM12 8.5v2.2h3.5V8.5","M10.65 14.5a2.15 2.15 0 1 1-4.3 0 2.15 2.15 0 1 1 4.3 0ZM14 5.5l1.5-3M18 6.5l2.5-1.8"],"motion":"shake"};registerIcons(i);export default i;

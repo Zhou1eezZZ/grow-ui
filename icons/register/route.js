@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"route","paths":["M7.5 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21.5 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z","M7.5 18.5h9q3.5 0 3.5-3.3T16.5 12h-9Q4 12 4 8.8t3.5-3.3h9"],"motion":"draw"};registerIcons(i);export default i;

@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"radio","paths":["M5 7H19a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3ZM5 7l13-5M5.5 11h13","M9.5 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM13 15h5.5M13 18h3.5"],"motion":"sound"};registerIcons(i);export default i;

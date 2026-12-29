@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"delivery-bike","paths":["M7 18a2.4 2.4 0 1 1-4.8 0A2.4 2.4 0 0 1 7 18ZM22 18a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0ZM7 18h6l3.8-8h3.4M19.5 18l-4-13h-3M2 13h10","M3 5h7v5H3Z"],"motion":"race"};registerIcons(i);export default i;

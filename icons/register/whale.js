@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"whale","paths":["M2 14a6 6 0 1 1 12 0q6 1 5-5M2 14q1 7 9 7t9-12M19.5 10Q15 9 15 5q3.5 0 4.5 2Q20 5 22 4q0 4-2.5 6ZM5.9 13.9h.2v.2h-.2Z","M8 6V3M4 5l-1-1M12 5l1-1"],"motion":"float"};registerIcons(i);export default i;

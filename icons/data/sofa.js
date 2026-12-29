@@ -1,0 +1,1 @@
+export default {"name":"sofa","paths":["M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M5 18.5v2M19 18.5v2M6.5 14v-2a2 2 0 1 0-4 0v4q0 2.5 2.5 2.5h14q2.5 0 2.5-2.5v-4a2 2 0 1 0-4 0v2Z","M12 4v6"],"motion":"land"};

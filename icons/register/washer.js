@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"washer","paths":["M6.5 2.5H17.5a2.5 2.5 0 0 1 2.5 2.5V19a2.5 2.5 0 0 1-2.5 2.5H6.5a2.5 2.5 0 0 1-2.5-2.5V5a2.5 2.5 0 0 1 2.5-2.5ZM4 7h16M7.5 4.8h1M11.4 4.7h.2v.2h-.2Z","M16.2 14.2a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 1 1 8.4 0ZM8 14q2-1.2 4 .1t4 .1"],"motion":"spin"};registerIcons(i);export default i;

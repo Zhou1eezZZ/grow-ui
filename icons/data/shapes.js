@@ -1,0 +1,1 @@
+export default {"name":"shapes","paths":["M7 10.5 12 3l5 7.5ZM3.5 14H8.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V15a1 1 0 0 1 1-1Z","M21.5 17.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"],"motion":"stack"};

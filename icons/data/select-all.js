@@ -1,0 +1,1 @@
+export default {"name":"select-all","paths":["M3 7V3h4M10 3h4M17 3h4v4M21 10v4M21 17v4h-4M14 21h-4M7 21H3v-4M3 14v-4","M7.5 12l3 3 6-6"],"motion":"check"};

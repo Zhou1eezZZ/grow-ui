@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"live","paths":["M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z","M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6M8 8a5.65 5.65 0 0 0 0 8M16 8a5.65 5.65 0 0 1 0 8"],"motion":"sound"};registerIcons(i);export default i;

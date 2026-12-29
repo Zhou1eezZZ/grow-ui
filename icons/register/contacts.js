@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"contacts","paths":["M7.5 2.5H18a2.5 2.5 0 0 1 2.5 2.5V19a2.5 2.5 0 0 1-2.5 2.5H7.5a2.5 2.5 0 0 1-2.5-2.5V5a2.5 2.5 0 0 1 2.5-2.5ZM2.5 7H7M2.5 12H7M2.5 17H7","M16 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM9.7 17q.5-3 3.8-3t3.8 3"],"motion":"nod"};registerIcons(i);export default i;

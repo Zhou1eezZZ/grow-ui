@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"toolbox","paths":["M4.5 7H19.5a2.5 2.5 0 0 1 2.5 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H4.5a2.5 2.5 0 0 1-2.5-2.5V9.5a2.5 2.5 0 0 1 2.5-2.5ZM8 7V5q0-2 2-2h4q2 0 2 2v2M2 12h20","M7 10.5v4M17 10.5v4"],"motion":"land"};registerIcons(i);export default i;

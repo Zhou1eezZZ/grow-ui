@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"list","paths":["M8 5.5h13M8 12h13M8 18.5h13","M4.1 5.5a0.6 0.6 0 1 1-1.2 0 0.6 0.6 0 1 1 1.2 0ZM4.1 12a0.6 0.6 0 1 1-1.2 0 0.6 0.6 0 1 1 1.2 0ZM4.1 18.5a0.6 0.6 0 1 1-1.2 0 0.6 0.6 0 1 1 1.2 0Z"],"motion":"rows"};registerIcons(i);export default i;

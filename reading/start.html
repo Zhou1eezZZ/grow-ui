@@ -15,8 +15,8 @@
 &lt;/html&gt;
 </code></pre>
 <h2 id="s2">安装固定版本</h2>
-<p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载单文件模块</a>，放进静态资源目录。</p>
-<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.1.tgz
+<p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载基础入口</a>，放进静态资源目录。需要图标动画时，在它旁边保留 <a href="https://zhou1eezzz.github.io/grow-ui/icons/motion.js" target="_blank" rel="noopener noreferrer">icons/motion.js</a> 的相对路径。</p>
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
 </code></pre>
 <pre><code class="language-js">import { notify } from &#39;grow-ui&#39;
 document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&gt; {
@@ -70,7 +70,7 @@ document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&g
 <td><code>grow-ui/all</code></td>
 </tr>
 </tbody></table></div>
-<p><strong>静态页面</strong>　上面的 <code>auto.js</code> 会扫描现有标签并监听新插入的元素。入口本身约 1.7 KiB gzip，实际传输量还要加上用到的分组。自托管时请把 <code>dist</code> 下的 JS 文件保留在同一目录，模块之间用相对路径加载。</p>
+<p><strong>静态页面</strong>　上面的 <code>auto.js</code> 会扫描现有标签并监听新插入的元素。入口本身约 1.8 KiB gzip，实际传输量还要加上用到的分组。自托管时请保留 <code>dist</code> 内的相对目录结构，模块之间用相对路径加载。</p>
 <p><strong>首屏必需控件</strong>　显式导入可在设置数组、对象和调用方法之前确保元素已注册。下面的级联选择器只加载 <code>choices.js</code>。打开分支不会改变表单，选到末级再更新字段。</p>
 <pre><code class="language-html">&lt;form id=&quot;address&quot;&gt;
   &lt;grow-cascader id=&quot;city&quot; label=&quot;配送城市&quot; name=&quot;city&quot; searchable required clearable&gt;&lt;/grow-cascader&gt;
@@ -116,7 +116,13 @@ import &#39;grow-ui/fields&#39;
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/bloom.js&quot;&gt;&lt;/script&gt;
 &lt;grow-bloom speed=&quot;0.85&quot;&gt;&lt;/grow-bloom&gt;
 </code></pre>
-<h2 id="s4">主题与个性化</h2>
+<h2 id="s4">按需使用 Grow Icons</h2>
+<p><a href="#icons">图标中心</a>提供 19 个分类的 504 枚图标。选择单枚后可以改变粗细、线帽、尺寸、双色与动效，复制所需的代码、下载静态 SVG 或导出 SwiftUI 和 Android 原生绘制文件。下面是一条不依赖 grow-ui 的静态页面接入路径。</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/icons/register/coffee.js&quot;&gt;&lt;/script&gt;
+&lt;grow-icon name=&quot;coffee&quot; label=&quot;咖啡&quot; size=&quot;24&quot; animated duotone&gt;&lt;/grow-icon&gt;
+</code></pre>
+<p>使用固定版本或服务端生成 SVG 时，参见<a href="#icon-api">Grow Icons 安装与 API</a>。<code>grow-ui/auto</code> 对已注册的单枚图标直接复用。未注册的图标标签仍走原有 84 枚兼容集，超出兼容集的名称请显式导入。启用按入口拆包时，业务组件不会引入检索索引和整套图形。</p>
+<h2 id="s5">主题与个性化</h2>
 <p>组件默认使用系统配色，局部可用包裹层的 <code>data-grow-theme</code> 固定主题。应用可调用 <code>setTheme</code> 切换整个页面。是否保存用户偏好由产品决定。官网首次跟随系统，没有深色偏好时用浅色。点顶部的太阳或月亮可手动固定外观。点旁边的双色圆点选「跟随系统」可随时恢复。</p>
 <p>打开<a href="#themes">主题编辑器</a>选择预设、修改主色或导出配色。项目里使用独立的 <code>grow-ui/colors</code> 入口即可从单色生成两套变量。</p>
 <pre><code class="language-js">import { applyPalette } from &#39;grow-ui/colors&#39;
@@ -138,7 +144,7 @@ await setTheme(&#39;system&#39;)
 &lt;/grow-card&gt;
 </code></pre>
 <p>每个组件的内部样式隔离在 Shadow DOM。设计值从 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/tokens.json">tokens.json</a> 同源构建。局部改变强调色后请复查前景文字、可见边界和焦点。主要动作、手势与辅助功能的取舍可查<a href="#guide">设计指南</a>。</p>
-<h2 id="s5">运行仓库</h2>
+<h2 id="s6">运行仓库</h2>
 <pre><code class="language-sh">git clone https://github.com/Zhou1eezZZ/grow-ui.git
 cd grow-ui
 npm ci

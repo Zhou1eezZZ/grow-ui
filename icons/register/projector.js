@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"projector","paths":["M5 5H19a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM6 18v2.5M18 18v2.5M5.5 10H8M5.5 13H8","M18.5 11.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"],"motion":"flash"};registerIcons(i);export default i;

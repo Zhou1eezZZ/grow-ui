@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"discount","paths":["M12 2l3 2 3.7.3 1 3.5L22 11l-1.6 3.6-.7 3.7-3.5.9L12 22l-4.2-2.8-3.5-.9-.7-3.7L2 11l2.3-3.2 1-3.5L9 4Z","m9 15 6-6M8.88 9h.24v.24h-.24ZM14.88 15h.24v.24h-.24Z"],"motion":"spark"};registerIcons(i);export default i;

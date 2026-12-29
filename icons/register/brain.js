@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"brain","paths":["M12 6a3.5 3.5 0 0 0-7 .5q-4 1.8-2 6-2 4.5 2.5 6a3.5 3.5 0 0 0 6.5 0ZM12 6a3.5 3.5 0 0 1 7 .5q4 1.8 2 6 2 4.5-2.5 6a3.5 3.5 0 0 1-6.5 0","M5 6.5q0 2.5 2.5 3M19 6.5q0 2.5-2.5 3M5.5 18.5q-.5-3 2.5-4M18.5 18.5q.5-3-2.5-4"],"motion":"pulse"};registerIcons(i);export default i;

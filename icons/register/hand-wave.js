@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"hand-wave","paths":["M6 12 4 8q-1-2.6 1.5-2.2l4 5.4-2-6.5q-.5-2.2 1.8-1.7l3.4 7-.8-5q0-2 1.9-1.4L17 12l.6-2q.8-2.3 2.7-.7l-.2 6a6.8 6.8 0 0 1-12 4L3 14q-1-2 1-2.6l3.5 2","M17.5 2.5q3 1 4 4M2.5 17.5q.7 3 4 4"],"motion":"wave"};registerIcons(i);export default i;

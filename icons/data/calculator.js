@@ -1,0 +1,1 @@
+export default {"name":"calculator","paths":["M7 2.5H17a3 3 0 0 1 3 3V18.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5.5a3 3 0 0 1 3-3ZM4 9h16","M12 5.8h4M7.9 12.9h.2v.2h-.2ZM11.9 12.9h.2v.2h-.2ZM16 13v4.5M7.9 17.4h.2v.2h-.2ZM11.9 17.4h.2v.2h-.2Z"],"motion":"snap"};

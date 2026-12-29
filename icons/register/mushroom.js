@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"mushroom","paths":["M2.5 11C3 6 7 3 12 3s9 3 9.5 8q.3 2-2 2h-15q-2.3 0-2-2ZM9 13l-1 5q-.5 3 4 3t4-3l-1-5","M6.9 8.9h.2v.2h-.2ZM11.4 6.4h.2v.2h-.2ZM16.4 8.9h.2v.2h-.2Z"],"motion":"spring"};registerIcons(i);export default i;

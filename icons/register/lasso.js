@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"lasso","paths":["M9 17.4c5.5 1.1 12.5-1.5 12.5-6.8 0-4.1-4-7.1-9.5-7.1s-9.5 3-9.5 7.1Q2.5 14 5 15","M9.3 16.5a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 1 1 4.6 0ZM8.4 18.3q3.1 4.7 9 1.3"],"motion":"draw"};registerIcons(i);export default i;

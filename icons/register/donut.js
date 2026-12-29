@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"donut","paths":["M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0Z","M3 12q2.5-2 4.3 2.5T13 17q3-3 4.8-2t3.4-1.5M8.9 6.3h.2v.2h-.2ZM16.5 8l.7.8"],"motion":"hop"};registerIcons(i);export default i;

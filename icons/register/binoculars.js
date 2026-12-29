@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"binoculars","paths":["M2.5 15 5 6q.6-2 2.5-2H10v11M21.5 15 19 6q-.6-2-2.5-2H14v11M10 8h4M10 15h4","M10 16a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 1 1 7.5 0ZM21.5 16a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 1 1 7.5 0Z"],"motion":"focus"};registerIcons(i);export default i;

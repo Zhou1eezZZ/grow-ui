@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"chip","paths":["M7 5H17a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 5V2M15 5V2M9 22v-3M15 22v-3M5 9H2M5 15H2M22 9h-3M22 15h-3","M10 9H14a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Z"],"motion":"cells"};registerIcons(i);export default i;

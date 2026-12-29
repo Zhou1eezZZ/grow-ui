@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"scooter","paths":["M13 3h4l2 12.4M7.5 17.5H12q1.8 0 2.6-1.6L18.4 11M4.7 14l1.2 1.6","M7.5 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21.5 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"],"motion":"roll"};registerIcons(i);export default i;

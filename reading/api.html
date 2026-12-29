@@ -1,4 +1,4 @@
-<h1>grow-ui 接口手册 · v0.3.1</h1>
+<h1>grow-ui 接口手册 · v0.4.0</h1>
 <p>基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 <code>auto.js</code> 根据标签加载，或用 <code>all.js</code> 一次注册全部标签。下方基础控件示例默认已引入 <code>grow-ui.js</code>，其余组的脚本放在各自手册里。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
 <h2 id="s1">按任务查找组件</h2>
 <div data-table tabindex="0"><table>
@@ -195,6 +195,10 @@ import { notify } from &#39;./overlays.js&#39;
 <td>常规最小高度 44 px，<code>sm</code> 为 36 px，<code>lg</code> 为 50 px。<code>block</code> 占满可用宽度</td>
 </tr>
 <tr>
+<td><code>skip-tab</code></td>
+<td>在有方向键导航的复合控件中，跳过当前子项的 Tab 顺序。保留 <code>.focus()</code> 和鼠标操作。普通按钮不需要此属性</td>
+</tr>
+<tr>
 <td><code>shape</code></td>
 <td>默认圆角矩形。可选 <code>pill</code>、<code>square</code>、<code>circle</code>。后两者适合单个图标</td>
 </tr>
@@ -371,12 +375,14 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </tbody></table></div>
 <p>也可放置 <code>&lt;grow-toast id=&quot;feedback&quot;&gt;&lt;/grow-toast&gt;</code>，通过 <code>.show(message, options)</code>、<code>.hide()</code> 控制。<code>.open</code> 只读。消息按纯文本显示，使用 <code>role=&quot;status&quot;</code> 播报。悬停、内部获得焦点或页面隐藏时暂停倒计时。部件为 <code>panel</code>、<code>message</code>、<code>close</code>。</p>
 <h2 id="s11">grow-icon · 图标</h2>
+<p><a href="#icons">打开 504 枚图标的 Grow Icons 图标中心</a> · <a href="#icon-api">单枚引入与 SVG 导出</a> · <a href="#icon-motion">动作设计</a></p>
+<p>Grow Icons 可以独立安装。本节的 36 + 48 枚保留原有名称和入口。图标中心还可导出 SwiftUI 和 Kotlin 静态绘制文件。新图形从独立包引入，例如 <code>import &#39;grow-icons/register/coffee&#39;</code>。组件内部按需编入相同来源的路径，通过 <code>--grow-icon-stroke</code>、<code>--grow-icon-cap</code> 和 <code>--grow-icon-join</code> 同步线条风格。</p>
 <pre><code class="language-html">&lt;grow-icon name=&quot;sprout&quot; size=&quot;24&quot; duotone label=&quot;成长中&quot;&gt;&lt;/grow-icon&gt;
 &lt;grow-button variant=&quot;secondary&quot;&gt;&lt;grow-icon name=&quot;download&quot; animated&gt;&lt;/grow-icon&gt;下载&lt;/grow-button&gt;
 </code></pre>
-<p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用焦点色绘制第二条路径，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
-<p><code>animated</code> 在指针移入或焦点进入时描画图标。图标位于 <code>grow-button</code> 或 <code>grow-option</code> 内时由最近的控件触发。<code>.play()</code> 手动播放一次，减少动态时跳过。</p>
-<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.3.1 内置以下 36 个名称。</p>
+<p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用 <code>--grow-icon-accent</code> 绘制第二条路径，默认沿用 <code>--grow-secondary-active</code>，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
+<p><code>animated</code> 在指针移入或焦点进入时播放语义动作。图标位于 <code>grow-button</code>、<code>grow-option</code>、原生按钮或链接内时由最近的控件触发。<code>.play()</code> 手动重播，<code>.stop()</code> 立即恢复静态。减少动态时跳过。首次播放才请求 <code>icons/motion.js</code>。</p>
+<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.4.0 内置以下 36 个名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
@@ -405,7 +411,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 <td><code>sprout</code>、<code>spark</code>、<code>bolt</code>、<code>grid</code>、<code>layers</code>、<code>motion</code>、<code>cube</code>、<code>code</code>、<code>terminal</code></td>
 </tr>
 </tbody></table></div>
-<p><strong>消费产品图标</strong>　<a href="#components/icon">打开可搜索的图标库</a>，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。<code>symbols.js</code> 单独加载也可使用，同时注册基础图标及下列扩展。<code>symbolNames</code> 是扩展名称的只读数组，<code>customElements.get(&#39;grow-icon&#39;).names</code> 列出当前已注册的全部名称。</p>
+<p><strong>消费产品图标</strong>　<a href="#components/icon">查看兼容图标集</a>，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。<code>symbols.js</code> 单独加载也可使用，同时注册基础图标及下列扩展。<code>symbolNames</code> 是扩展名称的只读数组，<code>customElements.get(&#39;grow-icon&#39;).names</code> 列出当前已注册的全部名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>

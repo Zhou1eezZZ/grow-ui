@@ -1,0 +1,1 @@
+export default {"name":"smartwatch","paths":["M8 5.5H16a3 3 0 0 1 3 3V15.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8.5a3 3 0 0 1 3-3ZM8 5.5 9 2h6l1 3.5M8 18.5 9 22h6l1-3.5M20.5 10v3","M8 13h1.5l2-4 2 6 1-2H16"],"motion":"pulse"};

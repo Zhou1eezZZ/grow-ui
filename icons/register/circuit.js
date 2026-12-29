@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"circuit","paths":["M2 5h6l6 6h4M2 12h4l6 6h10M6 16V22M16 2v3","M22 11a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM8 14a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM18 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"],"motion":"signal"};registerIcons(i);export default i;

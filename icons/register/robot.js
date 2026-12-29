@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"robot","paths":["M8 6.5H16a4 4 0 0 1 4 4V16.5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V10.5a4 4 0 0 1 4-4ZM12 6.5V3M10.5 3h3M2 12v3M22 12v3","M8.5 11.5v2.5M15.5 11.5v2.5M10.5 17h3"],"motion":"blink"};registerIcons(i);export default i;

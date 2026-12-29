@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"air-conditioner","paths":["M5 3.5H19a2.5 2.5 0 0 1 2.5 2.5V11a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5V6a2.5 2.5 0 0 1 2.5-2.5ZM5.5 13.5V10h13v3.5M16 6.5h2","M7 17q0 3-3 3M12 17v4M17 17q0 3 3 3"],"motion":"gust"};registerIcons(i);export default i;

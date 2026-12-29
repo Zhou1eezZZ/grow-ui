@@ -1,0 +1,1 @@
+export default {"name":"spreadsheet","paths":["M5 4H19a2.5 2.5 0 0 1 2.5 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5V6.5a2.5 2.5 0 0 1 2.5-2.5ZM2.5 9h19M2.5 14.5h19","M9 9v11M15 9v11"],"motion":"fold"};

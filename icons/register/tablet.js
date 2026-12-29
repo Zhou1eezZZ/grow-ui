@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"tablet","paths":["M4.5 5H19.5a2.5 2.5 0 0 1 2.5 2.5V16.5a2.5 2.5 0 0 1-2.5 2.5H4.5a2.5 2.5 0 0 1-2.5-2.5V7.5a2.5 2.5 0 0 1 2.5-2.5ZM6 5v14","M3.9 11.9h.2v.2h-.2ZM18.5 9v6"],"motion":"screen"};registerIcons(i);export default i;

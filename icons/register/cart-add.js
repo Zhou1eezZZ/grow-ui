@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"cart-add","paths":["M2 4h3l2.5 11h12L21.6 7h-2M11 19.5a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m8 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0","M13 3v8M9 7h8"],"motion":"plus"};registerIcons(i);export default i;

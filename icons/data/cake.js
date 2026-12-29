@@ -1,0 +1,1 @@
+export default {"name":"cake","paths":["M4 21V11q0-2 2-2h12q2 0 2 2v10M2 21h20M4 13q2.7 4 5.3 0 2.7 4 5.4 0 2.6 4 5.3 0","M8 9V5M12 9V5M16 9V5M7.9 2.4h.2v.2h-.2ZM11.9 2.4h.2v.2h-.2ZM15.9 2.4h.2v.2h-.2Z"],"motion":"candle"};

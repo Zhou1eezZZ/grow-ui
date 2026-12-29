@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"panda","paths":["M3 13C3 2 21 2 21 13q0 8-9 8t-9-8ZM4.5 8.5a3 3 0 1 1 5-3M14.5 5.5a3 3 0 1 1 5 3","M7 12c2-3 4-1 2 2s-4 1-2-2ZM17 12c-2-3-4-1-2 2s4 1 2-2ZM11 17h2"],"motion":"nod"};registerIcons(i);export default i;

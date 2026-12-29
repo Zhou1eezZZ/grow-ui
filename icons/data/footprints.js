@@ -1,0 +1,1 @@
+export default {"name":"footprints","paths":["M4 9Q2.5 3 7 2.5q4.5 0 3 7L9.5 12H5ZM5 15h4.5v1Q9.5 19 7 19t-2-4Z","M14 13q-1.5-6 3-6.5 4.5 0 3 7l-1 2h-4.5ZM14.5 18.5H19v.5q0 3-2.2 3t-2.3-3.5Z"],"motion":"race"};

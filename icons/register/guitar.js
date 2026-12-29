@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"guitar","paths":["M11.5 8q-5-1.5-5.5 2.5L4 12a5.2 5.2 0 1 0 8 8l1.5-2q4-.5 2.5-5.5l5-5 1-3-2.5-2.5-3 1Z","M11.3 14.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0ZM10.8 13.2 18 6"],"motion":"music"};registerIcons(i);export default i;

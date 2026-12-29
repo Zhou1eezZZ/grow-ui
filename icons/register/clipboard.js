@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"clipboard","paths":["M8 5H6.5A2.5 2.5 0 0 0 4 7.5V19a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V7.5A2.5 2.5 0 0 0 17.5 5H16M9.5 2.5H14.5a1.5 1.5 0 0 1 1.5 1.5V6a1.5 1.5 0 0 1-1.5 1.5H9.5a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5Z","M8 12h8M8 16h5"],"motion":"draw"};registerIcons(i);export default i;

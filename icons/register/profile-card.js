@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"profile-card","paths":["M5.5 4.5H18.5a3 3 0 0 1 3 3V16.5a3 3 0 0 1-3 3H5.5a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3ZM15 10h3.5M15 14h2","M10.8 10a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 1 1 4.6 0ZM5 16q.4-2.5 3.5-2.5T12 16"],"motion":"nod"};registerIcons(i);export default i;

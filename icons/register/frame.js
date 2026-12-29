@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"frame","paths":["M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5","M9 8.5H15a1.5 1.5 0 0 1 1.5 1.5V14a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V10a1.5 1.5 0 0 1 1.5-1.5Z"],"motion":"expand"};registerIcons(i);export default i;

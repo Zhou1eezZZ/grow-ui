@@ -1,0 +1,1 @@
+export default {"name":"bread","paths":["M6 20q-1.5 0-1.5-1.5V12Q2 11 2 8.5 2 3 12 3t10 5.5Q22 11 19.5 12v6.5Q19.5 20 18 20Z","M8.4 8.9h.2v.2h-.2ZM13.9 10.9h.2v.2h-.2ZM9.9 14.9h.2v.2h-.2Z"],"motion":"land"};

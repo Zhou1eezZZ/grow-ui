@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"cassette","paths":["M4.5 5H19.5a2.5 2.5 0 0 1 2.5 2.5V16.5a2.5 2.5 0 0 1-2.5 2.5H4.5a2.5 2.5 0 0 1-2.5-2.5V7.5a2.5 2.5 0 0 1 2.5-2.5ZM6 19l2-4h8l2 4","M9 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM18 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM9 10h6"],"motion":"swipe"};registerIcons(i);export default i;

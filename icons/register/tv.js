@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"tv","paths":["M4.5 7H19.5a2.5 2.5 0 0 1 2.5 2.5V16.5a2.5 2.5 0 0 1-2.5 2.5H4.5a2.5 2.5 0 0 1-2.5-2.5V9.5a2.5 2.5 0 0 1 2.5-2.5ZM6 19l-1 2M18 19l1 2M7 2.5 12 7l5-4.5","M16 7v12M18.9 10.9h.2v.2h-.2ZM18.9 14.9h.2v.2h-.2Z"],"motion":"screen"};registerIcons(i);export default i;

@@ -1,0 +1,1 @@
+export default {"name":"elephant","paths":["M7 12c-3-11 13-11 10 0l-1 3q-.5 2-2 2v2q0 2-2 2t-2-2v-2q-1.5 0-2-2ZM8 6Q2 1 2 9q0 9 6 6M16 6q6-5 6 3 0 9-6 6","M9.9 10.9h.2v.2h-.2ZM13.9 10.9h.2v.2h-.2Z"],"motion":"nod"};

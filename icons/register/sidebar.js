@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"sidebar","paths":["M4.5 4H19.5a2.5 2.5 0 0 1 2.5 2.5V17.5a2.5 2.5 0 0 1-2.5 2.5H4.5a2.5 2.5 0 0 1-2.5-2.5V6.5a2.5 2.5 0 0 1 2.5-2.5ZM10 4v16","M5 8h2M5 12h2"],"motion":"fold"};registerIcons(i);export default i;

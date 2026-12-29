@@ -1,0 +1,1 @@
+export default {"name":"first-aid","paths":["M5.5 6H18.5a3 3 0 0 1 3 3V17.5a3 3 0 0 1-3 3H5.5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3ZM8 6V4q0-1.5 1.5-1.5h5Q16 2.5 16 4v2","M12 10v6.5M8.7 13.2h6.6"],"motion":"plus"};

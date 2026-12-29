@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"passport","paths":["M6.5 2.5H17.5a2 2 0 0 1 2 2V19.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2ZM9 18h6","M16.2 10a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 1 1 8.4 0ZM12 5.8q-3.3 4.2 0 8.4 3.3-4.2 0-8.4Z"],"motion":"draw"};registerIcons(i);export default i;

@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"vr-headset","paths":["M2 9q0-3 3-3h14q3 0 3 3v6q0 3-3 3h-2c-3 0-3-3-5-3s-2 3-5 3H5q-3 0-3-3Z","M9.3 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM18.7 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"],"motion":"focus"};registerIcons(i);export default i;

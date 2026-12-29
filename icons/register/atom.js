@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"atom","paths":["M19.5 4.5C23.5 8.5 8.5 23.5 4.5 19.5S15.5 .5 19.5 4.5ZM4.5 4.5C.5 8.5 15.5 23.5 19.5 19.5S8.5 .5 4.5 4.5Z","M12.7 12a0.7 0.7 0 1 1-1.4 0 0.7 0.7 0 1 1 1.4 0Z"],"motion":"turn"};registerIcons(i);export default i;

@@ -1,0 +1,1 @@
+export default {"name":"smartphone","paths":["M8.7 2H15.3a3.2 3.2 0 0 1 3.2 3.2V18.8a3.2 3.2 0 0 1-3.2 3.2H8.7a3.2 3.2 0 0 1-3.2-3.2V5.2a3.2 3.2 0 0 1 3.2-3.2ZM10 5h4","M10 18.5h4"],"motion":"screen"};

@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"family","paths":["M9 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM2 19v-3a3 3 0 0 1 4-3m12 0a3 3 0 0 1 4 3v3","M14.5 13a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 21q.5-3.5 5-3.5t5 3.5"],"motion":"nod"};registerIcons(i);export default i;

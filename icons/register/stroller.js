@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"stroller","paths":["M4 10q0 6 6 6h3q6 0 6-6l1-5h2M4 10h15M9 20a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm9 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z","M4 10a7 7 0 0 1 7-7v7M6 5l5 5"],"motion":"drive"};registerIcons(i);export default i;

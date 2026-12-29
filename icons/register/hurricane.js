@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"hurricane","paths":["M3 15C1 8 9 2 15.5 6a7 7 0 0 1 1 11.4Q14 19.5 8 22M21 9C23 16 15 22 8.5 18A7 7 0 0 1 7.5 6.6Q10 4.5 16 2","M14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"],"motion":"turn"};registerIcons(i);export default i;

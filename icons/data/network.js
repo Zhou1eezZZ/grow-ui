@@ -1,0 +1,1 @@
+export default {"name":"network","paths":["M10.5 8 6 16M13.5 8l4.5 8M8 18.5h8","M15 5.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"],"motion":"signal"};

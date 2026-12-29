@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"partly-cloudy","paths":["M6 21a4 4 0 1 1 1-7.9 5 5 0 0 1 9.5 1.4A3.25 3.25 0 0 1 16 21Z","M11 9a4 4 0 1 1 7 2M15 2v1M21.5 8.5H21M8.5 8.5H8M19.6 3.9l.7-.7M10.4 3.9l-.7-.7"],"motion":"drift"};registerIcons(i);export default i;

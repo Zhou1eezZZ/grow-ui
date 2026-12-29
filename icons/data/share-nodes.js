@@ -1,0 +1,1 @@
+export default {"name":"share-nodes","paths":["M8.5 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21.5 5.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z","M8.2 10.7l7.6-3.9M8.2 13.3l7.6 3.9"],"motion":"signal"};

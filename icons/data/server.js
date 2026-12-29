@@ -1,0 +1,1 @@
+export default {"name":"server","paths":["M5 3H19a2 2 0 0 1 2 2V8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14H19a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2Z","M6.4 6.4h.2v.2h-.2ZM9.9 6.4h.2v.2h-.2ZM14 6.5h3.5M6.4 17.4h.2v.2h-.2ZM9.9 17.4h.2v.2h-.2ZM14 17.5h3.5"],"motion":"charge"};

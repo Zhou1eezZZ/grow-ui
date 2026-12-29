@@ -1,0 +1,1 @@
+import{registerIcons}from'../element.js';const i={"name":"dice","paths":["M7 3h10q4 0 4 4v10q0 4-4 4H7q-4 0-4-4V7q0-4 4-4Z","M7.38 7.5h.24v.24h-.24ZM16.38 7.5h.24v.24h-.24ZM11.88 12h.24v.24h-.24ZM7.38 16.5h.24v.24h-.24ZM16.38 16.5h.24v.24h-.24Z"],"motion":"tumble"};registerIcons(i);export default i;

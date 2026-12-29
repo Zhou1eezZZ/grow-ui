@@ -1,0 +1,1 @@
+export default {"name":"router","paths":["M4 13H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2ZM5 13V5M19 13V5M5.9 16.4h.2v.2h-.2ZM9.9 16.4h.2v.2h-.2Z","M8 5a6.5 6.5 0 0 1 8 0M10 8a3.5 3.5 0 0 1 4 0M11.9 10.4h.2v.2h-.2Z"],"motion":"sound"};
