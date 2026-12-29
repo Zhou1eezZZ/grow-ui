@@ -36,6 +36,23 @@
 - iOS 26.3 Safari 在模糊吸顶导航下，切换系统配色时页面和主题标记已变化，状态栏却可能停留在旧色。更新底色时短暂让导航使用实色，120 毫秒后恢复背景模糊。对未插入测试脚本的图标中心连续切换浅、深、浅、深、浅，逐次核对系统栏与页面像素。
 - 同一套 Node 和 gzip 9 级压缩下，`grow-ui.js` 从 16,345 B 降到 16,276 B，`all.js` 从 161,871 B 降到 159,662 B。动效单独请求 5,653 B。购物车的三个独立 esbuild 示例首块分别为路径 144 B、生成静态 SVG 970 B、Web 注册 1,578 B。完整安装归档还包含类型、文档和其他入口，和首屏传输量不同。
 
+### 线上安装与 iOS 模拟器复测
+
+[源码与标签](https://github.com/Zhou1eezZZ/grow-ui/tree/grow-icons-v0.1.0) · [GitHub Pages 构建](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52483275420) · [图标中心](https://zhou1eezzz.github.io/grow-ui/#icons)
+
+| iPhone 16 Pro 模拟器 · Safari 浅色 | 同一页面跟随系统切到深色 |
+| --- | --- |
+| ![浅色咖啡图标和系统状态栏](./docs/assets/icons-safari-light.png) | ![深色咖啡图标和系统状态栏](./docs/assets/icons-safari-dark.png) |
+
+- 从正式站核对 34 个文件，与发布分支逐字节一致。11 个分块中有 504 个不同名称，覆盖 19 个分类和 102 种动作。以往五个 grow-ui 压缩包均原样保留。
+- 从公网安装两个包，校验安装锁文件与干净构建的一致性。分别从本地安装包与官网跨域载入购物车。静态时只请求单枚注册文件和渲染器，播放时才加载动效，随后导入组件库并检查含闰日的日期面板。
+- 三种浏览器从正式站验证九种代码格式、搜索、收藏、配色、复制、SVG 下载、手机视口操作、单枚导入和新旧入口组合。加载线上 JS 模块重跑悬停圆角与边缘点击回归。取 12 枚图标对应的 24 个 Swift 和 Kotlin 文件，均与本地已编译的版本一致。
+
+| 发布归档 | 大小 | SHA-256 |
+| --- | ---: | --- |
+| [Grow Icons 0.1.0](https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.0.tgz) | 109,743 B | `fdafb6f46e6be9ea166f24b2ed426fe32d85807065a5178104811ac4f806fabb` |
+| [grow-ui 0.4.0](https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz) | 416,566 B | `49f78437325a0d2dc84c84bd4bab0cec46db30ec4d3d575fa47b70419c910cc8` |
+
 ## 0.3.1 · 悬停圆角与点击范围
 
 [打开日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker) · [运行用例](./tests/corners.mjs) · [版本源码](https://github.com/Zhou1eezZZ/grow-ui/tree/v0.3.1)
