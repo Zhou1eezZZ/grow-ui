@@ -20,10 +20,15 @@ export async function testSite(page, base) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.getByRole('link', { name: '浏览组件' }).click()
   await page.locator('[data-filters]').waitFor()
-  assert.equal(await page.locator('[data-demo]').count(), 15)
-  await page.getByRole('radio', { name: '表单' }).click()
-  assert.equal(await page.locator('[data-demo]:visible').count(), 5)
-  await page.getByRole('radio', { name: '全部' }).click()
+  const counts = await page.evaluate(async () => {
+    const { entries } = await import('./catalog.js')
+    return [entries.length, entries.filter((item) => item.group === '表单').length]
+  })
+  assert.ok(counts[0] >= 80)
+  assert.equal(await page.locator('[data-demo]').count(), counts[0])
+  await page.locator('[data-filter="表单"]').click()
+  assert.equal(await page.locator('[data-demo]:visible').count(), counts[1])
+  await page.locator('[data-filter="全部"]').click()
   await page.locator('#openExample').click()
   await page.locator('#createList').click()
   assert.ok(await page.locator('#playlist').getAttribute('error'))
@@ -62,10 +67,12 @@ export async function testSite(page, base) {
       'home',
       'components',
       'motion',
+      'scenes',
       ...entries.map((i) => 'components/' + i.id),
       ...docs.map((d) => d.slug)
     ]
   })
+  await page.setViewportSize({ width: 320, height: 744 })
   for (const path of list) {
     await page.evaluate((s) => {
       location.hash = s
@@ -80,8 +87,11 @@ export async function testSite(page, base) {
     const info = await page.evaluate(() => [
       document.querySelectorAll('main h1').length,
       document.documentElement.scrollWidth <= innerWidth + 1,
+      [...document.querySelectorAll('[data-full] [data-sample]')].every(
+        (el) => el.scrollWidth <= el.clientWidth + 3
+      ),
       document.querySelectorAll('button,input,textarea,select').length
     ])
-    assert.deepEqual(info, [1, true, 0], path + ' has a mobile layout, one h1 and only grow controls')
+    assert.deepEqual(info, [1, true, true, 0], path + ' has a mobile layout, one h1 and only grow controls')
   }
 }

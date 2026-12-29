@@ -43,3 +43,16 @@ export function emit(el, type, detail) {
 }
 
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// WAAPI animations keep running when an OS media query changes. A live
+// preference should also stop already-started feedback, including SVG strokes.
+export function playMotion(element, keyframes, options) {
+  const effect = element.animate(keyframes, options)
+  const preference = matchMedia('(prefers-reduced-motion:reduce)')
+  const stop = () => effect.cancel()
+  const clean = () => preference.removeEventListener('change', stop)
+  if (preference.matches) stop()
+  else preference.addEventListener('change', stop)
+  effect.finished.then(clean, clean)
+  return effect
+}

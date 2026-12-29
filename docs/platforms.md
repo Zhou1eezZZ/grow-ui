@@ -12,7 +12,7 @@
 | [微信小程序](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/) | 原生页面复用设计参数和状态规则，视图另写 WXML、WXSS | [web-view](https://developers.weixin.qq.com/miniprogram/dev/component/web-view.html) 可在符合条件的账号里整页承载 H5，外部业务页面需配置业务域名。微信文档目前列明个人类型小程序不支持此组件。 |
 | SwiftUI、Compose、[React Native](https://reactnative.dev/docs/intro-react-native-components)、[Flutter](https://docs.flutter.dev/learn/pathway/tutorial/widget-fundamentals) | 颜色、空间、动效目标、可访问性规则 | 各自封装原生控件或 Widget，重做手势、字体缩放、焦点和读屏适配。React Native 的原生视图无法直接安装 React DOM 的自定义元素。 |
 
-首版交付 Web 组件、Swift / Kotlin / Dart 三份原生常量和一个 SwiftUI 示例。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
+当前交付 Web 组件、Swift / Kotlin / Dart 三份原生常量和一个 SwiftUI 示例。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
 
 ## 保持运行时轻量
 
@@ -55,7 +55,7 @@
 
 ### React DOM 19
 
-[React 19](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements) 在客户端优先写入元素已有的同名 JS 属性。先导入组件模块，再挂载应用，确保 `checked` 已定义。以下为 JavaScript JSX。若使用 TSX，还需依照 [React 的 JSX 类型扩展规则](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#the-jsx-namespace-in-typescript) 声明标签及其属性。
+[React 19](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements) 在客户端优先写入元素已有的同名 JS 属性。先导入组件模块，再挂载应用，确保 `checked` 已定义。以下为 JavaScript JSX。React 19 的 TSX 项目可以将 [JSX 标签声明](../examples/frameworks/react-elements.d.ts) 放入项目的 `src` 目录，使用[带类型的级联表单](../examples/frameworks/RegionForm.tsx)。声明遵循 [React 的 JSX 类型扩展规则](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#the-jsx-namespace-in-typescript)，从组件库的 DOM 类型取得标签、引用与可写属性。它只在编译期间生效，实际注册由客户端选择的入口负责。
 
 ```jsx
 import { useState } from 'react'
@@ -186,7 +186,7 @@ JS
 
 ## 发布前验证
 
-[框架冒烟测试](../examples/frameworks/smoke.mjs) 直接提取本页四个示例。它在浏览器里加载同一份 `dist/grow-ui.js`，检查开关的可访问名称、鼠标点击、空格切换、回车与空格恢复默认，以及宿主事件的次数与状态。测试依赖与主包分开安装。
+[框架冒烟测试](../examples/frameworks/smoke.mjs) 直接提取本页四个示例。它在浏览器里加载同一份 `dist/grow-ui.js`，检查开关的可访问名称、鼠标点击、空格切换、回车与空格恢复默认，以及宿主事件的次数与状态。测试依赖与主包分开安装。[四种宿主的级联选择器示例](../examples/frameworks/README.md)另外加载 `choices.js`，验证父级替换选项、完整路径回显、末级值提交、清空和表单重置。
 
 ```sh
 npm ci
@@ -200,7 +200,7 @@ GROW_BROWSER_ENGINE=firefox npm test
 GROW_BROWSER_ENGINE=webkit npm test
 ```
 
-只用本机 Chrome 时，可以省略浏览器下载，在 `examples/frameworks` 下运行 `GROW_BROWSER_CHANNEL=chrome npm test`。本次在 Chrome 159、Firefox 162.0.1 和 Playwright WebKit 27.2 中分别验证了 HTML、React DOM 19.3.1、Vue 3.5.48 和 Svelte 5.63.0 的客户端示例，12 种组合均通过。此范围不包含各框架的服务端渲染、Safari 真机或移动端 WebView。
+只用本机 Chrome 时，可以省略浏览器下载，在 `examples/frameworks` 下运行 `GROW_BROWSER_CHANNEL=chrome npm test`。本次在 Chrome 159、Firefox 162.0.1 和 Playwright WebKit 27.2 中分别验证了 HTML、React DOM 19.3.1、Vue 3.5.48 和 Svelte 5.63.0 的客户端示例。开关与级联选择器各 12 种组合，共 24 种组合均通过。此范围不包含各框架的服务端渲染、Safari 真机或移动端 WebView。
 
 原生数据测试逐项比较三端数值、确定性输出和非法输入。下列独立检查从仓库根目录分别执行，使用各自的本地工具链。
 

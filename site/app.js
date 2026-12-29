@@ -1,8 +1,23 @@
 import { getTheme, setTheme, resolvedTheme, notify } from './grow-ui.js'
 import './bloom.js'
-import { icon, link, code, esc, entries, catalog, detail, cards, controls, bindDemos } from './catalog.js'
+import {
+  icon,
+  link,
+  code,
+  esc,
+  entries,
+  categories,
+  hydrate,
+  featured,
+  catalog,
+  detail,
+  cards,
+  controls,
+  bindDemos
+} from './catalog.js'
 
 const $ = (s) => document.querySelector(s)
+history.scrollRestoration = 'manual'
 const main = $('#main')
 const version = document.body.dataset.version
 let indexFile
@@ -37,12 +52,18 @@ themeButton.addEventListener('click', (e) => chooseTheme(resolvedTheme() === 'da
 window.addEventListener('grow-theme-change', syncTheme)
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', syncTheme)
 syncTheme()
-if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('#search kbd').textContent = 'Ctrl K'
+const isApple = /Mac|iPhone|iPad/.test(navigator.platform)
+if (!isApple) $('#search kbd').textContent = 'Ctrl K'
+$('#search').setAttribute('aria-label', '搜索文档 ' + $('#search kbd').textContent)
+$('#search').setAttribute('aria-keyshortcuts', isApple ? 'Meta+K' : 'Control+K')
 
 function home() {
   return `<section id="hero">
     <div data-intro>
-      <grow-badge tone="accent" dot>v${version}</grow-badge>
+      <grow-stack row gap="12" id="version-line">
+        <grow-badge tone="accent" dot>v${version}</grow-badge>
+        ${link('components/cascader', '体验级联选择器 ' + icon('arrow', 15), 'data-news')}
+      </grow-stack>
       <h1 lang="en">grow-u<span>i</span></h1>
       <h2>会生长的 UI 组件库</h2>
       <p>零依赖、跨框架，内置自然动效与明暗主题。</p>
@@ -59,9 +80,31 @@ function home() {
   <section id="overview" aria-labelledby="previewTitle">
     <grow-stack row spread data-sectionhead>
       <h2 id="previewTitle">组件预览</h2>
-      ${link('components', '全部组件 ' + icon('arrow', 17, 'animated'))}
+      ${link('components', '全部 ' + entries.length + ' 个示例 ' + icon('arrow', 17, 'animated'))}
     </grow-stack>
-    ${cards(entries.slice(0, 6))}
+    ${cards(featured)}
+  </section>
+  <section id="sceneTeasers" aria-labelledby="sceneTitle">
+    <grow-stack row spread data-sectionhead>
+      <h2 id="sceneTitle">消费场景</h2>
+      ${link('scenes', '全部 6 个场景 ' + icon('arrow', 17, 'animated'))}
+    </grow-stack>
+    <grow-grid columns="3" gap="16">
+      ${[
+        ['shop', 'pods', '购物', '选规格到结算'],
+        ['post', 'tide', '创作', '把照片做成动态'],
+        ['stay', 'dune', '出行', '选日期算房费']
+      ]
+        .map(
+          ([key, image, kind, title]) => `
+      <grow-button href="#scenes/${key}" variant="ghost" data-story-link block>
+        <img src="./assets/${image}.webp" loading="lazy" decoding="async" alt="">
+        <grow-stack gap="4"><span>${kind}</span><strong>${title}</strong></grow-stack>
+        ${icon('arrow', 19, 'animated')}
+      </grow-button>`
+        )
+        .join('')}
+    </grow-grid>
   </section>
   <section id="resources">
     <grow-stack row spread data-sectionhead><h2>设计与实现</h2></grow-stack>
@@ -85,19 +128,34 @@ function home() {
 
 let inPage = null
 function menuLink(route, name, current) {
-  return link(route, esc(name), route === current ? 'data-active' : '')
+  return link(route, esc(name), route === current ? 'data-active aria-current="page"' : '')
 }
 function wrapReading(index, slug, html, item) {
   const info = index.find((d) => d.slug === slug)
   const route = item ? 'components/' + item.id : slug
-  const list = item
-    ? entries.map((i) => ['components/' + i.id, i.name + ' ' + i.en])
-    : index.map((d) => [d.slug, d.title])
+  const list = index.map((d) => [d.slug, d.title])
+  const links = item
+    ? categories
+        .slice(1)
+        .map(
+          (group) =>
+            '<h3>' +
+            group +
+            '</h3>' +
+            entries
+              .filter((i) => i.group === group)
+              .map((i) => menuLink('components/' + i.id, i.name + ' ' + i.en, route))
+              .join('')
+        )
+        .join('')
+    : list.map(([id, n]) => menuLink(id, n, route)).join('')
   const headings = info?.headings || []
   const current = item ? '组件目录' : '文档目录'
   return `<div data-reading ${item ? 'data-component' : ''}>
-    <aside aria-label="${current}"><h2>${current}</h2>
-      <grow-stack gap="3">${list.map(([id, n]) => menuLink(id, n, route)).join('')}</grow-stack>
+    <aside aria-label="${current}">
+      ${item ? `<div data-index-title><grow-input data-index-search type="search" aria-label="查找目录中的组件" placeholder="查找组件"><grow-icon slot="prefix" name="search" size="15"></grow-icon></grow-input></div>` : '<h2>' + current + '</h2>'}
+      <grow-stack gap="3" data-index-links>${links}</grow-stack>
+      ${item ? '<p role="status" data-index-empty hidden>没有匹配的组件</p>' : ''}
     </aside>
     <div data-reader>
       <grow-button id="showContents" variant="ghost" size="sm">${icon('menu', 15)} ${current}</grow-button>
@@ -141,6 +199,67 @@ $('#menu').addEventListener('click', () =>
 mobile.addEventListener('click', (e) => {
   if (e.target.closest('grow-button[href]')) mobile.close()
 })
+function filterIndex(container) {
+  const field = container.querySelector('grow-input[data-index-search]')
+  if (!field) return
+  const list = container.querySelector('[data-index-links]')
+  const entries = Array.from(list.children)
+  const pages = entries.filter((el) => el.localName === 'grow-button')
+  const empty = container.querySelector('[data-index-empty]')
+  const reset = () => {
+    const keys = field.value
+      .toLowerCase()
+      .trim()
+      .replace(/^grow-/, '')
+      .split(/\s+/)
+    for (const entry of pages) {
+      const name = entry.textContent.toLowerCase() + ' ' + entry.getAttribute('href').toLowerCase()
+      entry.hidden = !keys.every((key) => name.includes(key))
+    }
+    let visible = false
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const row = entries[i]
+      if (row.localName === 'h3') {
+        row.hidden = !visible
+        visible = false
+      } else if (!row.hidden) visible = true
+    }
+    empty.hidden = pages.some((p) => !p.hidden)
+    if (container === mobile) list.scrollTop = 0
+    else container.scrollTop = 0
+  }
+  field.addEventListener('input', reset)
+  field.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.key !== 'Enter') return
+    e.preventDefault()
+    pages.find((p) => !p.hidden)?.click()
+  })
+}
+function showIndex() {
+  const component = main.querySelector('[data-component]')
+  if (component) {
+    const sidebar = component.querySelector('aside')
+    openMenu(
+      sidebar.querySelector('[data-index-title]').innerHTML +
+        '<grow-stack data-index-links gap="3">' +
+        sidebar.querySelector('[data-index-links]').innerHTML +
+        '</grow-stack>' +
+        '<p role="status" data-index-empty hidden>没有匹配的组件</p>',
+      '组件目录'
+    )
+    filterIndex(mobile)
+    const current = mobile.querySelector('[data-active]')
+    if (current) current.parentElement.scrollTop = Math.max(0, current.offsetTop - 100)
+  } else {
+    const body = [...main.querySelectorAll('aside')]
+      .map(
+        (el) =>
+          '<h3>' + esc(el.getAttribute('aria-label')) + '</h3>' + el.querySelector('grow-stack').innerHTML
+      )
+      .join('')
+    openMenu(body, '章节导航')
+  }
+}
 function appearance() {
   return `<grow-card id="themeChoices"><grow-stack row wrap spread><b>外观</b>
     <grow-segmented id="themeChoice" label="外观" value="${getTheme()}">
@@ -177,9 +296,11 @@ function setupArticle(slug) {
     main.querySelector('article h1').insertAdjacentHTML('afterend', appearance())
     $('#themeChoice').addEventListener('change', (e) => chooseTheme(e.target.value, e))
   }
-  $('#showContents')?.addEventListener('click', () =>
-    openMenu([...main.querySelectorAll('aside grow-button')].map((el) => el.outerHTML).join(''), '章节导航')
-  )
+  $('#showContents')?.addEventListener('click', showIndex)
+  const aside = main.querySelector('[data-component] aside')
+  if (aside) filterIndex(aside)
+  const active = main.querySelector('aside [data-active]')
+  if (active) active.parentElement.parentElement.scrollTop = Math.max(0, active.offsetTop - 138)
   observeHeadings()
 }
 
@@ -195,6 +316,15 @@ async function showSearch() {
   const index = await sections()
   searchIndex = [
     ['components', '全部组件', '组件库'],
+    ['scenes', '消费场景', '场景'],
+    ...[
+      ['shop', '购物 · 选规格到结算'],
+      ['post', '创作 · 裁剪和预览动态'],
+      ['album', '相册 · 看图与归档'],
+      ['stay', '出行 · 住宿预算'],
+      ['music', '音乐 · 播放设置'],
+      ['chat', '对话 · 消息与失败重试']
+    ].map(([id, title]) => ['scenes/' + id, title, '消费场景']),
     ['motion', '动效实验室', '弹簧 · 曲线 · 动效'],
     ...entries.map((i) => ['components/' + i.id, i.name + ' ' + i.en, '组件']),
     ...index.map((d) => [d.slug, d.title, '文档']),
@@ -230,7 +360,9 @@ function searchResults() {
     .slice(0, 10)
   if (!query)
     matches = [
-      ...searchIndex.filter(([url]) => ['start', 'components', 'guide', 'motion', 'research'].includes(url))
+      ...searchIndex.filter(([url]) =>
+        ['start', 'components', 'scenes', 'guide', 'motion', 'research'].includes(url)
+      )
     ].reverse()
   markedIndex = 0
   results.innerHTML = matches.length
@@ -277,7 +409,8 @@ $('#search').addEventListener('click', showSearch)
 window.addEventListener('keydown', (e) => {
   const command = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'
   const slash =
-    e.key === '/' && !e.composedPath().find((el) => el.tagName === 'INPUT' || el.isContentEditable)
+    e.key === '/' &&
+    !e.composedPath().find((el) => ['INPUT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable)
   if (command || slash) {
     e.preventDefault()
     showSearch()
@@ -313,7 +446,7 @@ async function route() {
     location.replace('#home')
     return
   }
-  const [slug, key] = (location.hash.slice(1) || 'home').split('/')
+  const [slug, key] = (location.hash.slice(1) || 'home').split('?')[0].split('/')
   const id = slug === 'components' && key ? slug + '/' + key : slug
   if (id === pageId && key && focusSection(key, true)) return
   inPage?.abort()
@@ -325,11 +458,18 @@ async function route() {
     active = slug,
     after
   if (slug === 'home') {
+    await hydrate(featured)
     html = home()
     title = '会生长的 UI 组件库'
   } else if (slug === 'components' && !key) {
+    await hydrate(entries)
     html = catalog()
     title = '组件'
+  } else if (slug === 'scenes') {
+    const scenes = await import('./scenes.js')
+    html = await scenes.view(key)
+    title = '消费场景'
+    after = () => scenes.connect(main, key, signal)
   } else if (slug === 'motion') {
     const module = await import('./motion.js')
     html = module.motionView()
@@ -340,6 +480,7 @@ async function route() {
     const article = index.find((d) => d.slug === slug)
     const item = slug === 'components' && entries.find((i) => i.id === key)
     if (item) {
+      await hydrate([item])
       title = item.name + ' ' + item.en
       html = wrapReading(index, slug, detail(item), item)
       after = () => setupArticle(slug)
@@ -357,7 +498,10 @@ async function route() {
       }
       html = wrapReading(index, slug, body)
       title = article.title
-      active = ['start', 'api', 'platforms'].includes(slug) ? 'start' : 'guide'
+      active =
+        ['start', 'api', 'platforms'].includes(slug) || entries.some((i) => i.module === slug)
+          ? 'start'
+          : 'guide'
       after = () => setupArticle(slug)
     } else {
       location.replace('#home')
@@ -365,6 +509,8 @@ async function route() {
     }
   }
   if (signal.aborted) return
+  if (pageId === 'components' && id.startsWith('components/'))
+    history.replaceState({ fromList: true }, '', location.href)
   pageId = id
   for (const el of document.querySelectorAll('nav grow-button')) {
     const selected = el.getAttribute('href') === '#' + active
@@ -375,10 +521,17 @@ async function route() {
   main.innerHTML = html
   main.dataset.route = slug
   document.title = title + ' · grow-ui'
-  bindDemos(main)
-  after?.()
   if (!first) main.focus({ preventScroll: true })
   window.scrollTo(0, 0)
+  bindDemos(main, signal)
+  after?.()
+  if (history.state?.fromList)
+    main.querySelector('[data-back]')?.addEventListener('click', (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault()
+        history.back()
+      }
+    })
   if (key && slug !== 'components') focusSection(key)
 }
 function render() {

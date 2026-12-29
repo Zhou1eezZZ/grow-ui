@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+
+export async function testGallery(page, base) {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(base + '#components')
+  const input = page.locator('#findControl input')
+  await input.waitFor()
+  const registry = await page.evaluate(async () => {
+    const { entries } = await import('./catalog.js')
+    const manifest = await (await fetch('./manifest.json')).json()
+    const index = await (await fetch('./reading/index.json')).json()
+    const errors = []
+    for (const item of entries) {
+      const el = document.querySelector('[data-demo="' + item.id + '"]')
+      if (!el || !customElements.get('grow-' + item.id)) errors.push(item.id + ' missing')
+      if (item.module) {
+        if (!index.some((doc) => doc.slug === item.module && doc.headings.some(([id]) => id === item.id)))
+          errors.push(item.id + ' missing section')
+        if (manifest.modules['grow-' + item.id] !== item.module) errors.push(item.id + ' wrong bundle')
+      }
+      const [slug, key] = item.guide.split('/')
+      if (!index.some((doc) => doc.slug === slug && (!key || doc.headings.some(([k]) => k === key))))
+        errors.push(item.id + ' missing guide')
+    }
+    return { errors, count: entries.length }
+  })
+  assert.deepEqual(registry.errors, [])
+  assert.equal(await page.locator('[data-demo]').count(), registry.count)
+  await input.fill('grow-cascader')
+  assert.equal(await page.locator('[data-demo]:visible').count(), 1)
+  await input.fill('找不到这个名字')
+  await page.locator('#emptyGallery grow-button').click()
+  assert.equal(await page.locator('[data-demo]:visible').count(), registry.count)
+  await page.locator('[data-filter="表单"]').click()
+  const card = page.locator('[data-demo="textarea"]')
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const initial = (await card.boundingBox()).y
+  await card.locator('grow-button[variant=link]').click()
+  await page.locator('[data-detail]').waitFor()
+  await page.locator('[data-back]').click()
+  await page.locator('[data-filter="表单"][aria-pressed=true]').waitFor()
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  )
+  assert.ok(
+    Math.abs((await card.boundingBox()).y - initial) < 12,
+    'return to the card that opened the detail view'
+  )
+  await page.locator('[data-filter="选择"]').click()
+  await page.locator('[data-demo=cascader] grow-button[variant=link]').click()
+  await page.locator('[data-detail] [data-sample] grow-cascader').waitFor()
+  await page.locator('[data-example-head] grow-button').click()
+  await page.locator('h2#cascader').waitFor()
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'cascader')
+  await page.goto(base + '#components?group=' + encodeURIComponent('动效'))
+  await page.locator('[data-filters]').waitFor()
+  assert.equal(await page.locator('[data-demo=sortable]').isVisible(), true)
+  assert.equal(await page.locator('[data-demo=search]').isVisible(), false)
+}

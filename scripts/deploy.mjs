@@ -4,6 +4,19 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { core, extensions, assetNames } from './modules.mjs'
+const groups = Object.keys(extensions)
+const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', ...core, ...groups]
+const nameList = new Set([
+  ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
+  ...groups.map((name) => 'examples/' + name + '.js'),
+  ...assetNames.map((name) => 'assets/' + name),
+  'collection.css',
+  'scenes.css',
+  'scenes.js',
+  'manifest.json',
+  'registry.js'
+])
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const source = git('rev-parse', 'HEAD')
@@ -49,20 +62,19 @@ function makeTree(dir = '') {
   for (const entry of readdirSync(join('public', dir), { withFileTypes: true })) {
     const file = dir + entry.name
     if (archive.test(file) && (file !== current || frozen)) continue
-    if (entry.isDirectory() && ['assets', 'native', 'reading'].includes(file)) {
+    if (entry.isDirectory() && ['assets', 'native', 'reading', 'examples'].includes(file)) {
       lines.push('040000 tree ' + makeTree(file + '/') + '\t' + entry.name)
     } else if (
       entry.isFile() &&
-      (file === 'grow-ui-' + version + '.tgz' || allowed.some((re) => re.test(file)))
+      (nameList.has(file) || file === 'grow-ui-' + version + '.tgz' || allowed.some((re) => re.test(file)))
     ) {
       const id = git('hash-object', '-w', '--', 'public/' + file)
       if (
         frozen &&
         (file === 'tokens.json' ||
           file.startsWith('native/') ||
-          /^(grow-ui|bloom|button|fields|icon|layout|overlays|code|segmented|theme)\.(?:d\.ts|js)$/.test(
-            file
-          ) ||
+          packages.some((name) => name + '.js' === file || name + '.d.ts' === file) ||
+          file === 'events.d.ts' ||
           file === 'tokens.css')
       ) {
         assert.equal(id, history.get(file), 'A published module changed. Bump the version for ' + file)

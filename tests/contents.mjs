@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+
+export async function testContents(page, base) {
+  await page.goto(base + '#components/cascader')
+  const input = page.locator('aside [data-index-search] input')
+  await input.fill('grow-cropper')
+  await page.locator('aside grow-button[href="#components/cropper"]').waitFor()
+  assert.equal(await page.locator('aside [data-index-links] grow-button:visible').count(), 1)
+  await input.press('Enter')
+  await page.locator('[data-full] grow-cropper').waitFor()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.locator('#showContents').click()
+  const menu = page.locator('#mobileNav')
+  const field = menu.locator('[data-index-search] input')
+  await field.fill('this-item-is-missing')
+  assert.equal(await menu.locator('[data-index-empty]').isVisible(), true)
+  await field.fill('级联')
+  assert.equal(await menu.locator('[data-index-links] grow-button:visible').count(), 2)
+  await menu.locator('grow-button[href="#components/cascader"]').click()
+  await page.locator('[data-full] grow-cascader').waitFor()
+  assert.equal(await menu.evaluate((el) => el.open), false)
+  await page.locator('#search').click()
+  await page.locator('#finder input').fill('创作')
+  await page.locator('#finder grow-button[href="#scenes/post"]').click()
+  await page.locator('#editPost grow-cropper').waitFor()
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+}

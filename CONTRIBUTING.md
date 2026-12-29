@@ -10,15 +10,15 @@
 
 ## 组件与交互
 
-- 在 `src/` 为可独立运行的组件分组。新标签在 `src/index.js`、分组入口、类型声明与接口文档中同步登记。需要按需加载的大型视觉能力保持独立。
+- 在 `src/` 为可独立运行的组件分组。基础入口由 `src/index.js` 维护。新增能力优先按组接入，在 `scripts/modules.mjs` 记录文档标题、目录分类与 gzip 上限，同步提交 `src/组名.js`、`src/组名.d.ts`、`docs/组名.md`、`site/组名.js` 与 `tests/组名.mjs`。从 `tests/browser.mjs` 运行真实交互。标签名用字面量传给 `define`，构建时从分组入口提取同一份注册表，生成自动加载器和全量入口。
 - 组件内部使用原生语义，外部暴露稳定的标签、属性和 DOM 事件。每种状态分别说明来源、何时提交、如何反悔、被打断时从哪里接续。动态文本走插槽或 `textContent`。
 - 通用值从 `tokens.json` 派生。调节弹簧后同时校验 `src/palette.js` 的 CSS 采样与 `site/spring.js` 的曲线、临界阻尼和过冲。
-- 官网用库内的组件完成界面和交互。普通页面标签负责标题、文字、列表、图表和语义区域。示例加入 `site/catalog.js`，独立验证浏览器复制出来的代码。
+- 官网用库内的组件完成界面和交互。普通页面标签负责标题、文字、列表、图表和语义区域。基础示例在 `site/catalog.js`，其他分组默认导出示例数组。`id` 取去除 `grow-` 的标签名，文档二级标题以完整的标签名开头。`setup(root)` 不依赖外层作用域，便于官网直接展示同一份可运行代码，返回的清理函数在导航时执行。`tests/snippets.mjs` 会在另一端口逐一运行所有示例。
 
 ## 检查与发布
 
 1. 在干净工作区运行 `npm ci`、`npm test`、`npm run size`。发布前在 Chrome、Firefox、WebKit 分别跑浏览器用例，选择需要的框架与原生样例复测。发布归档只包含 README、包信息、原始参数和分发目录。
-2. 版本更新时同步 `package.json`、锁文件、安装命令和变更记录。在全新目录安装生成的归档，验证 ESM、分组路径、TS 声明与无运行时依赖。
+2. 版本更新时同步 `package.json`、锁文件、安装命令和变更记录。在全新目录安装生成的归档，验证 ESM、分组路径、TS 声明与无运行时依赖。构建后可用 `GROW_TSC=/path/to/tsc npm run test:package` 复测，编译器在 PATH 中时直接运行 `npm run test:package`。该检查使用空目录和离线安装，分别按 NodeNext 与 Bundler 严格编译。
 3. 提交源码并推送 `main`。首次使用在 GitHub Pages 设置中选取 `gh-pages` 根目录作为[分支发布来源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。首次分支可先运行下一步创建。
 4. 明确执行 `npm run deploy` 时，脚本重新构建，检查体积，从 `public/` 取许可列表中的成品，并将新提交追加到 `origin/gh-pages`。已发布的带版本号归档从原分支原样保留，项目使用的锁文件继续有效。同一版本的公开模块有变化时脚本会提示升级版本，只有文档变化时保留原归档。文件树没有变化就跳过，分支推进冲突时不会强推。GitHub Pages 收到分支更新后发布。
 5. 核对线上静态资源、示例、单文件模块、归档和指南，等待部署状态成功。若需要回退，从已验证的源码版本重新发布，保留分支历史。

@@ -1,4 +1,5 @@
 import { iconNames, notify } from './grow-ui.js'
+import additions, { totalTags } from './registry.js'
 
 export const icon = (name, size = 18, more = '') =>
   `<grow-icon name="${name}" size="${size}" ${more}></grow-icon>`
@@ -209,6 +210,82 @@ export const entries = [
   guide
 }))
 
+for (const entry of entries) if (entry.group === '布局') entry.group = '基础'
+entries.push(...additions)
+export const categories = [
+  '全部',
+  '选择',
+  '表单',
+  '移动',
+  '购物',
+  '社交',
+  '媒体',
+  '动效',
+  '反馈',
+  '导航',
+  '数据',
+  '基础'
+].filter((group) => group === '全部' || entries.some((item) => item.group === group))
+const favorites = [
+  'cascader',
+  'carousel',
+  'product-card',
+  'menu',
+  'stepper',
+  'rating',
+  'favorite',
+  'select',
+  'tab-bar',
+  'date-picker',
+  'chat-bubble',
+  'tilt-card',
+  'sku-picker',
+  'calendar',
+  'sortable',
+  'price',
+  'sheet',
+  'picker',
+  'pin-input',
+  'tabs',
+  'progress',
+  'coupon',
+  'audio',
+  'avatar-group',
+  'button'
+]
+const rank = (id) => (favorites.includes(id) ? favorites.indexOf(id) : favorites.length)
+export const ordered = [...entries].sort((a, b) => rank(a.id) - rank(b.id))
+export const featured = ['button', 'cascader', 'slider', 'switch', 'segmented', 'carousel']
+  .map((id) => entries.find((e) => e.id === id))
+  .filter(Boolean)
+
+const pending = new Map()
+export async function hydrate(items) {
+  if (items.length === 1 && items[0].id === 'icon') await import('./symbols.js')
+  const keys = [...new Set(items.map((item) => item.module).filter(Boolean))]
+  await Promise.all(
+    keys.map(async (key) => {
+      if (!pending.has(key))
+        pending.set(
+          key,
+          Promise.all([import('./' + key + '.js'), import('./examples/' + key + '.js')])
+            .then(([, data]) => {
+              for (const item of data.default)
+                Object.assign(
+                  entries.find((e) => e.id === item.id),
+                  item
+                )
+            })
+            .catch((e) => {
+              pending.delete(key)
+              throw e
+            })
+        )
+      await pending.get(key)
+    })
+  )
+}
+
 const behavior = {
   button: `for (const id of ['follow', 'like']) {
   const btn = document.getElementById(id)
@@ -277,6 +354,7 @@ function demo(item, full = false) {
   if (item.id === 'input' && !full)
     return `<grow-input aria-label="搜索" placeholder="输入关键词…"><grow-icon name="search" slot="prefix" size="17"></grow-icon></grow-input>`
   if (item.id === 'bloom') return `<section data-scene>${item.html}${controls()}</section>`
+  if (item.module) return '<div data-sample>' + (!full && item.preview ? item.preview : item.html) + '</div>'
   return item.html
 }
 
@@ -284,7 +362,7 @@ export function cards(items) {
   return `<grow-grid data-exhibits gap="16">${items
     .map(
       (item) => `
-    <grow-card data-demo="${item.id}" pad="0">
+    <grow-card data-demo="${item.id}" pad="0" data-category="${item.group}">
       <grow-stack row spread>
         ${link('components/' + item.id, `<strong>${item.name}</strong><span lang="en">${item.en}</span>`)}
         <grow-button variant="ghost" shape="circle" size="sm" href="#components/${item.id}"
@@ -298,16 +376,206 @@ export function cards(items) {
 }
 
 export function catalog() {
-  return `<section data-page>
-    <h1>组件</h1>
-    <grow-stack row spread wrap data-filters>
-      <grow-segmented value="全部" label="筛选组件">
-        ${['全部', '基础', '表单', '反馈', '布局'].map((n) => `<grow-option value="${n}">${n}</grow-option>`).join('')}
-      </grow-segmented>
-      <span aria-live="polite">共 ${entries.length} 个组件</span>
+  return `<section data-page id="collection">
+    <grow-stack row wrap spread id="gallery-head">
+      <grow-stack row gap="13"><h1>组件</h1><grow-badge tone="accent" id="count" aria-live="polite">${entries.length}</grow-badge></grow-stack>
+      <grow-input type="search" id="findControl" placeholder="按名称、用途或标签查找" aria-label="筛选组件">
+        <grow-icon name="search" size="17" slot="prefix"></grow-icon>
+      </grow-input>
     </grow-stack>
-    ${cards(entries)}
-  </section>`
+    <grow-stack row gap="3" data-filter-track>
+      <grow-button variant="ghost" size="sm" shape="circle" data-prev-group aria-label="显示前面的分类">${icon('back', 15)}</grow-button>
+      <grow-stack row gap="6" data-filters role="group" aria-label="组件分类">
+      ${categories.map((name) => `<grow-button data-filter="${name}" variant="ghost" size="sm" aria-pressed="${name === '全部'}">${name}</grow-button>`).join('')}
+      </grow-stack>
+      <grow-button variant="ghost" size="sm" shape="circle" data-next-group aria-label="显示后面的分类">${icon('arrow', 15)}</grow-button>
+    </grow-stack>
+    ${cards(ordered)}
+    <grow-stack hidden id="emptyGallery" center gap="12">
+      ${icon('search', 30)}<p role="status">没有匹配的组件</p>
+      <grow-button variant="secondary" size="sm">清除筛选</grow-button>
+    </grow-stack>
+    <grow-stack row spread wrap data-collection-end>
+      <span>${totalTags} 个自定义元素 · ${entries.length} 组示例</span>
+      ${link('start', '查看接入文档 ' + icon('arrow', 15))}
+    </grow-stack>
+    </section>`
+}
+
+export function copySample(item) {
+  const html = item.html.replaceAll('./assets/', moduleURL('./assets/'))
+  const setup = item.setup
+    ? '\n  ;(' +
+      item.setup.toString().replaceAll('./assets/', moduleURL('./assets/')) +
+      ')(document.querySelector(\'[data-grow-example="' +
+      item.id +
+      '"]\'))'
+    : ''
+  return `<div data-grow-example="${item.id}">\n${html}\n</div>
+<script type="module">
+  ${item.imports.map((group) => "import '" + moduleURL('./' + group + '.js') + "'").join('\n  ')}${setup}
+</script>`
+}
+
+export function sourceLink(item) {
+  return item.module ? item.module + '/' + item.id : 'api'
+}
+
+const glyphLabels = {
+  sprout: '生长 嫩芽',
+  arrow: '向右 前进',
+  diagonal: '前往 外部',
+  chevron: '更多 右',
+  down: '展开 向下',
+  plus: '添加 加',
+  minus: '减少 减',
+  close: '关闭 取消',
+  menu: '菜单',
+  search: '搜索 查找',
+  check: '完成 确定',
+  copy: '复制',
+  code: '代码',
+  moon: '月亮 夜间 深色',
+  sun: '太阳 白天 浅色',
+  system: '系统 电脑',
+  replay: '重播 刷新',
+  pause: '暂停',
+  play: '播放',
+  grid: '网格 应用',
+  layers: '图层',
+  motion: '动效 心跳',
+  spark: '闪光 星光',
+  book: '书 阅读',
+  heart: '喜欢 心 收藏',
+  volume: '音量 声音',
+  bolt: '闪电',
+  cube: '立方体 三维',
+  terminal: '终端',
+  download: '下载',
+  pointer: '光标 鼠标',
+  sliders: '调节 设置',
+  toggle: '开关',
+  bell: '通知 铃 消息',
+  dots: '更多 省略',
+  back: '后退 返回',
+  home: '首页 主页',
+  compass: '探索 发现 指南针',
+  pin: '地址 位置 定位 地图',
+  bag: '购物袋 商品',
+  cart: '购物车',
+  ticket: '票券 优惠券',
+  gift: '礼物 赠品',
+  wallet: '钱包 支付',
+  receipt: '小票 订单 收据',
+  truck: '物流 配送 快递',
+  box: '包裹 货物',
+  scan: '扫码 扫描',
+  support: '客服 服务',
+  medal: '奖章 成就',
+  shield: '安全 保护',
+  key: '钥匙 密钥',
+  person: '个人 账户 用户',
+  people: '好友 成员 群',
+  'add-user': '添加好友 关注',
+  chat: '聊天 消息 评论',
+  send: '发送',
+  share: '分享 转发',
+  bookmark: '书签 收藏',
+  flag: '标记 旗帜',
+  star: '评分 星星 收藏',
+  smile: '微笑 开心 表情',
+  wow: '惊喜 表情',
+  fire: '火焰 热门 表情',
+  'thumb-up': '点赞 表情',
+  ribbon: '丝带 蝴蝶结',
+  planet: '星球 行星',
+  flower: '花朵 表情',
+  photo: '相片 图片 相册',
+  camera: '相机 照相',
+  music: '音乐 乐曲',
+  headphones: '耳机',
+  mic: '麦克风 录音',
+  mute: '静音',
+  crop: '裁剪 剪裁',
+  video: '视频 录像',
+  calendar: '日历 日期',
+  clock: '时钟 时间',
+  edit: '编辑 铅笔',
+  trash: '删除 回收站',
+  lock: '锁定',
+  unlock: '解锁',
+  eye: '查看 显示',
+  'eye-off': '隐藏 不可见'
+}
+
+function glyphs() {
+  const names = customElements.get('grow-icon').names.filter((name) => Object.hasOwn(glyphLabels, name))
+  return `<section id="symbolLibrary">
+  <grow-stack row spread wrap gap="10"><h2>图标库</h2>
+    <output id="glyphCount" aria-live="polite">${names.length} 枚</output>
+  </grow-stack>
+  <grow-stack gap="14">
+    <grow-input type="search" id="glyphFilter" aria-label="查找图标" placeholder="查找图标，如购物车、cart">
+      <grow-icon slot="prefix" name="search" size="16"></grow-icon>
+    </grow-input>
+    <grow-stack row spread wrap gap="10">
+      <grow-segmented label="图标尺寸" value="24" id="glyphSize">
+        <grow-option value="16">16</grow-option><grow-option value="24">24</grow-option><grow-option value="32">32</grow-option>
+      </grow-segmented>
+      <grow-switch id="glyphTone" checked>双色</grow-switch>
+    </grow-stack>
+  </grow-stack>
+  <grow-grid data-icons gap="6">${names.map((name) => `<grow-button variant="ghost" data-glyph="${name}" title="${glyphLabels[name].split(' ')[0]}" aria-label="${name} ${glyphLabels[name].split(' ')[0]}" aria-pressed="${name === 'sprout'}">${icon(name, 24, 'animated duotone')}${name}</grow-button>`).join('')}</grow-grid>
+  <p hidden id="emptyGlyph" role="status">没找到图标，换一个关键词试试。</p>
+  <grow-code id="glyphCode" language="HTML"></grow-code>
+ </section>`
+}
+
+function bindGlyphs(root) {
+  const $ = (s) => root.querySelector(s)
+  const filter = $('#glyphFilter')
+  if (!filter) return
+  const list = Array.from(root.querySelectorAll('[data-glyph]'))
+  const tone = $('#glyphTone'),
+    scale = $('#glyphSize')
+  let choice = 'sprout'
+  const update = () => {
+    const file = iconNames.includes(choice) ? 'icon.js' : 'symbols.js'
+    $('#glyphCode').code = `<script type="module" src="${moduleURL('./' + file)}"></script>
+<grow-icon name="${choice}" size="${scale.value}" animated${tone.checked ? ' duotone' : ''}></grow-icon>`
+  }
+  const adjust = () => {
+    for (const glyph of root.querySelectorAll('[data-glyph] grow-icon')) {
+      glyph.setAttribute('size', scale.value)
+      glyph.toggleAttribute('duotone', tone.checked)
+    }
+    update()
+  }
+  tone.addEventListener('change', adjust)
+  scale.addEventListener('change', adjust)
+  filter.addEventListener('input', () => {
+    const q = filter.value.toLowerCase().trim().split(/\s+/)
+    for (const el of list) {
+      const key = el.dataset.glyph
+      el.hidden = !q.every((t) => (key + ' ' + glyphLabels[key]).includes(t))
+    }
+    const visible = list.filter((el) => !el.hidden)
+    $('#glyphCount').textContent = visible.length + ' 枚'
+    $('#emptyGlyph').hidden = !!visible.length
+    $('#glyphCode').hidden = !visible.length
+    if (visible.length && !visible.some((el) => el.dataset.glyph === choice)) select(visible[0])
+  })
+  const select = (el) => {
+    choice = el.dataset.glyph
+    list.forEach((button) => button.setAttribute('aria-pressed', String(button === el)))
+    update()
+  }
+  for (const el of list)
+    el.addEventListener('click', () => {
+      select(el)
+      el.querySelector('grow-icon').play()
+    })
+  update()
 }
 
 export function detail(item) {
@@ -336,39 +604,129 @@ export function detail(item) {
     <grow-card data-demo="${item.id}" data-full>
       <grow-stack center data-stage>${demo(item, true)}</grow-stack>
     </grow-card>
-    <h2>使用示例</h2>
-    ${code(imports + '\n' + html + extra)}
-    <p>${item.note}</p>
-    ${
-      item.id === 'icon'
-        ? `<h2>图标一览</h2><p>点按任一图标，查看它的代码。</p>
-      <grow-grid data-icons gap="6">${iconNames
-        .map(
-          (name) =>
-            `<grow-button variant="ghost" data-glyph="${name}">${icon(name, 23, 'animated')}${name}</grow-button>`
-        )
-        .join('')}</grow-grid>
-      <grow-code id="glyphCode">&lt;grow-icon name="sprout"&gt;&lt;/grow-icon&gt;</grow-code>`
-        : ''
-    }
+    <p data-detail-hint>${item.note}</p>
+    <grow-stack row wrap spread data-example-head><h2>使用示例</h2>
+    ${link(sourceLink(item), '接口手册 ' + icon('arrow', 15))}</grow-stack>
+    ${code(item.module ? copySample(item) : imports + '\n' + html + extra)}
+    ${item.id === 'icon' ? glyphs() : ''}
     <grow-stack row gap="20" wrap data-detail-links>
-      ${link('api', '完整接口手册 ' + icon('arrow', 16))}
+      ${link(sourceLink(item), '属性、事件与用法 ' + icon('arrow', 16))}
       ${link(item.guide, '相关设计依据 ' + icon('arrow', 16))}
     </grow-stack>
   </section>`
 }
 
-export function bindDemos(root) {
-  const filter = root.querySelector('[data-filters] grow-segmented')
-  filter?.addEventListener('change', () => {
-    let count = 0
-    for (const card of root.querySelectorAll('[data-demo]')) {
-      card.hidden =
-        filter.value !== '全部' && entries.find((e) => e.id === card.dataset.demo)?.group !== filter.value
-      if (!card.hidden) count++
+function bindFilters(root, signal) {
+  const input = root.querySelector('#findControl')
+  if (!input) return
+  const filters = [...root.querySelectorAll('[data-filter]')]
+  const cards = [...root.querySelectorAll('[data-demo]')]
+  const empty = root.querySelector('#emptyGallery')
+  const params = new URLSearchParams(location.hash.split('?')[1])
+  let group = categories.includes(params.get('group')) ? params.get('group') : '全部'
+  input.value = params.get('q') || ''
+  function filter(save = false) {
+    const query = input.value
+      .toLowerCase()
+      .trim()
+      .replace(/^grow-/, '')
+      .split(/\s+/)
+    let visible = 0
+    for (const card of cards) {
+      const item = entries.find((e) => e.id === card.dataset.demo)
+      const label = [item.id, item.name, item.en, item.group, item.description, item.keywords]
+        .join(' ')
+        .toLowerCase()
+      card.hidden = (group !== '全部' && item.group !== group) || !query.every((k) => label.includes(k))
+      if (!card.hidden) visible++
     }
-    root.querySelector('[data-filters] span').textContent = '共 ' + count + ' 个组件'
+    root.querySelector('#count').textContent = String(visible)
+    empty.hidden = !!visible
+    for (const button of filters) button.setAttribute('aria-pressed', String(group === button.dataset.filter))
+    if (save) {
+      const next = new URLSearchParams()
+      if (group !== '全部') next.set('group', group)
+      if (input.value.trim()) next.set('q', input.value)
+      history.replaceState({}, '', '#components' + (next.size ? '?' + next : ''))
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }
+  for (const b of filters)
+    b.addEventListener('click', () => {
+      group = b.dataset.filter
+      filter(true)
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+  input.addEventListener('input', () => filter(true))
+  empty.querySelector('grow-button').addEventListener('click', () => {
+    group = '全部'
+    input.value = ''
+    filter(true)
+    input.focus()
   })
+  filter()
+  const bar = root.querySelector('[data-filters]')
+  const head = document.querySelector('header')
+  const tool = bar.parentElement
+  const previous = tool.querySelector('[data-prev-group]'),
+    next = tool.querySelector('[data-next-group]')
+  const size = () => {
+    const max = bar.scrollWidth - bar.clientWidth
+    tool.toggleAttribute('data-overflow', bar.scrollWidth > tool.clientWidth + 2)
+    previous.disabled = bar.scrollLeft < 2
+    next.disabled = bar.scrollLeft >= max - 2
+    const top = head.offsetHeight + tool.offsetHeight
+    root.querySelector('#collection').style.setProperty('--grow-safe-top', top + 'px')
+  }
+  const scrollBy = (step) =>
+    bar.scrollBy({
+      left: step * bar.clientWidth * 0.74,
+      behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'
+    })
+  previous.onclick = () => scrollBy(-1)
+  next.onclick = () => scrollBy(1)
+  const observer = new ResizeObserver(() =>
+    requestAnimationFrame(() => {
+      if (!signal.aborted) size()
+    })
+  )
+  observer.observe(tool)
+  observer.observe(head)
+  observer.observe(bar)
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+  bar.addEventListener('scroll', size, { passive: true, signal })
+  size()
+  const reveal = filters.find((b) => b.dataset.filter === group)
+  if (reveal && reveal.offsetLeft > bar.clientWidth) bar.scrollLeft = reveal.offsetLeft - bar.clientWidth / 2
+  const saved = history.state?.catalog
+  if (saved) {
+    const target = cards.find((el) => el.dataset.demo === saved.id && !el.hidden)
+    if (target) {
+      window.scrollBy(0, target.getBoundingClientRect().top - saved.top)
+      target.querySelector('grow-button').focus({ preventScroll: true })
+    }
+  }
+  root.addEventListener(
+    'click',
+    (e) => {
+      const button = e.target.closest('grow-button[href^="#components/"]')
+      const card = button?.closest('[data-demo]')
+      if (!card || e.metaKey || e.ctrlKey) return
+      const locationState = { id: card.dataset.demo, top: card.getBoundingClientRect().top }
+      history.replaceState({ catalog: locationState }, '', location.href)
+    },
+    { signal }
+  )
+}
+export function bindDemos(root, signal) {
+  for (const mount of root.querySelectorAll('[data-sample]')) {
+    const card = mount.closest('[data-demo]')
+    const example = entries.find((item) => item.id === card.dataset.demo)
+    if (!example?.setup || (example.preview && !card.hasAttribute('data-full'))) continue
+    const disconnect = example.setup(mount)
+    if (typeof disconnect === 'function') signal?.addEventListener('abort', disconnect, { once: true })
+  }
+  bindFilters(root, signal)
   const range = root.querySelector('[data-audio] grow-slider')
   range?.addEventListener('input', () => (range.nextElementSibling.textContent = range.value))
   const email = root.querySelector('grow-input[type=email]')
@@ -400,11 +758,7 @@ export function bindDemos(root) {
   root
     .querySelector('#toastDemo')
     ?.addEventListener('click', () => notify('已加入播放列表', { tone: 'success' }))
-  for (const el of root.querySelectorAll('[data-glyph]'))
-    el.addEventListener('click', () => {
-      root.querySelector('#glyphCode').code = `<grow-icon name="${el.dataset.glyph}"></grow-icon>`
-      el.querySelector('grow-icon').play()
-    })
+  bindGlyphs(root)
   for (const stage of root.querySelectorAll('[data-scene]')) {
     const bloom = stage.querySelector('grow-bloom'),
       pause = stage.querySelector('[data-pause]')

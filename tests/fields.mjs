@@ -2,6 +2,19 @@ import assert from 'node:assert/strict'
 
 export async function testFields(page, baseURL) {
   await page.goto(baseURL + 'fixture.html')
+  assert.equal(
+    await page.evaluate(() => {
+      const host = document.createElement('div')
+      document.body.append(host)
+      host.innerHTML =
+        '<grow-segmented value="24"><grow-option value="16">16 px</grow-option><grow-option value="24">24 px</grow-option></grow-segmented>'
+      const selected = host.firstElementChild.value
+      host.remove()
+      return selected
+    }),
+    '24',
+    'Selected value is available directly after rendering a segmented control'
+  )
   await page.evaluate(() => {
     document.body.innerHTML = `
       <form id="settings">

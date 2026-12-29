@@ -1,4 +1,4 @@
-import { define, mount, reduced } from './core.js'
+import { playMotion, define, mount, reduced } from './core.js'
 
 // 24-unit optical grid. The second stroke is the growing tip, always optional.
 const paths = {
@@ -56,7 +56,25 @@ const paths = {
 }
 export const iconNames = Object.freeze(Object.keys(paths))
 
+const waiting = new Set()
 export class GrowIcon extends HTMLElement {
+  static get names() {
+    return Object.freeze(Object.keys(paths))
+  }
+  static register(items) {
+    for (const [name, lines] of Object.entries(items)) {
+      if (!/^[a-z][a-z0-9-]*$/.test(name) || Object.hasOwn(paths, name)) continue
+      if (
+        !Array.isArray(lines) ||
+        !lines.length ||
+        lines.length > 2 ||
+        lines.some((line) => typeof line !== 'string' || !line.trim())
+      )
+        throw new TypeError('Invalid icon paths for ' + name)
+      paths[name] = lines.slice()
+    }
+    for (const icon of [...waiting]) if (Object.hasOwn(paths, icon.name)) icon.#update()
+  }
   static observedAttributes = ['name', 'size', 'label', 'animated']
   #target
   #play = () => this.play()
@@ -88,6 +106,7 @@ export class GrowIcon extends HTMLElement {
     if (this.isConnected) this.#update()
   }
   disconnectedCallback() {
+    waiting.delete(this)
     this.#target?.removeEventListener('pointerenter', this.#play)
     this.#target?.removeEventListener('focusin', this.#play)
   }
@@ -109,6 +128,7 @@ export class GrowIcon extends HTMLElement {
       p.setAttribute('d', Object.hasOwn(paths, this.name) ? paths[this.name][i] || '' : '')
     })
     this.disconnectedCallback()
+    if (this.name && !Object.hasOwn(paths, this.name)) waiting.add(this)
     if (this.hasAttribute('animated')) {
       this.#target = this.closest('grow-button,grow-option') || this
       this.#target.addEventListener('pointerenter', this.#play)
@@ -120,7 +140,8 @@ export class GrowIcon extends HTMLElement {
     this.shadowRoot.querySelectorAll('path').forEach((p, i) => {
       if (!p.getAttribute('d')) return
       p.getAnimations().forEach((a) => a.cancel())
-      p.animate(
+      playMotion(
+        p,
         [
           { strokeDasharray: '1', strokeDashoffset: '.72', opacity: 0.5 },
           { strokeDasharray: '1', strokeDashoffset: '0', opacity: 1 }

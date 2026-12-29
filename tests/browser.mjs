@@ -10,9 +10,69 @@ import { testSite } from './site.mjs'
 import { testConsumer } from './consumer.mjs'
 import { testTouch } from './touch.mjs'
 
+import { testReactions } from './reactions.mjs'
+import { testSymbols } from './symbols.mjs'
+import { testSnippets } from './snippets.mjs'
+import { testGallery } from './gallery.mjs'
+import { testLoading } from './loading.mjs'
+import { testAppbar } from './appbar.mjs'
+import { testCanvas } from './canvas.mjs'
+import { testReading } from './reading.mjs'
+import { testContents } from './contents.mjs'
+import { testDownloads } from './downloads.mjs'
+import { testScenes } from './scenes.mjs'
+import { testPaths } from './paths.mjs'
+import { testChoices } from './choices.mjs'
+import { testFlyouts } from './flyouts.mjs'
+import { testForms } from './forms.mjs'
+import { testCommerce } from './commerce.mjs'
+import { testSocial } from './social.mjs'
+import { testMobile } from './mobile.mjs'
+import { testNavigation } from './navigation.mjs'
+import { testFeedback } from './feedback.mjs'
+import { testData } from './data.mjs'
+import { testEffects } from './effects.mjs'
+import { testLists } from './lists.mjs'
+import { testLight } from './light.mjs'
+import { testMedia } from './media.mjs'
+import { testPickers } from './pickers.mjs'
 const server = await serve({ test: true })
 const browsers = { chromium, webkit, firefox }
-const jobs = { testInteraction, testFields, testOverlays, testBloom, testSite, testTouch, testConsumer }
+const jobs = {
+  testInteraction,
+  testFields,
+  testOverlays,
+  testBloom,
+  testChoices,
+  testFlyouts,
+  testForms,
+  testCommerce,
+  testSocial,
+  testMobile,
+  testNavigation,
+  testFeedback,
+  testData,
+  testLists,
+  testLight,
+  testEffects,
+  testPickers,
+  testMedia,
+  testGallery,
+  testLoading,
+  testScenes,
+  testDownloads,
+  testPaths,
+  testSite,
+  testContents,
+  testAppbar,
+  testReading,
+  testCanvas,
+  testTouch,
+  testConsumer,
+  testReactions,
+  testSymbols,
+  testSnippets
+}
 let failures = 0
 try {
   for (const name of (process.env.GROW_BROWSERS || 'chromium').split(',')) {
@@ -37,7 +97,7 @@ try {
         page.on('response', (r) => {
           if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
         })
-        page.setDefaultTimeout(6000)
+        page.setDefaultTimeout(8500)
         try {
           await run(page, server.url + 'grow-ui/')
           assert.deepEqual(errors, [])

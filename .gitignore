@@ -13,3 +13,4 @@ test-results/
 *.webm
 *.stream
 .cache/
+!/site/assets/signal.mp4

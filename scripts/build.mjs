@@ -1,4 +1,5 @@
-import { build } from 'esbuild'
+import { build, transform } from 'esbuild'
+import { extensions, core, tags } from './modules.mjs'
 import { cp, mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 import { resolve, posix as path } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -10,13 +11,48 @@ const libraryOnly = process.argv.includes('--library')
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
 const write = (file, data) => writeFile(file, data, 'utf8')
 await mkdir('dist', { recursive: true })
-const entryPoints = Object.fromEntries(
-  ['button', 'theme', 'fields', 'segmented', 'layout', 'overlays', 'icon', 'code', 'bloom'].map((key) => [
-    key,
-    'src/' + key + '.js'
-  ])
-)
+const fast = process.argv.includes('--fast')
+const optional = Object.keys(extensions)
+const modules = [...core, 'bloom', 'symbols', ...optional]
+const entryPoints = Object.fromEntries(modules.map((key) => [key, 'src/' + key + '.js']))
+const declarations = ['grow-ui', 'bloom', 'symbols', ...optional]
+const exportsOf = (list) => list.map((group) => "export * from './" + group + ".js'").join('\n') + '\n'
+const map = {}
+for (const group of modules) {
+  for (const tag of tags(await readFile(entryPoints[group], 'utf8'))) {
+    if (map[tag]) throw new Error('Already registered ' + tag)
+    map[tag] = group
+  }
+}
+const lazy = (await readFile('src/auto.js', 'utf8'))
+  .replace('__GROW_TAGS__', JSON.stringify(map))
+  .replace('__GROW_LOADERS__', '{' + modules.map((k) => k + ":()=>import('./" + k + ".js')").join(',') + '}')
+await write('dist/auto.js', (await transform(lazy, { format: 'esm', minify: true, target: 'es2022' })).code)
+const named = []
+for (const group of declarations) {
+  const file = group === 'grow-ui' ? 'src/grow-ui.d.ts' : 'src/' + group + '.d.ts'
+  const contents = await readFile(file, 'utf8')
+  const api = [
+    ...contents.matchAll(/^export\s+(?:declare\s+)?(type|class|const|interface|function)\s+(\w+)/gm)
+  ].map(([, kind, name]) => (['type', 'interface'].includes(kind) ? 'type ' + name : name))
+  if (!api.length) throw Error('Missing exports for ' + group)
+  named.push('export { ' + api.join(', ') + " } from './" + group + ".js'")
+}
+await write('dist/all.d.ts', named.join('\n') + '\n')
+for (const key of [...optional, 'auto', 'symbols', 'events'])
+  await copyFile('src/' + key + '.d.ts', 'dist/' + key + '.d.ts')
 await build({
+  stdin: { contents: exportsOf(['index', 'bloom', 'symbols', ...optional]), resolveDir: resolve('src') },
+  outfile: 'dist/all.js',
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  target: 'es2022',
+  charset: 'utf8',
+  legalComments: 'none'
+})
+const compilation = await build({
+  metafile: true,
   entryPoints: { ...entryPoints, 'grow-ui': 'src/index.js' },
   outdir: 'dist',
   bundle: true,
@@ -46,10 +82,62 @@ if (!libraryOnly) {
   await mkdir('public', { recursive: true })
   await cp('dist', 'public', { recursive: true })
   await cp('site/assets', 'public/assets', { recursive: true })
+  await mkdir('public/examples', { recursive: true })
+  const registry = []
+  // Copyable examples should import only the entries needed by their tags.
+  // A bundled module may already register icons or other dependencies.
+  const importsFor = (group, html, setup) => {
+    const requested = new Set([group])
+    for (const [, tag] of (html + ' ' + (setup || '')).matchAll(/[<"'\x60](grow-[a-z-]+)/g)) {
+      if (map[tag]) requested.add(map[tag])
+    }
+    return [...requested].filter(
+      (name) =>
+        ![...requested].some(
+          (other) =>
+            name !== other &&
+            Object.hasOwn(compilation.metafile.outputs['dist/' + other + '.js'].inputs, 'src/' + name + '.js')
+        )
+    )
+  }
+  for (const key of optional) {
+    // The displayed code comes from the very same function as the demo.
+    // Keep these small example modules readable and load each group on demand.
+    const name = 'site/' + key + '.js'
+    const { default: examples } = await import('../' + name)
+    for (const { id, en, name: label, keywords, html, setup } of examples) {
+      if (map['grow-' + id] !== key || registry.some((item) => item.id === id))
+        throw Error('Demo tag mismatch: ' + id)
+      registry.push({
+        id,
+        en,
+        name: label,
+        keywords,
+        group: extensions[key][1],
+        module: key,
+        imports: importsFor(key, html, setup)
+      })
+    }
+    await copyFile(name, 'public/examples/' + key + '.js')
+  }
+  await write(
+    'public/registry.js',
+    'export default ' + JSON.stringify(registry) + ';export const totalTags=' + Object.keys(map).length + ';'
+  )
+  await write('public/manifest.json', JSON.stringify({ version: manifest.version, modules: map }))
+  console.log('Registered ' + Object.keys(map).length + ' tags in ' + modules.length + ' entries.')
+
   await build({
-    entryPoints: ['app.js', 'motion.js', 'sources.js', 'catalog.js', 'spring.js', 'style.css'].map(
-      (name) => 'site/' + name
-    ),
+    entryPoints: [
+      'app.js',
+      'motion.js',
+      'sources.js',
+      'catalog.js',
+      'spring.js',
+      'style.css',
+      'collection.css',
+      'scenes.css'
+    ].map((name) => 'site/' + name),
     outdir: 'public',
     minify: true,
     bundle: false,
@@ -58,12 +146,15 @@ if (!libraryOnly) {
     charset: 'utf8',
     legalComments: 'none'
   })
+  // Scene downloads embed their actual handler as readable source.
+  await copyFile('site/scenes.js', 'public/scenes.js')
   await copyFile('tokens.json', 'public/tokens.json')
   await write('public/.nojekyll', '')
   // Markdown files are reviewed sources, never user queries.
   const docs = [
     ['start', '快速开始', 'docs/start.md'],
     ['api', '接口手册', 'docs/api.md'],
+    ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],
     ['guide', '设计理念与指南', 'docs/design/README.md'],
     ['motion-guide', '动效与可访问性', 'docs/design/motion.md'],
@@ -73,7 +164,7 @@ if (!libraryOnly) {
     ['notes-20', '020–026 · 控件与边界', 'docs/research/20-26.md'],
     ['notes-27', '027–033 · 入场与布局', 'docs/research/27-33.md'],
     ['icons-guide', '图标设计手记', 'docs/research/icons.md'],
-    ['notes-34', '034–036 · 作者站补充', 'docs/research/34-36.md'],
+    ['notes-34', '034–037 · 光效与长列表', 'docs/research/34-37.md'],
     ['comparison', '原片与演示对照', 'docs/research/comparison.md'],
     ['update', '更新设计资料', 'docs/research/UPDATING.md']
   ]
@@ -89,11 +180,16 @@ if (!libraryOnly) {
       .parse(source)
       .replace(/<h2>(.*?)<\/h2>/g, (_, name) => {
         const text = name.replace(/<[^>]+>/g, '')
-        const key = text.match(/^\d{3}/)?.[0] || 's' + (headings.length + 1)
+        const key =
+          text.match(/^\d{3}/)?.[0] ||
+          (optional.includes(slug) && text.match(/^grow-([a-z-]+)/)?.[1]) ||
+          's' + (headings.length + 1)
         headings.push([key, text])
         return '<h2 id="' + key + '">' + name + '</h2>'
       })
       .replace(/href="([^"]+)"/g, (original, href) => {
+        if (href.startsWith(manifest.homepage + '#'))
+          return 'href="' + href.slice(manifest.homepage.length) + '"'
         if (href.startsWith('https://')) return original + ' target="_blank" rel="noopener noreferrer"'
         if (href.startsWith('#')) return original
         const abs = path.join(path.dirname(file), href.split('#')[0])
@@ -130,7 +226,7 @@ if (!libraryOnly) {
     (await readFile('site/index.html', 'utf8')).replaceAll('__VERSION__', manifest.version)
   )
   // The installation archive uses the same whitelist as any npm release.
-  if (!process.argv.includes('--fast')) {
+  if (!fast) {
     execFileSync('npm', ['pack', '--ignore-scripts', '--pack-destination', 'public', '--silent'], {
       stdio: 'inherit'
     })

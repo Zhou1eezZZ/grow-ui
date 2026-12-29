@@ -5,7 +5,7 @@ export class GrowOption extends HTMLElement {
     super()
     mount(
       this,
-      '<button role="radio" type="button"><slot></slot></button>',
+      '<button role="radio" part="base" type="button"><slot></slot></button>',
       `
       :host{display:flex;min-width:0;position:relative;z-index:1;flex:1 0 auto}
       button{display:inline-flex;justify-content:center;align-items:center;
@@ -44,6 +44,9 @@ export class GrowOption extends HTMLElement {
   }
 }
 define('grow-option', GrowOption)
+
+// A parent may connect before its children are upgraded during innerHTML parsing.
+const optionValue = (el) => el.getAttribute('value') ?? el.textContent.trim()
 
 export class GrowSegmented extends HTMLElement {
   static observedAttributes = ['value', 'disabled', 'label', 'aria-label']
@@ -140,7 +143,7 @@ export class GrowSegmented extends HTMLElement {
     return Array.from(this.children).filter((option) => option.localName === 'grow-option')
   }
   get value() {
-    return this.#selected?.value ?? ''
+    return this.#selected ? optionValue(this.#selected) : ''
   }
   set value(v) {
     this.setAttribute('value', String(v))
@@ -165,8 +168,8 @@ export class GrowSegmented extends HTMLElement {
   }
   #sync() {
     const options = this.options
-    const enabled = options.filter((o) => !o.disabled)
-    this.#selected = enabled.find((o) => o.value === this.getAttribute('value')) ?? enabled[0]
+    const enabled = options.filter((o) => !o.hasAttribute('disabled'))
+    this.#selected = enabled.find((o) => optionValue(o) === this.getAttribute('value')) ?? enabled[0]
     this.#track.setAttribute(
       'aria-label',
       this.getAttribute('label') || this.getAttribute('aria-label') || ''

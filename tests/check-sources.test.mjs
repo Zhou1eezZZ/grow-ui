@@ -23,14 +23,14 @@ test('真实目录的站点、关联数和主页缺口分别统计', () => {
   })
 })
 
-test('首批来源保留 001 至 033 期的抖音记录、三条独立图标短片及作者站 36 期', () => {
+test('来源清单保留 001 至 034 期的抖音记录、三条独立图标短片及作者站 37 期', () => {
   const issues = new Set(catalog.douyin.items.map((item) => item.issue))
   const demos = new Set(catalog.tips.items.map((item) => item.issue))
   const clips = new Set(catalog.douyin.items.filter((item) => item.issue === null).map((item) => item.id))
-  for (let num = 1; num <= 36; num++) {
+  for (let num = 1; num <= 37; num++) {
     const issue = String(num).padStart(3, '0')
     assert(demos.has(issue), `遗漏作者站第 ${issue} 期`)
-    if (num <= 33) assert(issues.has(issue), `遗漏抖音第 ${issue} 期`)
+    if (num <= 34) assert(issues.has(issue), `遗漏抖音第 ${issue} 期`)
   }
   for (const id of ['7722515933339684123', '7722577323249159458', '7723963141012702927']) {
     assert(clips.has(id), `遗漏或误关联图标短片 ${id}`)

@@ -1,14 +1,22 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-28",
+  "checkedOn": "2026-12-29",
   "author": {
     "name": "枯白啃设计",
     "handle": "kubai087"
   },
   "douyin": {
     "profile": "https://www.douyin.com/user/MS4wLjABAAAAY6n-fNMbIQlTQAyFIpcANJ0foSc5OD1jkw63JGsXSfk",
-    "reportedCount": 36,
+    "reportedCount": 37,
     "items": [
+      {
+        "id": "7721496346053676338",
+        "issue": "034",
+        "title": "卡片悬停太平淡？试试分层波形光",
+        "url": "https://www.douyin.com/video/7721496346053676338",
+        "publishedAt": "2026-12-29T08:00:00+08:00",
+        "durationSeconds": 33.634
+      },
       {
         "id": "7721496066662599999",
         "issue": "033",
@@ -554,6 +562,13 @@
         "url": "https://vibedesign.tips/zh/036-sidebar-styles/",
         "publishedAt": "2026-12-23T00:50:00.248Z",
         "durationSeconds": 41.566667
+      },
+      {
+        "issue": "037",
+        "title": "分页、加载更多、无限滚动怎么选",
+        "url": "https://vibedesign.tips/zh/037-long-lists/",
+        "publishedAt": "2026-12-29T00:50:00.291Z",
+        "durationSeconds": 56.966667
       }
     ]
   }

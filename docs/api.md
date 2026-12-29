@@ -1,6 +1,31 @@
-# grow-ui 接口手册 · v0.1.1
+# grow-ui 接口手册 · v0.2.0
 
-主入口注册 15 个自定义元素。生长动画 `grow-bloom` 需要单独导入。下文的 HTML 片段默认已加载主入口，脚本使用浏览器 ES 模块。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
+基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 `auto.js` 根据标签加载，或用 `all.js` 一次注册全部标签。下方基础控件示例默认已引入 `grow-ui.js`，其余组的脚本放在各自手册里。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
+
+## 按任务查找组件
+
+| 手册 | 常用场景 | 包内入口 |
+| --- | --- | --- |
+| [选择与菜单](./choices.md) | 省市区级联、单选与多选、收藏夹菜单 | `grow-ui/choices` |
+| [表单与输入](./forms.md) | 多行文字、单选组、步进器、评分、验证码、标签、搜索、日期时间和文件 | `grow-ui/forms` |
+| [日期与筛选](./pickers.md) | 日期范围、双端滑杆、颜色、密码和自动补全 | `grow-ui/pickers` |
+| [气泡与通知](./flyouts.md) | 文字提示、气泡、就地确认和通知收件箱 | `grow-ui/flyouts` |
+| [状态与反馈](./feedback.md) | 提醒、进度、加载、骨架、空结果和公告 | `grow-ui/feedback` |
+| [长列表与滚动](./lists.md) | 段落标记、通讯录索引、定高虚拟列表 | `grow-ui/lists` |
+| [文字与阅读](./reading.md) | 长文件名、复制、阅读进度、锚点 | `grow-ui/reading` |
+| [导航与布局](./navigation.md) | 标签页、手风琴、面包屑、分页、步骤、树和分隔线 | `grow-ui/navigation` |
+| [移动端交互](./mobile.md) | 轮播、侧滑、下拉刷新、底部面板、标签栏、图片预览、滚轮和加载更多 | `grow-ui/mobile` |
+| [移动导航与操作](./appbar.md) | 顶部导航、悬浮操作、分享面板和数字键盘 | `grow-ui/appbar` |
+| [购物与订单](./commerce.md) | 金额、倒计时、优惠券、商品、规格库存、结算、地址和订单状态 | `grow-ui/commerce` |
+| [内容与社交](./social.md) | 头像、点赞、标签、对话、长文、图片、列表行和数字 | `grow-ui/social` |
+| [表情回应](./reactions.md) | 帖子和消息的单选、多选回应和计数 | `grow-ui/reactions` |
+| [音视频与图片](./media.md) | 音乐、视频、前后对照 | `grow-ui/media` |
+| [图片与手绘](./canvas.md) | 照片裁剪、签名和揭晓卡片 | `grow-ui/canvas` |
+| [数据与阅读](./data.md) | 表格、描述、时间线、统计、瀑布流和高亮 | `grow-ui/data` |
+| [光效卡片](./light.md) | 圆角边缘光、点阵和内容保护 | `grow-ui/light` |
+| [手势与动效](./effects.md) | 姿态翻转、拖动排序、环形画廊、翻书、流式文字和任务状态 | `grow-ui/effects` |
+
+静态页面把包内路径最后一段换成同名 JS 文件。例如 `grow-ui/choices` 对应 `choices.js`。[快速开始](./start.md)包含自动发现、手动注册、延迟装载和固定版本安装方法。
 
 ## 模块与导出
 
@@ -200,7 +225,7 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 
 `animated` 在指针移入或焦点进入时描画图标。图标位于 `grow-button` 或 `grow-option` 内时由最近的控件触发。`.play()` 手动播放一次，减少动态时跳过。
 
-从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.1.1 内置以下 36 个名称。
+从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.2.0 内置以下 36 个名称。
 
 | 用途 | 名称 |
 | --- | --- |
@@ -209,6 +234,29 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 | 外观与设置 | `moon`、`sun`、`system`、`sliders`、`toggle`、`bell` |
 | 内容与播放 | `book`、`heart`、`volume`、`play`、`pause`、`replay` |
 | 视觉与开发 | `sprout`、`spark`、`bolt`、`grid`、`layers`、`motion`、`cube`、`code`、`terminal` |
+
+**消费产品图标**　[打开可搜索的图标库](https://zhou1eezzz.github.io/grow-ui/#components/icon)，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。`symbols.js` 单独加载也可使用，同时注册基础图标及下列扩展。`symbolNames` 是扩展名称的只读数组，`customElements.get('grow-icon').names` 列出当前已注册的全部名称。
+
+| 用途 | 名称 |
+| --- | --- |
+| 导航与购买 | `home`、`compass`、`pin`、`bag`、`cart`、`ticket`、`gift`、`wallet` |
+| 履约与服务 | `receipt`、`truck`、`box`、`scan`、`support`、`medal`、`shield`、`key` |
+| 联系与分享 | `person`、`people`、`add-user`、`chat`、`send`、`share`、`bookmark`、`flag` |
+| 回应与贴纸 | `star`、`smile`、`wow`、`fire`、`thumb-up`、`ribbon`、`planet`、`flower` |
+| 图片与声音 | `photo`、`camera`、`music`、`headphones`、`mic`、`mute`、`crop`、`video` |
+| 常用操作 | `calendar`、`clock`、`edit`、`trash`、`lock`、`unlock`、`eye`、`eye-off` |
+
+```html
+<script type="module" src="./symbols.js"></script>
+<grow-icon name="cart" label="购物车" duotone size="24"></grow-icon>
+```
+
+产品专用符号可在客户端注册。每个名称由小写字母开头，只用小写字母、数字及短横线。传入 24 单位坐标系下的一条或两条 SVG 路径数据，第二条路径用于强调。重复名称保留已注册版本，等待该名称的现有元素会更新。
+
+```js
+import { GrowIcon } from 'grow-ui'
+GrowIcon.register({ 'flight-path': ['M3 18Q7 4 20 7', 'M15 3l5 4-6 4'] })
+```
 
 ## grow-code · 展示和复制
 
