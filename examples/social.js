@@ -33,11 +33,30 @@ export default [
     name: '喜欢与收藏',
     en: 'Favorite',
     description: '点击后先改变图标与计数，再用短促的回弹确认操作。',
-    html: `<grow-stack row center gap="8" wrap>
+    preview: `<grow-stack row center gap="8" wrap>
   <grow-favorite count="128" aria-label="喜欢"></grow-favorite>
   <grow-favorite icon="bookmark" label="收藏" checked></grow-favorite>
 </grow-stack>`,
-    note: '监听 change 读取 checked 和 count。保存失败时把两项一起恢复，并说明原因。',
+    html: `<grow-stack center gap="14">
+  <grow-stack row wrap center gap="8">
+    <grow-favorite count="128" label="喜欢"></grow-favorite>
+    <grow-favorite icon="bookmark" label="收藏" checked></grow-favorite>
+  </grow-stack>
+  <grow-button variant="secondary" data-remote>模拟他人点赞</grow-button>
+  <output aria-live="polite">先点喜欢，再模拟他人点赞</output>
+</grow-stack>`,
+    setup: function (root) {
+      const like = root.querySelector('grow-favorite')
+      const result = root.querySelector('output')
+      like.addEventListener('change', () => {
+        result.textContent = like.checked ? '你点了喜欢' : '你取消了喜欢'
+      })
+      root.querySelector('[data-remote]').onclick = () => {
+        like.count++
+        result.textContent = '收到他人点赞 · ' + (like.checked ? '仍是已喜欢' : '你还没有点赞')
+      }
+    },
+    note: '自己点喜欢时爱心和计数一起回应。收到他人的点赞只更新 count，保留自己的 checked 状态。收藏是另一项独立操作。',
     guide: 'notes-34/035'
   },
   {
@@ -175,27 +194,81 @@ export default [
     name: '数字过渡',
     en: 'Number',
     description: '数字变化时保持单位、列宽和阅读顺序稳定，连续更新从当前值接续。',
-    html: `<grow-stack gap="14" center>
-  <grow-number value="1284" min-digits="6" style="font-size: 28px; font-weight: 650">
-    <span slot="suffix" style="font-size: 14px; margin-inline-start: 6px">步</span>
-  </grow-number>
-  <grow-stack row gap="8" wrap>
-    <grow-button data-add-steps variant="secondary">增加 350 步</grow-button>
-    <grow-button data-reset-steps variant="ghost">重置</grow-button>
-  </grow-stack>
-</grow-stack>`,
     preview:
       '<grow-number value="12384" style="font-size:30px;font-weight:650"><span slot="suffix" style="font-size:14px;margin-inline-start:6px">步</span></grow-number>',
+    html: `<grow-stack gap="18" center>
+  <grow-segmented label="数值场景" value="steps">
+    <grow-option value="steps">步数</grow-option>
+    <grow-option value="fans">关注</grow-option>
+    <grow-option value="live">实时</grow-option>
+  </grow-segmented>
+  <grow-number locale="zh-CN" value="1284" min-digits="5" style="font-size:32px;font-weight:650">
+    <span slot="suffix" style="font-size:14px;margin-inline-start:7px">步</span>
+  </grow-number>
+  <grow-stack row gap="8" center wrap>
+    <grow-button data-update variant="secondary">增加 350 步</grow-button>
+    <grow-button data-reset variant="ghost">重置</grow-button>
+  </grow-stack>
+  <output aria-live="polite"></output>
+</grow-stack>`,
     setup: function (root) {
-      const steps = root.querySelector('grow-number')
-      root.querySelector('[data-add-steps]').addEventListener('click', () => {
-        steps.value += 350
-      })
-      root.querySelector('[data-reset-steps]').addEventListener('click', () => {
-        steps.value = 1284
-      })
+      const field = root.querySelector('grow-number')
+      const choose = root.querySelector('grow-segmented')
+      const suffix = field.querySelector('[slot=suffix]')
+      const next = root.querySelector('[data-update]')
+      const state = root.querySelector('output')
+      let timer
+      const modes = {
+        steps: [1284, '步', 1200, '增加 350 步', '汇总统计 · 从眼前的数字继续增长'],
+        fans: [9999, '人关注', 460, '增加一人', '换单位 · 观察 9999 和 1 万之间的变化'],
+        live: [324, '人在线', 0, '连续更新 10 次', '高频数据 · 只展示当前值']
+      }
+      const stop = () => {
+        clearInterval(timer)
+        next.disabled = false
+      }
+      const reset = () => {
+        stop()
+        const mode = choose.value
+        const [initial, unit, ms, text, tip] = modes[mode]
+        field.duration = 0
+        field.compact = mode === 'fans'
+        field.quiet = mode === 'live'
+        field.value = initial
+        suffix.textContent = unit
+        field.duration = ms
+        next.textContent = text
+        state.textContent = tip
+      }
+      choose.addEventListener('change', reset)
+      root.querySelector('[data-reset]').onclick = reset
+      next.onclick = () => {
+        if (choose.value === 'steps') field.value += 350
+        else if (choose.value === 'fans') {
+          field.value = field.value === 9999 ? 10000 : 9999
+          next.textContent = field.value === 9999 ? '增加一人' : '减少一人'
+        } else {
+          let index = 0
+          const changes = [2, -3, 4, 3, -1, 5, -2, 1, 1, -3]
+          next.disabled = true
+          state.textContent = '正在更新在线人数'
+          timer = setInterval(() => {
+            if (!root.isConnected) {
+              stop()
+              return
+            }
+            field.value += changes[index++]
+            if (index === changes.length) {
+              stop()
+              state.textContent = '更新完成 · 当前 ' + field.value + ' 人在线'
+            }
+          }, 100)
+        }
+      }
+      reset()
+      return stop
     },
-    note: '使用 locale 和 digits 设定数值格式，min-digits 给数字预留最小宽度。高频实时流直接将 duration 设为 0。',
+    note: '步数采用连续计数，关注数跨过一万时用中文紧凑格式，实时人数直接显示当前值。开启减少动态时，三种场景都保留最终结果。',
     guide: 'notes-34/035'
   }
 ]
