@@ -58,6 +58,14 @@
 
 **边界**　应用内的 Swift 与 Kotlin 示例展示嵌入式网页。仓库另有原生设计参数和 SwiftUI 开关。Flutter、React Native 与小程序是接入参考。Safari 真机、VoiceOver/TalkBack、Android 宿主权限与应用业务流程仍需按产品环境验证。Chrome 和 WebKit 验证了实际音视频播放。本机 Playwright Firefox 的原生媒体元素也不能正常解码，验证的是错误状态与重试。
 
+## 正式站复核
+
+[GitHub Pages 部署成功](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52458633749)。源码标签 `v0.3.0` 对应 `99669b4`，发布分支为 `88785c2`。对照分支逐字节核对线上首页、模块、字标、示例、文档索引及四份归档等 17 个文件。0.1.0、0.1.1、0.2.0 的归档均与升级前相同。新项目用[公开安装包](https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.0.tgz)安装，验证零运行时依赖、六套预设和 TypeScript 导入。
+
+三种浏览器均通过正式站的触摸外观、技术栈切换和组件目录复测。Chrome 另复测完整调色、场景和跨站 HTML 示例。iPhone 模拟器中的 Safari 从公网载入首页，跟随系统从浅色切到深色。用正式站的 Swift 代码再次编译和安装测试 App，显示[深色年份面板](./docs/assets/ios-date-dark.png)。
+
+归档 SHA-256 为 `814c66135107b671d52b28c12917b5e12aaf8ab8f565bc4b8cdb9206a4b38e93`。
+
 ## 复现
 
 ```sh
