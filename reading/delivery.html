@@ -1,0 +1,48 @@
+<h1>按需引入、类型与服务端接管</h1>
+<p>用一枚按钮时，只加载它自己。把按钮、日历和级联装进同一页时，让它们复用相同的模块。grow-ui 提供两种输出，应用项目和普通 HTML 都能使用 <code>&lt;grow-…&gt;</code>。默认不需要第三方运行时依赖。</p>
+<h2 id="s1">只使用一个组件</h2>
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.5.0.tgz
+</code></pre>
+<pre><code class="language-js">import &#39;grow-ui/register/stepper&#39;
+import &#39;grow-ui/register/date-picker&#39;
+</code></pre>
+<pre><code class="language-html">&lt;grow-stepper label=&quot;入住人数&quot; min=&quot;1&quot; max=&quot;6&quot; value=&quot;2&quot;&gt;&lt;/grow-stepper&gt;
+&lt;grow-date-picker label=&quot;入住日期&quot;&gt;&lt;/grow-date-picker&gt;
+</code></pre>
+<p>每个标签都对应一个 <code>grow-ui/register/</code> 路径，名称去掉 <code>grow-</code> 前缀。日期输入框自动注册日历。步进器不需要下载日历。分段选择、单选组和标签页自动注册相应子项。打包时保留 ESM 和代码拆分即可共享内部逻辑。</p>
+<p>如果页面使用一个分组的大部分控件，继续使用 <code>import &#39;grow-ui/forms&#39;</code> 也很方便。主入口继续注册 15 个基础标签。<code>grow-ui/all</code> 提供所有组件，适合需要它们都立即可用的页面。按需版本和全量版本使用相同的构造器。</p>
+<h2 id="s2">无构建工具的页面</h2>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;https://zhou1eezzz.github.io/grow-ui/register/stepper.js&quot;&gt;&lt;/script&gt;
+&lt;grow-stepper label=&quot;入住人数&quot; min=&quot;1&quot; value=&quot;2&quot;&gt;&lt;/grow-stepper&gt;
+</code></pre>
+<p>网址中使用 <code>.js</code> 后缀。可以在单个页面引用多个脚本，已有的标签不会被再次定义。大量控件可直接使用 <code>forms.js</code> 等分组或 <code>auto.js</code> 自动发现。浏览器文件已单独打包，多个独立文件之间可能重复包含工具函数。</p>
+<p>需要自托管时，在对应版本的仓库执行 <code>npm ci</code>、<code>npm run build</code>，从 <code>dist</code> 中复制直接使用的脚本并保留文件夹层级。使用图标动画时记得包含 <code>icons/motion.js</code>。官网的无版本地址随发布更新。工程安装归档只包含共享 ESM、类型、设计变量和必要的动效文件，避免携带两套运行代码。</p>
+<h2 id="s3">React 19 和 TypeScript</h2>
+<p>应用项目安装 React 19 与对应的类型。在入口或被 TypeScript 纳入的声明文件中引入 <code>grow-ui/react-types</code>。这个入口仅包含类型，不会注册控件或把 React 引入其他宿主。</p>
+<pre><code class="language-tsx">import type {} from &#39;grow-ui/react-types&#39;
+import &#39;grow-ui/register/stepper&#39;
+import { useState } from &#39;react&#39;
+
+export default function GuestCount() {
+  const [count, setCount] = useState(&#39;2&#39;)
+  return (
+    &lt;grow-stepper
+      label=&quot;入住人数&quot;
+      min=&quot;1&quot;
+      max=&quot;6&quot;
+      value={count}
+      onInput={event =&gt; setCount(event.currentTarget.value)}
+    /&gt;
+  )
+}
+</code></pre>
+<p><a href="#components/date-picker?lang=tsx">日期选择器的 TSX 示例</a>和其余组件页面都支持 React 页签内的 JSX / TSX 切换。文件名和下载内容会一起切换。</p>
+<h2 id="s4">服务端先出内容</h2>
+<p>在无 DOM 的 Node 环境中可以导入工程包、生成配色、输出带初值和插槽文字的标签。服务端渲染不执行焦点、动画或浏览器表单行为。客户端要在操作元素前注册相应入口。对数组对象、回调和即时属性采用客户端绑定。重要操作和文字需要在脚本未运行时提供清晰回退。</p>
+<p>我们在<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/delivery.mjs">实际消费项目</a>里，用 React 的 <code>renderToString</code> 输出表单，再用 Vite 生产构建与 <code>hydrateRoot</code> 完成接管。检查点击、数量更新和闰日选择。需要支持更多宿主时，参见<a href="#platforms">平台边界</a>。</p>
+<h2 id="s5">公开接口与编辑器</h2>
+<ul>
+<li><code>grow-ui/custom-elements.json</code> 提供标签、属性、公开成员、事件与可静态识别的插槽和样式部件。内容按组件声明、运行时观察属性和公开类型生成。动态模板和条件插槽仍以<a href="#api">接口手册</a>为准。</li>
+<li><code>grow-ui/tokens.json</code> 与 <code>grow-ui/tokens.css</code> 提供设计参数。CSS 变量允许局部覆盖，组件不要求堆叠工具类。</li>
+<li>使用包公开的路径。直接引用内部目录会绕开兼容承诺。一个页面使用同一版本。浏览器的全局自定义元素注册表不能同时为同名标签选择两套实现。</li>
+</ul>

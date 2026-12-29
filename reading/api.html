@@ -1,5 +1,6 @@
-<h1>grow-ui 接口手册 · v0.4.0</h1>
+<h1>grow-ui 接口手册 · v0.5.0</h1>
 <p>基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 <code>auto.js</code> 根据标签加载，或用 <code>all.js</code> 一次注册全部标签。下方基础控件示例默认已引入 <code>grow-ui.js</code>，其余组的脚本放在各自手册里。框架和原生平台的接入方式见<a href="#platforms">跨框架与跨端</a>。</p>
+<p>单组件可以用 <code>grow-ui/register/</code> 加去掉 <code>grow-</code> 前缀的标签名，如 <code>grow-ui/register/date-picker</code>。详情见<a href="#delivery">单组件、类型和服务端接管</a>。</p>
 <h2 id="s1">按任务查找组件</h2>
 <div data-table tabindex="0"><table>
 <thead>
@@ -382,7 +383,7 @@ const toast = notify(&#39;已加入收藏&#39;, { tone: &#39;success&#39;, durat
 </code></pre>
 <p><code>name</code> 和 <code>.name</code> 选择图标。未知名称留空。<code>size</code> 接受正数像素值，未设置时取 <code>--grow-icon-size</code> 或 <code>1.25em</code>。<code>filled</code> 填充第一条路径，<code>duotone</code> 用 <code>--grow-icon-accent</code> 绘制第二条路径，默认沿用 <code>--grow-secondary-active</code>，单路径图标没有第二层。无 <code>label</code> 的图标作为装饰隐藏，独立传达信息时提供 <code>label</code>。</p>
 <p><code>animated</code> 在指针移入或焦点进入时播放语义动作。图标位于 <code>grow-button</code>、<code>grow-option</code>、原生按钮或链接内时由最近的控件触发。<code>.play()</code> 手动重播，<code>.stop()</code> 立即恢复静态。减少动态时跳过。首次播放才请求 <code>icons/motion.js</code>。</p>
-<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.4.0 内置以下 36 个名称。</p>
+<p>从 <code>icon.js</code> 或主入口导出的 <code>iconNames</code> 是只读名称数组。v0.5.0 内置以下 36 个名称。</p>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>

@@ -16,7 +16,7 @@
 </code></pre>
 <h2 id="s2">安装固定版本</h2>
 <p>当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可<a href="https://zhou1eezzz.github.io/grow-ui/grow-ui.js" target="_blank" rel="noopener noreferrer">下载基础入口</a>，放进静态资源目录。需要图标动画时，在它旁边保留 <a href="https://zhou1eezzz.github.io/grow-ui/icons/motion.js" target="_blank" rel="noopener noreferrer">icons/motion.js</a> 的相对路径。</p>
-<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
+<pre><code class="language-sh">npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.5.0.tgz
 </code></pre>
 <pre><code class="language-js">import { notify } from &#39;grow-ui&#39;
 document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&gt; {
@@ -30,6 +30,7 @@ document.querySelector(&#39;#save&#39;).addEventListener(&#39;click&#39;, () =&g
 </code></pre>
 <p>真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。完整接入方式见<a href="#snippets">多平台示例</a>。在组件详情可选 React、Vue、Svelte、Angular、HTML、Swift 或 Kotlin。</p>
 <h2 id="s3">只加载需要的组件</h2>
+<p>想只要步进器，在工程里写 <code>import &#39;grow-ui/register/stepper&#39;</code>。在普通网页可以直接用 <a href="https://zhou1eezzz.github.io/grow-ui/register/stepper.js" target="_blank" rel="noopener noreferrer">register/stepper.js</a>。React 项目可以另选严格 TSX。参见<a href="#delivery">单组件、类型和服务端接管</a>。</p>
 <p>每组入口都能独立运行，组件自带主题和必要的样式。用原生 HTML 写 <code>&lt;grow-…&gt;</code>，无需另外安装 UI 框架或工具类样式表。</p>
 <div data-table tabindex="0"><table>
 <thead>

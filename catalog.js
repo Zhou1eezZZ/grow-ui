@@ -1,4 +1,4 @@
-import{iconNames as I,notify as P}from"./grow-ui.js";import F,{totalTags as O}from"./registry.js";const u=(e,t=18,o="")=>`<grow-icon name="${e}" size="${t}" ${o}></grow-icon>`,C=e=>String(e).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),k=(e,t,o="")=>`<grow-button variant="link" href="#${e}" ${o}>${t}</grow-button>`,_=(e,t="HTML")=>`<grow-code language="${t}">${C(e)}</grow-code>`,v=e=>new URL(e,import.meta.url).href,j=v("./grow-ui.js"),m=[["button","按钮","Button","基础","点击时给出轻微下沉感，动作完成后恢复。适合提交、关注与收藏。",`<grow-stack row gap="12">
+import{iconNames as O,notify as U}from"./grow-ui.js";import V,{totalTags as K}from"./registry.js";const p=(e,t=18,o="")=>`<grow-icon name="${e}" size="${t}" ${o}></grow-icon>`,j=e=>String(e).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),v=(e,t,o="")=>`<grow-button variant="link" href="#${e}" ${o}>${t}</grow-button>`,ne=(e,t="HTML")=>`<grow-code language="${t}">${j(e)}</grow-code>`,k=e=>new URL(e,import.meta.url).href,T=k("./grow-ui.js"),h=[["button","按钮","Button","基础","点击时给出轻微下沉感，动作完成后恢复。适合提交、关注与收藏。",`<grow-stack row gap="12">
   <grow-button id="follow" aria-pressed="false"><grow-icon name="plus" size="17"></grow-icon>关注</grow-button>
   <grow-button id="like" aria-pressed="false" variant="secondary"><grow-icon name="heart" size="17"></grow-icon>收藏</grow-button>
 </grow-stack>`,"型态用 variant 选择，尺寸用 size 选择。按下和加载时保留原来的空间。","notes-01/001"],["switch","开关","Switch","表单","用于即时生效的偏好。再次拨动时从当前位置折返。",`<grow-stack row gap="26">
@@ -35,7 +35,7 @@ import{iconNames as I,notify as P}from"./grow-ui.js";import F,{totalTags as O}fr
   <grow-card pad="14">01</grow-card>
   <grow-card pad="14">02</grow-card>
   <grow-card pad="14">03</grow-card>
-</grow-grid>`,"自动模式以 --grow-min 作为每列的目标最小宽度，空间不足时回到单列。","notes-27/029"],["bloom","生长曲面","Bloom","基础","官网的实时主视觉。纤维沿曲面逐段展开，光点随时间流动。",'<grow-bloom speed="0.9"></grow-bloom>',"单独引入 bloom.js。鼠标移动改变观察角度，离开视口或开启减少动态后停绘。可用 paused 和 replay() 控制，长时间展示应提供暂停入口。","motion-guide"]].map(([e,t,o,n,i,r,s,a])=>({id:e,name:t,en:o,group:n,description:i,html:r,note:s,guide:a}));for(const e of m)e.group==="布局"&&(e.group="基础");m.push(...F);const M=["全部","选择","表单","移动","购物","社交","媒体","动效","反馈","导航","数据","基础"].filter(e=>e==="全部"||m.some(t=>t.group===e)),B=["cascader","carousel","product-card","menu","stepper","rating","favorite","select","tab-bar","date-picker","chat-bubble","tilt-card","sku-picker","calendar","sortable","price","sheet","picker","pin-input","tabs","progress","coupon","audio","avatar-group","button"],H=e=>B.includes(e)?B.indexOf(e):B.length,U=[...m].sort((e,t)=>H(e.id)-H(t.id)),ee=["button","cascader","slider","switch","segmented","carousel"].map(e=>m.find(t=>t.id===e)).filter(Boolean),L=new Map;async function te(e){if(e.length===1&&e[0].id==="icon"){const[o]=await Promise.all([import("./icons/labels.js"),import("./symbols.js")]);x=o.default}const t=[...new Set(e.map(o=>o.module).filter(Boolean))];await Promise.all(t.map(async o=>{L.has(o)||L.set(o,Promise.all([import("./"+o+".js"),import("./examples/"+o+".js")]).then(([,n])=>{for(const i of n.default)Object.assign(m.find(r=>r.id===i.id),i)}).catch(n=>{throw L.delete(o),n})),await L.get(o)}))}const R={button:`for (const id of ['follow', 'like']) {
+</grow-grid>`,"自动模式以 --grow-min 作为每列的目标最小宽度，空间不足时回到单列。","notes-27/029"],["bloom","生长曲面","Bloom","基础","官网的实时主视觉。纤维沿曲面逐段展开，光点随时间流动。",'<grow-bloom speed="0.9"></grow-bloom>',"单独引入 bloom.js。鼠标移动改变观察角度，离开视口或开启减少动态后停绘。可用 paused 和 replay() 控制，长时间展示应提供暂停入口。","motion-guide"]].map(([e,t,o,a,i,r,c,n])=>({id:e,name:t,en:o,group:a,description:i,html:r,note:c,guide:n}));for(const e of h)e.group==="布局"&&(e.group="基础");h.push(...V);const H=["全部","选择","表单","移动","购物","社交","媒体","动效","反馈","导航","数据","基础"].filter(e=>e==="全部"||h.some(t=>t.group===e)),B=["cascader","carousel","product-card","menu","stepper","rating","favorite","select","tab-bar","date-picker","chat-bubble","tilt-card","sku-picker","calendar","sortable","price","sheet","picker","pin-input","tabs","progress","coupon","audio","avatar-group","button"],I=e=>B.includes(e)?B.indexOf(e):B.length,N=[...h].sort((e,t)=>I(e.id)-I(t.id)),ie=["button","cascader","slider","switch","segmented","carousel"].map(e=>h.find(t=>t.id===e)).filter(Boolean),L=new Map,D=new Map;function M(e){const t=D.get(e)||0;return import(e+(t?"?retry="+t:"")).catch(o=>{throw D.set(e,t+1),o})}const se=()=>M("./choices.js");async function J(e){if(e.length===1&&e[0].id==="icon"){const[o]=await Promise.all([import("./icons/labels.js"),import("./symbols.js")]);x=o.default}const t=[...new Set(e.map(o=>o.module).filter(Boolean))];await Promise.all(t.map(async o=>{L.has(o)||L.set(o,Promise.all([M("./"+o+".js"),M("./examples/"+o+".js")]).then(([,a])=>{for(const i of a.default)Object.assign(h.find(r=>r.id===i.id),i)}).catch(a=>{throw L.delete(o),a})),await L.get(o)}))}const P={button:`for (const id of ['follow', 'like']) {
   const btn = document.getElementById(id)
   const mark = btn.querySelector('grow-icon')
   btn.addEventListener('click', () => {
@@ -59,10 +59,10 @@ email.addEventListener('input', () => { email.error = '' })
 email.addEventListener('change', () => {
   email.error = ''
   if (!email.checkValidity()) email.error = '请输入完整的邮箱地址'
-})`,toast:`import { notify } from '${j}'
+})`,toast:`import { notify } from '${T}'
 document.querySelector('#toastDemo').onclick = () => {
   notify('已加入播放列表', { tone: 'success' })
-}`,dialog:`import { notify } from '${j}'
+}`,dialog:`import { notify } from '${T}'
 const modal = document.querySelector('grow-dialog')
 const name = modal.querySelector('grow-input')
 document.querySelector('#openExample').onclick = () => modal.showModal()
@@ -80,49 +80,51 @@ modal.querySelector('#finish').onclick = () => {
   notify('示例歌单「' + value + '」已创建', { tone: 'success' })
 }`,bloom:`const plant = document.querySelector('grow-bloom')
 document.querySelector('#pause').onclick = () => { plant.paused = !plant.paused }
-document.querySelector('#again').onclick = () => plant.replay()`};function V(){return`<grow-stack row gap="0" data-playback>
-    <grow-button data-pause variant="ghost" shape="circle" size="sm" title="暂停动画" aria-label="暂停动画">${u("pause",16)}</grow-button>
-    <grow-button data-again variant="ghost" shape="circle" size="sm" title="重新生长" aria-label="重新生长">${u("replay",16)}</grow-button>
-  </grow-stack>`}function T(e,t=!1){return e.id==="slider"&&!t?`<grow-stack row gap="6" data-audio>${u("volume",19)}<grow-slider aria-label="音量" value="68"></grow-slider><output aria-hidden="true">68</output></grow-stack>`:e.id==="input"&&!t?'<grow-input aria-label="搜索" placeholder="输入关键词…"><grow-icon name="search" slot="prefix" size="17"></grow-icon></grow-input>':e.id==="bloom"?`<section data-scene>${e.html}${V()}</section>`:e.module?"<div data-sample>"+(!t&&e.preview?e.preview:e.html)+"</div>":e.html}function K(e){return`<grow-grid data-exhibits gap="16">${e.map(t=>`
-    <grow-card data-demo="${t.id}" pad="0" data-category="${t.group}">
+document.querySelector('#again').onclick = () => plant.replay()`};function Q(){return`<grow-stack row gap="0" data-playback>
+    <grow-button data-pause variant="ghost" shape="circle" size="sm" title="暂停动画" aria-label="暂停动画">${p("pause",16)}</grow-button>
+    <grow-button data-again variant="ghost" shape="circle" size="sm" title="重新生长" aria-label="重新生长">${p("replay",16)}</grow-button>
+  </grow-stack>`}function E(e,t=!1){return e.id==="slider"&&!t?`<grow-stack row gap="6" data-audio>${p("volume",19)}<grow-slider aria-label="音量" value="68"></grow-slider><output aria-hidden="true">68</output></grow-stack>`:e.id==="input"&&!t?'<grow-input aria-label="搜索" placeholder="输入关键词…"><grow-icon name="search" slot="prefix" size="17"></grow-icon></grow-input>':e.id==="bloom"?`<section data-scene>${e.html}${Q()}</section>`:e.module?"<div data-sample>"+(!t&&e.preview?e.preview:e.html)+"</div>":e.html}function X(e,t){return!t||!e.module?`<grow-stack center data-stage>${E(e)}</grow-stack>`:`<grow-stack center data-stage data-preview="idle" tabindex="-1" role="group" aria-label="${e.name}预览">
+    <grow-button data-load-preview variant="ghost" aria-label="加载${e.name}预览">加载预览</grow-button>
+  </grow-stack>`}function Y(e,t=!1){return`<grow-grid data-exhibits gap="16">${e.map(o=>`
+    <grow-card data-demo="${o.id}" pad="0" data-category="${o.group}">
       <grow-stack row spread>
-        ${k("components/"+t.id,`<strong>${t.name}</strong><span lang="en">${t.en}</span>`)}
-        <grow-button variant="ghost" shape="circle" size="sm" href="#components/${t.id}"
-          title="查看${t.name}示例与代码" aria-label="查看${t.name}示例与代码">${u("code",17,"animated")}</grow-button>
+        ${v("components/"+o.id,`<strong>${o.name}</strong><span lang="en">${o.en}</span>`)}
+        <grow-button variant="ghost" shape="circle" size="sm" href="#components/${o.id}"
+          title="查看${o.name}示例与代码" aria-label="查看${o.name}示例与代码">${p("code",17,"animated")}</grow-button>
       </grow-stack>
-      <grow-stack center data-stage>${T(t)}</grow-stack>
+      ${X(o,t)}
     </grow-card>`).join("")}
-  </grow-grid>`}function oe(){return`<section data-page id="collection">
+  </grow-grid>`}function ce(){return`<section data-page id="collection">
     <grow-stack row wrap spread id="gallery-head">
-      <grow-stack row gap="13"><h1>组件</h1><grow-badge tone="accent" id="count" aria-live="polite">${m.length}</grow-badge></grow-stack>
+      <grow-stack row gap="13"><h1>组件</h1><grow-badge tone="accent" id="count" aria-live="polite">${h.length}</grow-badge></grow-stack>
       <grow-input type="search" id="findControl" placeholder="按名称、用途或标签查找" aria-label="筛选组件">
         <grow-icon name="search" size="17" slot="prefix"></grow-icon>
       </grow-input>
     </grow-stack>
     <grow-stack row gap="3" data-filter-track>
-      <grow-button variant="ghost" size="sm" shape="circle" data-prev-group aria-label="显示前面的分类">${u("back",15)}</grow-button>
+      <grow-button variant="ghost" size="sm" shape="circle" data-prev-group aria-label="显示前面的分类">${p("back",15)}</grow-button>
       <grow-stack row gap="6" data-filters role="group" aria-label="组件分类">
-      ${M.map(e=>`<grow-button data-filter="${e}" variant="ghost" size="sm" aria-pressed="${e==="全部"}">${e}</grow-button>`).join("")}
+      ${H.map(e=>`<grow-button data-filter="${e}" variant="ghost" size="sm" aria-pressed="${e==="全部"}">${e}</grow-button>`).join("")}
       </grow-stack>
-      <grow-button variant="ghost" size="sm" shape="circle" data-next-group aria-label="显示后面的分类">${u("arrow",15)}</grow-button>
+      <grow-button variant="ghost" size="sm" shape="circle" data-next-group aria-label="显示后面的分类">${p("arrow",15)}</grow-button>
     </grow-stack>
-    ${K(U)}
+    ${Y(N,!0)}
     <grow-stack hidden id="emptyGallery" center gap="12">
-      ${u("search",30)}<p role="status">没有匹配的组件</p>
+      ${p("search",30)}<p role="status">没有匹配的组件</p>
       <grow-button variant="secondary" size="sm">清除筛选</grow-button>
     </grow-stack>
     <grow-stack row spread wrap data-collection-end>
-      <span>${O} 个自定义元素 · ${m.length} 组示例</span>
-      ${k("start","查看接入文档 "+u("arrow",15))}
+      <span>${K} 个自定义元素 · ${h.length} 组示例</span>
+      ${v("start","查看接入文档 "+p("arrow",15))}
     </grow-stack>
-    </section>`}function N(e){const t=e.html.replaceAll("./assets/",v("./assets/")),o=e.setup?`
-  ;(`+e.setup.toString().replaceAll("./assets/",v("./assets/"))+`)(document.querySelector('[data-grow-example="`+e.id+`"]'))`:"";return`<div data-grow-example="${e.id}">
+    </section>`}function Z(e){const t=e.html.replaceAll("./assets/",k("./assets/")),o=e.setup?`
+  ;(`+e.setup.toString().replaceAll("./assets/",k("./assets/"))+`)(document.querySelector('[data-grow-example="`+e.id+`"]'))`:"";return`<div data-grow-example="${e.id}">
 ${t}
 </div>
 <script type="module">
-  ${e.imports.map(n=>"import '"+v("./"+n+".js")+"'").join(`
+  ${e.imports.map(a=>"import '"+k("./"+a+".js")+"'").join(`
   `)}${o}
-<\/script>`}function W(e){return e.module?e.module+"/"+e.id:"api"}let x;function J(){const e=customElements.get("grow-icon").names.filter(t=>Object.hasOwn(x,t));return`<section id="symbolLibrary">
+<\/script>`}function R(e){return e.module?e.module+"/"+e.id:"api"}let x;function _(){const e=customElements.get("grow-icon").names.filter(t=>Object.hasOwn(x,t));return`<section id="symbolLibrary">
   <grow-stack row spread wrap gap="10"><h2>兼容图标集</h2>
     <output id="glyphCount" aria-live="polite">${e.length} 枚</output>
   </grow-stack>
@@ -137,11 +139,11 @@ ${t}
       <grow-switch id="glyphTone" checked>双色</grow-switch>
     </grow-stack>
   </grow-stack>
-  <grow-grid data-icons gap="6">${e.map(t=>`<grow-button variant="ghost" data-glyph="${t}" title="${x[t].split(" ")[0]}" aria-label="${t} ${x[t].split(" ")[0]}" aria-pressed="${t==="sprout"}">${u(t,24,"animated duotone")}${t}</grow-button>`).join("")}</grow-grid>
+  <grow-grid data-icons gap="6">${e.map(t=>`<grow-button variant="ghost" data-glyph="${t}" title="${x[t].split(" ")[0]}" aria-label="${t} ${x[t].split(" ")[0]}" aria-pressed="${t==="sprout"}">${p(t,24,"animated duotone")}${t}</grow-button>`).join("")}</grow-grid>
   <p hidden id="emptyGlyph" role="status">没找到图标，换一个关键词试试。</p>
   <grow-code id="glyphCode" language="HTML"></grow-code>
- </section>`}function Q(e){const t=l=>e.querySelector(l),o=t("#glyphFilter");if(!o)return;const n=Array.from(e.querySelectorAll("[data-glyph]")),i=t("#glyphTone"),r=t("#glyphSize");let s="sprout";const a=()=>{const l=I.includes(s)?"icon.js":"symbols.js";t("#glyphCode").code=`<script type="module" src="${v("./"+l)}"><\/script>
-<grow-icon name="${s}" size="${r.value}" animated${i.checked?" duotone":""}></grow-icon>`},d=()=>{for(const l of e.querySelectorAll("[data-glyph] grow-icon"))l.setAttribute("size",r.value),l.toggleAttribute("duotone",i.checked);a()};i.addEventListener("change",d),r.addEventListener("change",d),o.addEventListener("input",()=>{const l=o.value.toLowerCase().trim().split(/\s+/);for(const h of n){const $=h.dataset.glyph;h.hidden=!l.every(S=>($+" "+x[$]).includes(S))}const p=n.filter(h=>!h.hidden);t("#glyphCount").textContent=p.length+" 枚",t("#emptyGlyph").hidden=!!p.length,t("#glyphCode").hidden=!p.length,p.length&&!p.some(h=>h.dataset.glyph===s)&&g(p[0])});const g=l=>{s=l.dataset.glyph,n.forEach(p=>p.setAttribute("aria-pressed",String(p===l))),a()};for(const l of n)l.addEventListener("click",()=>{g(l),l.querySelector("grow-icon").play()});a()}function re(e){if(e.module)return N(e);let t=e.html;e.id==="dialog"&&(t+=`
+ </section>`}function ee(e){const t=s=>e.querySelector(s),o=t("#glyphFilter");if(!o)return;const a=Array.from(e.querySelectorAll("[data-glyph]")),i=t("#glyphTone"),r=t("#glyphSize");let c="sprout";const n=()=>{const s=O.includes(c)?"icon.js":"symbols.js";t("#glyphCode").code=`<script type="module" src="${k("./"+s)}"><\/script>
+<grow-icon name="${c}" size="${r.value}" animated${i.checked?" duotone":""}></grow-icon>`},g=()=>{for(const s of e.querySelectorAll("[data-glyph] grow-icon"))s.setAttribute("size",r.value),s.toggleAttribute("duotone",i.checked);n()};i.addEventListener("change",g),r.addEventListener("change",g),o.addEventListener("input",()=>{const s=o.value.toLowerCase().trim().split(/\s+/);for(const w of a){const $=w.dataset.glyph;w.hidden=!s.every(S=>($+" "+x[$]).includes(S))}const u=a.filter(w=>!w.hidden);t("#glyphCount").textContent=u.length+" 枚",t("#emptyGlyph").hidden=!!u.length,t("#glyphCode").hidden=!u.length,u.length&&!u.some(w=>w.dataset.glyph===c)&&l(u[0])});const l=s=>{c=s.dataset.glyph,a.forEach(u=>u.setAttribute("aria-pressed",String(u===s))),n()};for(const s of a)s.addEventListener("click",()=>{l(s),s.querySelector("grow-icon").play()});n()}function le(e){if(e.module)return Z(e);let t=e.html;e.id==="dialog"&&(t+=`
 <grow-dialog heading="创建歌单">
   <grow-input label="歌单名称" placeholder="夜行电台"
     maxlength="36" hint="最多 36 个字符"></grow-input>
@@ -150,29 +152,29 @@ ${t}
   <grow-button id="finish" slot="footer">创建歌单</grow-button>
 </grow-dialog>`),e.id==="bloom"&&(t+=`
 <grow-button id="pause">暂停或继续</grow-button>
-<grow-button id="again">重新生长</grow-button>`);const o=`<script type="module" src="${j}"><\/script>`+(e.id==="bloom"?`
-<script type="module" src="`+v("./bloom.js")+'"><\/script>':""),n=R[e.id]?`
+<grow-button id="again">重新生长</grow-button>`);const o=`<script type="module" src="${T}"><\/script>`+(e.id==="bloom"?`
+<script type="module" src="`+k("./bloom.js")+'"><\/script>':""),a=P[e.id]?`
 <script type="module">
-${R[e.id]}
+${P[e.id]}
 <\/script>`:"";return o+`
-`+t+n}function ae(e){return`<section data-standalone data-demo="${e.id}" data-full>
-    <h1 data-sr>${C(e.name)} · ${C(e.en)}</h1>
-    <grow-stack center data-stage>${T(e,!0)}</grow-stack>
-  </section>`}function ne(e){return`<section data-detail>
-    ${k("components",`${u("back",15)} 返回组件`,"data-back")}
+`+t+a}function de(e){return`<section data-standalone data-demo="${e.id}" data-full>
+    <h1 data-sr>${j(e.name)} · ${j(e.en)}</h1>
+    <grow-stack center data-stage>${E(e,!0)}</grow-stack>
+  </section>`}function ge(e){return`<section data-detail>
+    ${v("components",`${p("back",15)} 返回组件`,"data-back")}
     <h1>${e.name} <span lang="en">${e.en}</span></h1>
     <p>${e.description}</p>
-    ${e.id==="icon"?k("icons","打开 Grow Icons 图标库 "+u("arrow",16,"animated"),"data-all-icons"):""}
+    ${e.id==="icon"?v("icons","打开 Grow Icons 图标库 "+p("arrow",16,"animated"),"data-all-icons"):""}
     <grow-card data-demo="${e.id}" data-full>
-      <grow-stack center data-stage>${T(e,!0)}</grow-stack>
+      <grow-stack center data-stage>${E(e,!0)}</grow-stack>
     </grow-card>
     <p data-detail-hint>${e.note}</p>
     <grow-stack row wrap spread data-example-head><h2>使用示例</h2>
-    ${k(W(e),"接口手册 "+u("arrow",15))}</grow-stack>
+    ${v(R(e),"接口手册 "+p("arrow",15))}</grow-stack>
     <div data-usage></div>
-    ${e.id==="icon"?J():""}
+    ${e.id==="icon"?_():""}
     <grow-stack row gap="20" wrap data-detail-links>
-      ${k(W(e),"属性、事件与用法 "+u("arrow",16))}
-      ${k(e.guide,"相关设计依据 "+u("arrow",16))}
+      ${v(R(e),"属性、事件与用法 "+p("arrow",16))}
+      ${v(e.guide,"相关设计依据 "+p("arrow",16))}
     </grow-stack>
-  </section>`}function X(e,t){const o=e.querySelector("#findControl");if(!o)return;const n=[...e.querySelectorAll("[data-filter]")],i=[...e.querySelectorAll("[data-demo]")],r=e.querySelector("#emptyGallery"),s=new URLSearchParams(location.hash.split("?")[1]);let a=M.includes(s.get("group"))?s.get("group"):"全部";o.value=s.get("q")||"";function d(c=!1){const b=o.value.toLowerCase().trim().replace(/^grow-/,"").split(/\s+/);let f=0;for(const w of i){const y=m.find(z=>z.id===w.dataset.demo),D=[y.id,y.name,y.en,y.group,y.description,y.keywords].join(" ").toLowerCase();w.hidden=a!=="全部"&&y.group!==a||!b.every(z=>D.includes(z)),w.hidden||f++}e.querySelector("#count").textContent=String(f),r.hidden=!!f;for(const w of n)w.setAttribute("aria-pressed",String(a===w.dataset.filter));if(c){const w=new URLSearchParams;a!=="全部"&&w.set("group",a),o.value.trim()&&w.set("q",o.value),history.replaceState({},"","#components"+(w.size?"?"+w:"")),window.scrollTo({top:0,behavior:"instant"})}}for(const c of n)c.addEventListener("click",()=>{a=c.dataset.filter,d(!0),c.scrollIntoView({block:"nearest",inline:"nearest"})});o.addEventListener("input",()=>d(!0)),r.querySelector("grow-button").addEventListener("click",()=>{a="全部",o.value="",d(!0),o.focus()}),d();const g=e.querySelector("[data-filters]"),l=document.querySelector("header"),p=g.parentElement,h=p.querySelector("[data-prev-group]"),$=p.querySelector("[data-next-group]"),S=()=>{const c=g.scrollWidth-g.clientWidth;p.toggleAttribute("data-overflow",g.scrollWidth>p.clientWidth+2),h.disabled=g.scrollLeft<2,$.disabled=g.scrollLeft>=c-2;const b=l.offsetHeight+p.offsetHeight;e.querySelector("#collection").style.setProperty("--grow-safe-top",b+"px")},G=c=>g.scrollBy({left:c*g.clientWidth*.74,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});h.onclick=()=>G(-1),$.onclick=()=>G(1);const q=new ResizeObserver(()=>requestAnimationFrame(()=>{t.aborted||S()}));q.observe(p),q.observe(l),q.observe(g),t.addEventListener("abort",()=>q.disconnect(),{once:!0}),g.addEventListener("scroll",S,{passive:!0,signal:t}),S();const E=n.find(c=>c.dataset.filter===a);E&&E.offsetLeft>g.clientWidth&&(g.scrollLeft=E.offsetLeft-g.clientWidth/2);const A=history.state?.catalog;if(A){const c=i.find(b=>b.dataset.demo===A.id&&!b.hidden);c&&(window.scrollBy(0,c.getBoundingClientRect().top-A.top),c.querySelector("grow-button").focus({preventScroll:!0}))}e.addEventListener("click",c=>{const f=c.target.closest('grow-button[href^="#components/"]')?.closest("[data-demo]");if(!f||c.metaKey||c.ctrlKey)return;const w={id:f.dataset.demo,top:f.getBoundingClientRect().top};history.replaceState({catalog:w},"",location.href)},{signal:t})}function se(e,t){for(const i of e.querySelectorAll("[data-sample]")){const r=i.closest("[data-demo]"),s=m.find(d=>d.id===r.dataset.demo);if(!s?.setup||s.preview&&!r.hasAttribute("data-full"))continue;const a=s.setup(i);typeof a=="function"&&t?.addEventListener("abort",a,{once:!0})}X(e,t);const o=e.querySelector("[data-audio] grow-slider");o?.addEventListener("input",()=>o.nextElementSibling.textContent=o.value);const n=e.querySelector("grow-input[type=email]");n?.addEventListener("change",()=>{n.error="",n.checkValidity()||(n.error="请输入完整的邮箱地址")}),n?.addEventListener("input",()=>{n.error=""});for(const i of["follow","like"]){const r=e.querySelector("#"+i);if(!r)continue;const s=i==="like";r.setAttribute("aria-pressed","false"),r.addEventListener("click",()=>{const a=r.getAttribute("aria-pressed")!=="true";r.setAttribute("aria-pressed",String(a));const d=r.querySelector("grow-icon");s?d.toggleAttribute("filled",a):d.name=a?"check":"plus",r.lastChild.data=s?a?"已收藏":"收藏":a?"已关注":"关注",a&&d.play()})}e.querySelector("#openExample")?.addEventListener("click",()=>document.querySelector("#example").showModal()),e.querySelector("#toastDemo")?.addEventListener("click",()=>P("已加入播放列表",{tone:"success"})),Q(e);for(const i of e.querySelectorAll("[data-scene]")){const r=i.querySelector("grow-bloom"),s=i.querySelector("[data-pause]"),a=()=>{const d=r.paused?"继续动画":"暂停动画";s.title=d,s.setAttribute("aria-label",d),s.querySelector("grow-icon").name=r.paused?"play":"pause"};s.addEventListener("click",()=>{r.paused=!r.paused,a()}),i.querySelector("[data-again]").addEventListener("click",()=>{r.replay(),a()})}}export{se as bindDemos,K as cards,oe as catalog,M as categories,_ as code,V as controls,N as copySample,ne as detail,m as entries,C as esc,ee as featured,te as hydrate,u as icon,k as link,U as ordered,re as sampleHTML,W as sourceLink,ae as standaloneView};
+  </section>`}function te(e,t){const o=e.querySelector("#findControl");if(!o)return;const a=[...e.querySelectorAll("[data-filter]")],i=[...e.querySelectorAll("[data-demo]")],r=e.querySelector("#emptyGallery"),c=new URLSearchParams(location.hash.split("?")[1]);let n=H.includes(c.get("group"))?c.get("group"):"全部";o.value=c.get("q")||"";function g(d=!1){const b=o.value.toLowerCase().trim().replace(/^grow-/,"").split(/\s+/);let f=0;for(const m of i){const y=h.find(z=>z.id===m.dataset.demo),F=[y.id,y.name,y.en,y.group,y.description,y.keywords].join(" ").toLowerCase();m.hidden=n!=="全部"&&y.group!==n||!b.every(z=>F.includes(z)),m.hidden||f++}e.querySelector("#count").textContent=String(f),r.hidden=!!f;for(const m of a)m.setAttribute("aria-pressed",String(n===m.dataset.filter));if(d){const m=new URLSearchParams;n!=="全部"&&m.set("group",n),o.value.trim()&&m.set("q",o.value),history.replaceState({},"","#components"+(m.size?"?"+m:"")),window.scrollTo({top:0,behavior:"instant"})}}for(const d of a)d.addEventListener("click",()=>{n=d.dataset.filter,g(!0),d.scrollIntoView({block:"nearest",inline:"nearest"})});o.addEventListener("input",()=>g(!0)),o.addEventListener("keydown",d=>{if(d.isComposing||d.key!=="Enter")return;const b=i.filter(f=>!f.hidden);b.length===1&&(d.preventDefault(),b[0].querySelector("grow-button[variant=link]").click())}),r.querySelector("grow-button").addEventListener("click",()=>{n="全部",o.value="",g(!0),o.focus()}),g();const l=e.querySelector("[data-filters]"),s=document.querySelector("header"),u=l.parentElement,w=u.querySelector("[data-prev-group]"),$=u.querySelector("[data-next-group]"),S=()=>{const d=l.scrollWidth-l.clientWidth;u.toggleAttribute("data-overflow",l.scrollWidth>u.clientWidth+2),w.disabled=l.scrollLeft<2,$.disabled=l.scrollLeft>=d-2;const b=s.offsetHeight+u.offsetHeight;e.querySelector("#collection").style.setProperty("--grow-safe-top",b+"px")},G=d=>l.scrollBy({left:d*l.clientWidth*.74,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});w.onclick=()=>G(-1),$.onclick=()=>G(1);const q=new ResizeObserver(()=>requestAnimationFrame(()=>{t.aborted||S()}));q.observe(u),q.observe(s),q.observe(l),t.addEventListener("abort",()=>q.disconnect(),{once:!0}),l.addEventListener("scroll",S,{passive:!0,signal:t}),S();const A=a.find(d=>d.dataset.filter===n);A&&A.offsetLeft>l.clientWidth&&(l.scrollLeft=A.offsetLeft-l.clientWidth/2);const C=history.state?.catalog;if(C){const d=i.find(b=>b.dataset.demo===C.id&&!b.hidden);d&&(window.scrollBy(0,d.getBoundingClientRect().top-C.top),d.querySelector("grow-button").focus({preventScroll:!0}))}e.addEventListener("click",d=>{const f=d.target.closest('grow-button[href^="#components/"]')?.closest("[data-demo]");if(!f||d.metaKey||d.ctrlKey)return;const m={id:f.dataset.demo,top:f.getBoundingClientRect().top};history.replaceState({catalog:m},"",location.href)},{signal:t})}function W(e,t){const o=e.closest("[data-demo]"),a=h.find(r=>r.id===o.dataset.demo);if(!a?.setup||a.preview&&!o.hasAttribute("data-full"))return;const i=a.setup(e);typeof i=="function"&&t?.addEventListener("abort",i,{once:!0})}function oe(e,t){const o=new Set,a=new IntersectionObserver(r=>{for(const{target:c,isIntersecting:n}of r)n?(o.add(c),i(c)):o.delete(c)},{rootMargin:"56px 0px"});async function i(r,c=!1){const n=r?.dataset.preview;if(t.aborted||!(n==="idle"||c&&n==="error"))return;const g=r.closest("[data-demo]");if(g.hidden)return;const l=h.find(w=>w.id===g.dataset.demo),s=r.querySelector("[data-load-preview]"),u=()=>{r.dataset.preview="idle",s.textContent="加载预览",s.setAttribute("aria-label","加载"+l.name+"预览")};r.dataset.preview="loading",r.setAttribute("aria-busy","true"),s.textContent="正在加载预览…",s.setAttribute("aria-label","正在加载"+l.name+"预览");try{if(await J([l]),t.aborted||!r.isConnected)return;if(g.hidden||!o.has(r)&&!g.matches(":focus-within"))return u();const w=s.matches(":focus-within");r.innerHTML=E(l),W(r.firstElementChild,t),r.dataset.preview="ready",a.unobserve(r),o.delete(r),w&&(r.removeAttribute("aria-busy"),r.querySelector("grow-"+l.id)?.focus({preventScroll:!0}),r.matches(":focus-within")||r.focus({preventScroll:!0}))}catch{if(t.aborted||!r.isConnected)return;if(g.hidden)return u();r.dataset.preview="error",s.textContent="加载失败，重试",s.setAttribute("aria-label",l.name+"预览加载失败，重试"),s.isConnected||r.replaceChildren(s)}finally{r.removeAttribute("aria-busy")}}for(const r of e.querySelectorAll('[data-preview="idle"]'))a.observe(r);e.addEventListener("focusin",r=>{i(r.target.closest("[data-demo]")?.querySelector("[data-preview]"))},{signal:t}),e.addEventListener("click",r=>{const c=r.target.closest("[data-load-preview]");c&&i(c.closest("[data-preview]"),!0)},{signal:t}),t.addEventListener("abort",()=>a.disconnect(),{once:!0})}function ue(e,t){for(const i of e.querySelectorAll("[data-sample]"))W(i,t);te(e,t),e.querySelector("#collection")&&oe(e,t);const o=e.querySelector("[data-audio] grow-slider");o?.addEventListener("input",()=>o.nextElementSibling.textContent=o.value);const a=e.querySelector("grow-input[type=email]");a?.addEventListener("change",()=>{a.error="",a.checkValidity()||(a.error="请输入完整的邮箱地址")}),a?.addEventListener("input",()=>{a.error=""});for(const i of["follow","like"]){const r=e.querySelector("#"+i);if(!r)continue;const c=i==="like";r.setAttribute("aria-pressed","false"),r.addEventListener("click",()=>{const n=r.getAttribute("aria-pressed")!=="true";r.setAttribute("aria-pressed",String(n));const g=r.querySelector("grow-icon");c?g.toggleAttribute("filled",n):g.name=n?"check":"plus",r.lastChild.data=c?n?"已收藏":"收藏":n?"已关注":"关注",n&&g.play()})}e.querySelector("#openExample")?.addEventListener("click",()=>document.querySelector("#example").showModal()),e.querySelector("#toastDemo")?.addEventListener("click",()=>U("已加入播放列表",{tone:"success"})),ee(e);for(const i of e.querySelectorAll("[data-scene]")){const r=i.querySelector("grow-bloom"),c=i.querySelector("[data-pause]"),n=()=>{const g=r.paused?"继续动画":"暂停动画";c.title=g,c.setAttribute("aria-label",g),c.querySelector("grow-icon").name=r.paused?"play":"pause"};c.addEventListener("click",()=>{r.paused=!r.paused,n()}),i.querySelector("[data-again]").addEventListener("click",()=>{r.replay(),n()})}}export{ue as bindDemos,Y as cards,ce as catalog,H as categories,ne as code,Q as controls,Z as copySample,ge as detail,h as entries,j as esc,ie as featured,J as hydrate,p as icon,v as link,se as loadChoices,N as ordered,le as sampleHTML,R as sourceLink,de as standaloneView};

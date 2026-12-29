@@ -1,39 +1,9 @@
+import type { DetailElement as EffectElement } from './events.js'
+
 export type GrowMaterial = 'prism' | 'rainbow' | 'pearl' | 'sparkle' | 'chrome' | 'etched'
 export type GrowLoaderState = 'thinking' | 'working' | 'waiting' | 'done' | 'error'
 export type GrowSortChange = { from: number; to: number; item: Element }
 
-declare class EffectElement<E> extends HTMLElement {
-  addEventListener<K extends keyof E & string>(
-    type: K,
-    listener: (this: this, event: CustomEvent<E[K]>) => void,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  addEventListener<K extends keyof HTMLElementEventMap>(
-    type: K,
-    listener: (this: this, event: HTMLElementEventMap[K]) => void,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  addEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions
-  ): void
-  removeEventListener<K extends keyof E & string>(
-    type: K,
-    listener: (this: this, event: CustomEvent<E[K]>) => void,
-    options?: boolean | EventListenerOptions
-  ): void
-  removeEventListener<K extends keyof HTMLElementEventMap>(
-    type: K,
-    listener: (this: this, event: HTMLElementEventMap[K]) => void,
-    options?: boolean | EventListenerOptions
-  ): void
-  removeEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions
-  ): void
-}
 export declare class GrowTiltCard extends EffectElement<{ change: { flipped: boolean } }> {
   label: string
   material: GrowMaterial

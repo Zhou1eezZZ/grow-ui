@@ -1,5 +1,5 @@
 <h1>七种示例怎么选</h1>
-<p>打开<a href="#components/date-picker">日期选择器</a>，在「使用示例」下切换技术栈。首次默认显示 React。桌面上可直接点选，窄屏用下拉选择。复制和下载对应当前显示的代码，切换不会重置上方演示。网址保留 <code>?lang=vue</code> 这样的参数，可直接分享所选版本。在当前标签页继续浏览其他组件时沿用上次选择。</p>
+<p>打开<a href="#components/date-picker">日期选择器</a>，在「使用示例」下切换技术栈。首次默认显示 React。React 页签内可切换 JSX 和严格类型的 TSX，复制和下载会跟着切换。桌面上可直接点选，窄屏用下拉选择。复制和下载对应当前显示的代码，切换不会重置上方演示。网址保留 <code>?lang=vue</code> 这样的参数，可直接分享所选版本。在当前标签页继续浏览其他组件时沿用上次选择。</p>
 <h2 id="s1">选择接入方式</h2>
 <div data-table tabindex="0"><table>
 <thead>
@@ -13,6 +13,11 @@
 <td><a href="#components/cascader?lang=react">React</a></td>
 <td><code>.jsx</code></td>
 <td>React DOM 19 客户端组件。<code>import</code> 先注册标签，再传数组和对象</td>
+</tr>
+<tr>
+<td><a href="#components/cascader?lang=tsx">React TSX</a></td>
+<td><code>.tsx</code></td>
+<td>需要 React 19 和 <code>@types/react</code>，示例通过类型入口自动包含标签声明</td>
 </tr>
 <tr>
 <td><a href="#components/cascader?lang=vue">Vue</a></td>
@@ -45,7 +50,7 @@
 <td>Android 的 <code>WebView</code> 子类。将文件加入应用包，按顶部说明声明联网权限</td>
 </tr>
 </tbody></table></div>
-<p><strong>前端工程</strong>　先按<a href="#start">快速开始</a>安装归档，示例中用 <code>grow-ui/choices</code> 等包路径导入对应模块。业务项目已有的 React、Vue、Angular 和 Svelte 都在宿主中运行。组件运行时不依赖这些框架。框架示例以浏览器端渲染为前提，SSR 项目在客户端导入和挂载。</p>
+<p><strong>前端工程</strong>　先按<a href="#start">快速开始</a>安装归档，示例中用 <code>grow-ui/choices</code> 等包路径导入对应模块。业务项目已有的 React、Vue、Angular 和 Svelte 都在宿主中运行。组件运行时不依赖这些框架。框架示例以浏览器交互为主。SSR 项目可在服务器导入 ESM，客户端注册后接管交互。</p>
 <p><strong>iOS 和 Android</strong>　两个示例把可编辑的 HTML 与事件处理代码放进本地源文件，联网加载 grow-ui 模块。可以用当前应用的服务地址替换示例地址。代码展示真实 Web 组件，手势和主题仍由 Web 层处理。需要纯原生系统控件时，可参考<a href="#platforms">原生设计参数与 SwiftUI 开关</a>。原生权限、文件选取、下载、系统分享、全屏和 WebView 与业务层之间的消息桥按宿主实际需要实现。</p>
 <p>平台接口可对照 <a href="https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements" target="_blank" rel="noopener noreferrer">React 自定义元素支持</a>、<a href="https://cn.vuejs.org/guide/extras/web-components.html" target="_blank" rel="noopener noreferrer">Vue 自定义元素接入</a>、<a href="https://svelte.dev/docs/svelte/lifecycle-hooks" target="_blank" rel="noopener noreferrer">Svelte 生命周期</a>、<a href="https://angular.dev/api/core/CUSTOM_ELEMENTS_SCHEMA" target="_blank" rel="noopener noreferrer">Angular 自定义元素声明</a>、<a href="https://developer.apple.com/documentation/webkit/wkwebview/loadhtmlstring%28_%3Abaseurl%3A%29" target="_blank" rel="noopener noreferrer">Apple 加载 HTML</a> 和 <a href="https://developer.android.com/develop/ui/views/layout/webapps/load-local-content" target="_blank" rel="noopener noreferrer">Android 加载 HTML</a>。</p>
 <h2 id="s2">独立预览地址</h2>

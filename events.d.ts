@@ -1,13 +1,13 @@
 // Local overloads preserve HTMLElement's native event types and narrow only
 // events issued by that specific component. No global event map is modified.
-type DetailListener<T, Target> = (
-  this: Target,
-  event: CustomEvent<T> & { readonly currentTarget: Target }
-) => void
-export declare abstract class DetailElement<Events> extends HTMLElement {
+declare const eventMap: unique symbol
+export type EventsOf<T> = T extends { readonly [eventMap]: infer E } ? E : {}
+type TypedListener<T, Target> = (this: Target, event: T & { readonly currentTarget: Target }) => void
+export declare abstract class EventElement<Events> extends HTMLElement {
+  readonly [eventMap]: Events
   addEventListener<K extends keyof Events & string>(
     type: K,
-    listener: DetailListener<Events[K], this>,
+    listener: TypedListener<Events[K], this>,
     options?: boolean | AddEventListenerOptions
   ): void
   addEventListener<K extends keyof HTMLElementEventMap>(
@@ -22,7 +22,7 @@ export declare abstract class DetailElement<Events> extends HTMLElement {
   ): void
   removeEventListener<K extends keyof Events & string>(
     type: K,
-    listener: DetailListener<Events[K], this>,
+    listener: TypedListener<Events[K], this>,
     options?: boolean | EventListenerOptions
   ): void
   removeEventListener<K extends keyof HTMLElementEventMap>(
@@ -36,3 +36,7 @@ export declare abstract class DetailElement<Events> extends HTMLElement {
     options?: boolean | EventListenerOptions
   ): void
 }
+
+export declare abstract class DetailElement<Details> extends EventElement<{
+  [K in keyof Details]: CustomEvent<Details[K]>
+}> {}
