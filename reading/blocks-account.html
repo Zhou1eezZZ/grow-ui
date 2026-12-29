@@ -1,0 +1,195 @@
+<h1>账户与社区模板</h1>
+<p>五个模板都可以直接在页面中体验，或下载为独立 HTML。默认使用内存中的示例数据，不发送短信、不创建登录会话、不扣款，也不把评论发给其他人。刷新页面会丢弃本次修改。体验时请使用示例号码和虚构内容。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>模板</th>
+<th>交互</th>
+<th>额外组件模块</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#blocks/login">手机号登录</a></td>
+<td>获取、输入、重发验证码和更换号码</td>
+<td><code>forms</code>、<code>commerce</code>、<code>feedback</code></td>
+</tr>
+<tr>
+<td><a href="#blocks/member">订阅会员</a></td>
+<td>会员权益、计费周期、确认开通和取消续订</td>
+<td><code>commerce</code>、<code>feedback</code></td>
+</tr>
+<tr>
+<td><a href="#blocks/profile">个人资料与偏好</a></td>
+<td>头像、简介、提醒和主页可见范围</td>
+<td><code>social</code>、<code>forms</code>、<code>feedback</code></td>
+</tr>
+<tr>
+<td><a href="#blocks/comments">评论与回复</a></td>
+<td>回复、点赞、撤回和发送失败重试</td>
+<td><code>social</code>、<code>forms</code></td>
+</tr>
+<tr>
+<td><a href="#blocks/publish">图片发布</a></td>
+<td>多图预览、队列管理、上传重试和取消发布</td>
+<td><code>forms</code>、<code>social</code>、<code>flows</code>、<code>feedback</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="s1">挂载与卸载</h2>
+<p>从仓库的 <code>site/blocks/</code> 目录取出对应的 JS 和 CSS。下面以个人资料为例，将模板放在 <code>blocks/</code>，将构建后的组件模块放在页面旁边。头像使用页面相对路径 <code>./assets/aurora.webp</code>、<code>./assets/tide.webp</code> 和 <code>./assets/dune.webp</code>，可替换成自己的图片。</p>
+<pre><code class="language-html">&lt;link rel=&quot;stylesheet&quot; href=&quot;./blocks/profile.css&quot; /&gt;
+&lt;section data-block=&quot;profile&quot;&gt;&lt;/section&gt;
+
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;./grow-ui.js&#39;
+  import template from &#39;./blocks/profile.js&#39;
+
+  await Promise.all(template.imports.map((name) =&gt; import(&#39;./&#39; + name + &#39;.js&#39;)))
+  const host = document.querySelector(&#39;[data-block=&quot;profile&quot;]&#39;)
+  const controller = new AbortController()
+  host.innerHTML = template.html()
+  const disconnect = template.mount(host, controller.signal)
+&lt;/script&gt;
+</code></pre>
+<p>每个实例使用独立的宿主元素和 <code>AbortController</code>。卸载时调用 <code>controller.abort()</code> 或返回的 <code>disconnect()</code>，再移除节点。清理会停止当前等待、关闭相关弹窗并忽略迟到的回调结果。已经开始的外部操作是否能取消，取决于接入的业务服务。</p>
+<p>第三个参数 <code>options</code> 用于提供数据和回调。所有业务回调都接收两个参数，第一项为下表中的数据，第二项为 <code>{ signal }</code>。可直接返回结果，也可返回 Promise。下面的适配器只验证参数，适合本地调试。</p>
+<pre><code class="language-js">const options = {
+  profile: { name: &#39;闻溪&#39;, avatar: &#39;dune&#39;, audience: &#39;followers&#39; },
+  async saveProfile(draft, { signal }) {
+    signal.throwIfAborted()
+    return draft.name.length &gt; 0
+  }
+}
+template.mount(host, controller.signal, options)
+</code></pre>
+<p>在上一个示例中用这次挂载替换原挂载，避免给同一份 DOM 重复绑定事件。接入后由应用决定如何保存结果、更新会话以及在下次打开时恢复数据。</p>
+<h2 id="s2">手机号登录</h2>
+<p>点「填入示例号码」后获取验证码。首次演示码为 246810。等 30 秒倒计时结束后可重新获取，上一组验证码随即失效。输入六位数字后按回车或点「登录」。校验失败后可直接改写。更换号码会清空输入、倒计时和本次验证状态。</p>
+<p>接入业务时必须同时提供两个回调。只提供一个时按钮停用，避免混用真实与演示流程。使用回调后，页面不再展示示例号码按钮和演示码。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>回调</th>
+<th>第一项参数</th>
+<th>成功结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sendCode</code></td>
+<td><code>{ phone }</code>，去掉空格、连字符和可选的 +86 前缀</td>
+<td><code>{ challengeId, retryAfter }</code>，其中 <code>challengeId</code> 为非空字符串，<code>retryAfter</code> 是可选重发间隔秒数，默认 30</td>
+</tr>
+<tr>
+<td><code>verifyCode</code></td>
+<td><code>{ phone, challengeId, code }</code>，验证码以字符串传入</td>
+<td>仅 <code>true</code> 表示通过，其他值提示输入有误。抛出错误时提示重试</td>
+</tr>
+</tbody></table></div>
+<p>模板只做大陆 11 位手机号和六位数字的输入检查。验证码生成、有效期、重发限制、身份判断和会话管理需要应用自己的服务支持。不要在日志或下载文件中记录手机号和验证码。</p>
+<h2 id="s3">订阅会员</h2>
+<p>「Plus 会员」和「Pro 会员」切换云端空间、高清导出和协作席位。月付与年付使用同一币种的不同周期总价。年付优惠按 12 个月的月付合计减去年价计算。点开通后仍需在弹窗里确认。确认取消续订后，本期权益保留到界面标示的日期。</p>
+<p>业务接入同样需要成对提供回调。失败时弹窗保持打开，原方案不变。按 Esc 或选择返回会停止等待。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>回调</th>
+<th>第一项参数</th>
+<th>成功结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>subscribe</code></td>
+<td><code>{ tier, cycle, amount, currency }</code>，等级为 <code>plus</code> 或 <code>pro</code>，周期为 <code>month</code> 或 <code>year</code>，金额单位为元</td>
+<td><code>{ id, renewAt }</code>，其中 <code>id</code> 为非空字符串，<code>renewAt</code> 是下次续订的毫秒时间戳</td>
+</tr>
+<tr>
+<td><code>cancelSubscription</code></td>
+<td><code>{ id }</code>，沿用开通时返回的订阅标识</td>
+<td><code>true</code>，取消未来的自动续订</td>
+</tr>
+</tbody></table></div>
+<p>未提供 <code>renewAt</code> 时，示例按本地日历推算下一期，目标月份没有对应日期时取月末。实际价格、有效期、续订状态和退款规则应使用业务服务核定的数据。</p>
+<h2 id="s4">个人资料与偏好</h2>
+<p>用 <code>options.profile</code> 预填任意字段。编辑时顶部头像、昵称和可见范围实时预览。「还原」恢复最近一次保存成功的内容。保存失败时保留草稿。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code>、<code>bio</code></td>
+<td>昵称与个人简介。昵称不能为空，长度上限分别为 24 和 72 个字符</td>
+</tr>
+<tr>
+<td><code>avatar</code></td>
+<td><code>initials</code> 使用昵称，其余可选 <code>aurora</code>、<code>tide</code>、<code>dune</code></td>
+</tr>
+<tr>
+<td><code>replies</code>、<code>digest</code></td>
+<td>是否启用评论与回复提醒、每周精选</td>
+</tr>
+<tr>
+<td><code>audience</code></td>
+<td><code>public</code> 所有人、<code>followers</code> 关注者、<code>private</code> 仅自己</td>
+</tr>
+<tr>
+<td><code>online</code></td>
+<td>是否显示在线状态。选择仅自己时强制关闭并停用开关</td>
+</tr>
+</tbody></table></div>
+<p><code>saveProfile(draft, { signal })</code> 收到包含上述字段的只读快照，返回 <code>true</code> 才更新已保存版本。只改变可见范围又切回时，恢复原来的在线状态偏好。若已保存「仅自己」，再次公开时需要重新开启在线状态。</p>
+<h2 id="s5">评论与回复</h2>
+<p>点击回复后，编辑框保留原来的主评论草稿。按 Esc 或点击取消回复可以切回。普通回车换行，按 Ctrl 或 Command 加回车发布。回复一条已有回复时，界面会注明回复对象并保持在原讨论下。</p>
+<p>打开「下次发送失败」后发布一条评论，失败的正文留在原处，点击重试沿用同一个 <code>clientId</code>，也可移除。计数只包含已发送、未撤回的评论。撤回本人评论需确认，已存在的回复继续保留。</p>
+<p><code>options.author</code> 指定当前显示名。<code>options.comments</code> 可传入初始数组，空数组表示暂无评论。每项包含 <code>id</code>、<code>author</code>、<code>text</code>，可选 <code>time</code>、<code>likes</code>、<code>liked</code>、<code>mine</code> 和一层 <code>replies</code> 数组。用户填写的正文按纯文本展示。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>回调</th>
+<th>第一项参数</th>
+<th>成功与失败</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>publish</code></td>
+<td><code>{ clientId, parentId, replyTo, text }</code>。顶层评论的后两个标识为 <code>null</code>，回复时分别表示原讨论和直接回复对象</td>
+<td>返回 <code>{ id }</code>，其中 <code>id</code> 为非空字符串。失败后可原地重试</td>
+</tr>
+<tr>
+<td><code>toggleLike</code></td>
+<td><code>{ id, checked }</code>，表示该条评论的新点赞状态</td>
+<td>返回 <code>true</code> 保留新状态，否则恢复原计数和状态</td>
+</tr>
+<tr>
+<td><code>retract</code></td>
+<td><code>{ id }</code>，表示要撤回的本人评论</td>
+<td>返回 <code>true</code> 后移除正文，失败则保留原文</td>
+</tr>
+</tbody></table></div>
+<p>三个回调可独立替换。提供 <code>publish</code> 时不展示模拟失败开关。客户端标识仅用于同一挂载期间关联回复与重试。跨设备同步、持久化和修改权限由接入方处理。</p>
+<h2 id="s6">图片发布</h2>
+<p>选择最多 6 张 JPG、PNG 或 WebP 图片，每张上限 8 MB。也可以点「填入示例」，加载三张随站提供的风景图。已有正文不会被替换。点击缩略图查看大图，点击关闭图标移除对应图片。</p>
+<ul>
+<li><a href="#flows">文件上传队列</a>同时处理两张图片。每张图片先在本地解码，再交给上传函数。「下张上传失败」只影响本地模拟中的下一项。失败或取消的文件保留在列表里，点击重试或移除后可继续。</li>
+<li>正文非空且所有图片已就绪后，可以点「发布」，也可以按 Ctrl 或 Command 加回车。提交过程中点击「取消发布」会保留已完成的队列和草稿。只有当前提交返回成功才会进入结果页。</li>
+<li>缩略图和大图共用同一个临时 URL。移除图片、清空队列时立即释放对应 URL。成功后清空上传队列，结果页保留图片预览。点「再写一篇」或卸载模板时释放剩余 URL。</li>
+</ul>
+<p>业务接入需成对提供 <code>upload</code> 和 <code>publish</code>。传入后，选择或拖入的图片将自动交给你提供的上传函数。应由应用提前告知用户上传行为，并决定上传的服务地址和授权方式。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>回调</th>
+<th>接口约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>upload(file, { id, signal, progress })</code></td>
+<td>收到浏览器的 <code>File</code>。调用 <code>progress(0.5)</code> 报告完成一半。成功时返回非空回执，如 <code>{ id: &#39;image-1&#39; }</code>，失败时抛出错误</td>
+</tr>
+<tr>
+<td><code>publish({ text, images }, { signal })</code></td>
+<td><code>text</code> 为去除首尾空格后的正文。<code>images</code> 是按选择顺序排列的上传回执。返回 <code>true</code> 表示成功，其他结果保留当前草稿</td>
+</tr>
+</tbody></table></div>
+<p>文件只交给上传函数，发布函数使用上传回执。不要将访问凭据或本地文件内容放入回执。取消发布会中止本次提交，已上传资源的清理由业务方决定。</p>

@@ -1,0 +1,91 @@
+<h1>Grow Blocks 应用模板</h1>
+<p>在<a href="#blocks">模板目录</a>里选一段你需要的流程。每个模板都有可操作的预览、可复制的 HTML 和可以单独修改的源文件。打开「手机宽度」可把内容限制在 390 个 CSS 像素以内，用键盘、鼠标或手指操作。模拟窄屏无法覆盖真机键盘与安全区。</p>
+<h2 id="s1">选一个起点</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>模板</th>
+<th>先试这个操作</th>
+<th>业务接入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#blocks/assistant">AI 对话</a></td>
+<td>中途停止回复，再重新生成</td>
+<td><a href="#blocks-dialogue">流式回复和历史记录</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/booking">预约日程</a></td>
+<td>改日期与人数，处理库存冲突</td>
+<td><a href="#blocks-dialogue">可用性、预约和取消</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/login">手机号登录</a></td>
+<td>输入示例号码，重发验证码</td>
+<td><a href="#blocks-account">发送和校验</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/cart">搜索购物车</a></td>
+<td>勾选、改数量、移除与撤销</td>
+<td>见本页「核对购物车」</td>
+</tr>
+<tr>
+<td><a href="#blocks/checkout">订单确认</a></td>
+<td>试一次失效优惠，重新核对价格</td>
+<td><a href="#checkout">库存、地址与订单提交</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/member">订阅会员</a></td>
+<td>比较两档订阅权益并取消续订</td>
+<td><a href="#blocks-account">订阅状态</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/publish">图片发布</a></td>
+<td>预览照片、移除或重试某个文件</td>
+<td><a href="#blocks-account">上传和发布</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/comments">评论与回复</a></td>
+<td>回复、点赞、失败重试或撤回</td>
+<td><a href="#blocks-account">评论和回应</a></td>
+</tr>
+<tr>
+<td><a href="#blocks/profile">个人资料与偏好</a></td>
+<td>试试更换头像和可见范围</td>
+<td><a href="#blocks-account">保存偏好</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="s2">三种取用方式</h2>
+<ul>
+<li><strong>下载离线 HTML</strong>。在电脑浏览器直接打开文件。需要的 Web Components、样式、原始交互函数与示例图片已经内嵌。下载件由构建程序从源文件生成，不会复制预览中的文字、本地文件、模拟回复或请求结果。浏览器仍可能限制本地文件使用剪贴板等能力。</li>
+<li><strong>完整代码</strong>。从右上角复制，保存成 UTF-8 的 HTML 文件。这个版本保留可读的处理函数，引用官网上最新的模块与图片，运行时要联网。自托管时将相关地址换成项目内的同版文件。</li>
+<li><strong>项目接入</strong>。从 <a href="https://github.com/Zhou1eezZZ/grow-ui/tree/main/site/blocks" target="_blank" rel="noopener noreferrer">site/blocks</a> 取选定模板的 <code>.js</code> 和 <code>.css</code>，按面板列出的入口注册组件。使用相对图片路径的模板还需把示例图放到文档相对的 <code>./assets/</code>，或换成业务素材。订单模板复用 <code>site/checkout.js</code> 和 <code>site/checkout.css</code>，需要一同带上。构建产物 <code>public/blocks/checkout.css</code> 已包含两份样式。</li>
+</ul>
+<p>模板没有额外依赖。登录、下单、会员、发布、回复和预约都在本地模拟。体验时使用虚构信息。接入真实服务后，在服务端验证身份、权限、金额与可售库存，检查响应是否仍属于当前操作。不要在客户端写入服务密钥。关闭或卸载模板时调用 <code>lifetime.abort()</code>，中止尚未结束的请求、定时器或迭代器。</p>
+<h2 id="s3">核对购物车</h2>
+<p>购物车按作品名、图片代号或画幅筛选。选中和取消选中只改变当前搜索结果，合计始终覆盖全部已勾选作品。把购物车清空后可以逐件撤销或一次放回。数量不能超过每件作品的库存，清单预览不提交订单。</p>
+<p>将 <code>cart.js</code> 和 <code>cart.css</code> 放在入口旁的 <code>blocks/</code> 目录，准备示例图片或替换路径。下面的回调在核对清单时收到本次选择的只读副本，包含 <code>id</code>、<code>title</code>、<code>price</code> 和 <code>quantity</code>。演示价格为整数元。</p>
+<pre><code class="language-html">&lt;link rel=&quot;stylesheet&quot; href=&quot;./blocks/cart.css&quot; /&gt;
+&lt;section data-block=&quot;cart&quot;&gt;&lt;/section&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import &#39;grow-ui&#39;
+  import &#39;grow-ui/forms&#39;
+  import &#39;grow-ui/commerce&#39;
+  import &#39;grow-ui/social&#39;
+  import template from &#39;./blocks/cart.js&#39;
+  const root = document.querySelector(&#39;[data-block=&quot;cart&quot;]&#39;)
+  const lifetime = new AbortController()
+  root.innerHTML = template.html()
+  template.mount(root, lifetime.signal, {
+    onReview(lines) {
+      console.log(lines.map(({ id, quantity }) =&gt; ({ id, quantity })))
+    }
+  })
+  window.addEventListener(&#39;pagehide&#39;, (e) =&gt; {
+    if (!e.persisted) lifetime.abort()
+  })
+&lt;/script&gt;
+</code></pre>
+<h2 id="s4">维护与验证</h2>
+<p>每个模板导出 <code>id</code>、标题、摘要、分类、依赖入口、<code>html()</code> 和 <code>mount(root, signal, options)</code>。调用 <code>html()</code> 得到原始模板。动态业务内容用 <code>textContent</code> 和组件属性写入。为保持离线文件独立，挂载函数只使用参数、浏览器内置能力与构建时显式提供的辅助函数。</p>
+<p>新增模板时同步 <code>scripts/blocks.mjs</code> 的目录和 <code>site/blocks.js</code> 的预览、接入说明。构建会生成 <a href="https://zhou1eezzz.github.io/grow-ui/blocks.json" target="_blank" rel="noopener noreferrer">blocks.json</a>、组件清单、注册脚本与独立 HTML。运行 <code>npm run build</code> 后使用 <code>GROW_TEST=block npm run test:browser</code> 验证。重点覆盖切换模板后的清理、断网打开、长文字、读屏名称、窄屏、暗色和减少动态。</p>

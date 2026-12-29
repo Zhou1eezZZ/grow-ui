@@ -1,0 +1,157 @@
+[data-block='comments'] {
+  container-type: inline-size;
+}
+[data-block='comments'] [data-comments] {
+  display: block;
+  width: min(100%, 660px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  font-family: var(--grow-font, system-ui, sans-serif);
+  padding: clamp(14px, 4cqi, 26px);
+  font-size: 14px;
+  line-height: 1.55;
+  container: comments / inline-size;
+}
+[data-block='comments'] [hidden] {
+  display: none !important;
+}
+[data-block='comments'] [data-comments] h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  font-weight: 620;
+}
+[data-block='comments'] [data-comments] p {
+  margin: 0;
+  color: var(--grow-fg);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+[data-block='comments'] [data-fail] {
+  font-size: 13px;
+  color: var(--grow-muted);
+}
+[data-block='comments'] [data-comments] [data-empty] {
+  color: var(--grow-muted);
+  padding: 24px 0;
+  text-align: center;
+}
+[data-block='comments'] [data-thread] {
+  max-height: min(55dvh, 426px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 3px;
+  scroll-padding-block: 12px;
+  scrollbar-width: thin;
+  border-block: 1px solid var(--grow-line);
+}
+[data-block='comments'] [data-entry] {
+  padding-block: 16px 9px;
+  min-width: 0;
+  scroll-margin-block-start: var(--header, 0px);
+}
+[data-block='comments'] [data-entry]:focus-visible {
+  outline: 2px solid var(--grow-focus);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+[data-block='comments'] [data-entry] + [data-entry] {
+  border-block-start: 1px solid var(--grow-line);
+}
+[data-block='comments'] [data-message] {
+  align-items: flex-start;
+}
+[data-block='comments'] [data-content] {
+  flex: 1;
+}
+[data-block='comments'] [data-meta] strong {
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+[data-block='comments'] [data-meta] small,
+[data-block='comments'] [data-row-state],
+[data-block='comments'] [data-feedback] {
+  font-size: 13px;
+  color: var(--grow-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+[data-block='comments'] [data-comments] [data-body] {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+[data-block='comments'] [data-comments] [data-state='gone'] > [data-message] [data-body] {
+  color: var(--grow-muted);
+}
+[data-block='comments'] [data-comments] [data-state='failed'] [data-row-state] {
+  color: var(--grow-danger);
+}
+[data-block='comments'] [data-replies] {
+  margin-inline-start: 48px;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid var(--grow-line);
+}
+[data-block='comments'] [data-replies] [data-entry] {
+  padding-block: 6px 1px;
+}
+[data-block='comments'] [data-tools] {
+  row-gap: 0;
+  min-height: 40px;
+}
+[data-block='comments'] [data-row-state]:empty {
+  display: none;
+}
+[data-block='comments'] grow-favorite {
+  margin-inline-start: -9px;
+  font-size: 13px;
+}
+[data-block='comments'] grow-favorite::part(button) {
+  padding-inline: 9px;
+}
+[data-block='comments'] grow-button[variant='link'] {
+  color: var(--grow-muted);
+  font-size: 13px;
+}
+[data-block='comments'] grow-button[variant='link']::part(base) {
+  min-height: 44px;
+}
+[data-block='comments'] [data-tools] [data-retry],
+[data-block='comments'] [data-target] grow-button {
+  color: var(--grow-focus);
+}
+[data-block='comments'] [data-target] span {
+  color: var(--grow-focus);
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+[data-block='comments'] grow-textarea {
+  width: 100%;
+  font-size: 16px;
+}
+[data-block='comments'] [data-composer] > grow-stack:last-child {
+  flex-wrap: nowrap;
+}
+[data-block='comments'] [data-feedback] {
+  min-width: 0;
+  flex: 1;
+}
+[data-block='comments'] [data-send] {
+  flex-shrink: 0;
+  --pad: 14px;
+}
+[data-block='comments'] grow-dialog::part(panel) {
+  width: min(92vw, 410px);
+}
+@container comments (max-width:350px) {
+  [data-block='comments'] [data-replies] {
+    margin-inline-start: 22px;
+    padding-inline-start: 10px;
+  }
+  [data-block='comments'] [data-tools] {
+    column-gap: 9px;
+  }
+  [data-block='comments'] [data-message] {
+    column-gap: 8px;
+  }
+}
