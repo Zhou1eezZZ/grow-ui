@@ -159,17 +159,81 @@
 <p>设置 <code>href</code> 渲染真实链接，支持普通站内路径、HTTP(S)、邮件与电话地址。无 <code>href</code> 时，<code>button</code> 将整行变成按钮，监听原生 <code>click</code> 即可。<code>disabled</code> 禁用整行操作。整行可点击时，内部插槽只放静态内容，避免两个交互目标互相嵌套。静态行内的开关等控件由应用单独控制禁用状态。<code>part</code> 有 <code>base</code>、<code>body</code>、<code>label</code>、<code>description</code>、<code>trailing</code> 和 <code>arrow</code>。</p>
 <p>高频列表保留标题的对齐线，次要信息可换行。参见<a href="#notes-27">第 033 期信息分组</a>。</p>
 <h2 id="number">grow-number · 数字过渡</h2>
-<pre><code class="language-html">&lt;grow-number id=&quot;steps&quot; value=&quot;1250&quot; min-digits=&quot;6&quot; locale=&quot;zh-CN&quot;&gt;
+<p>先决定数字为什么变。报告强调增长过程，按下数量按钮要看清增减方向，倒计时只需翻动发生变化的位。<a href="#components/number">打开八个数值场景</a>切换比较。</p>
+<pre><code class="language-html">&lt;grow-number id=&quot;steps&quot; value=&quot;1250&quot; effect=&quot;count&quot; min-digits=&quot;6&quot; locale=&quot;zh-CN&quot;&gt;
   &lt;span slot=&quot;suffix&quot;&gt;步&lt;/span&gt;
 &lt;/grow-number&gt;
-&lt;button type=&quot;button&quot; id=&quot;add&quot;&gt;增加 350 步&lt;/button&gt;
+&lt;grow-button id=&quot;add&quot;&gt;增加 350 步&lt;/grow-button&gt;
 &lt;script type=&quot;module&quot;&gt;
+  import &#39;grow-ui/register/number&#39;
+  import &#39;grow-ui/register/button&#39;
+
   const steps = document.querySelector(&#39;#steps&#39;)
   document.querySelector(&#39;#add&#39;).onclick = () =&gt; {
     steps.value += 350
   }
 &lt;/script&gt;
 </code></pre>
+<h3>选择动作</h3>
+<p>可以写 <code>effect=&quot;roll&quot;</code>，也可以设置 <code>el.effect = &#39;roll&#39;</code>。首次渲染、仅修改格式或切换动作都直接显示当前值。下一次数值改变时使用新动作。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th><code>effect</code></th>
+<th align="right">默认时长</th>
+<th>行为与适用时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>auto</code></td>
+<td align="right">380 ms</td>
+<td>保留原来的自动判断。一般变化连续计数，最小精度附近的增减附带轻微回弹，紧凑单位变化时交替淡化。省略或写入未知名称都走此模式。</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td align="right">1200 ms</td>
+<td>报告和统计。首次从快到慢，后续从眼前的中间值接续，数值不越过目标。</td>
+</tr>
+<tr>
+<td><code>roll</code></td>
+<td align="right">700 ms</td>
+<td>余额或积分。只滚动有变化的数字，先低位后高位，相邻变化列错开约 45 ms。很短的时长或很多列会限制总延迟。</td>
+</tr>
+<tr>
+<td><code>slide</code></td>
+<td align="right">380 ms</td>
+<td>数量和合计。增加时旧值向上退出，减少时向下，移动约七成行高。</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td align="right">420 ms</td>
+<td>本人点按后的确认。直接显示新值，数字轻弹到约 1.21 倍后收稳。</td>
+</tr>
+<tr>
+<td><code>morph</code></td>
+<td align="right">460 ms</td>
+<td>单位或格式变化。原位交替淡化，旧值略收、新值略放，移动中轻微虚化。</td>
+</tr>
+<tr>
+<td><code>flip</code></td>
+<td align="right">560 ms</td>
+<td>时间等离散读数。先收旧上页，再落新下页，未变化的位保持静止。只渲染传入的值，不自行计时。</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td align="right">0 ms</td>
+<td>实时流或需要精确对比的表格。始终直接显示最终值。</td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-html">&lt;grow-number id=&quot;balance&quot; value=&quot;12480.50&quot; effect=&quot;roll&quot; locale=&quot;en-US&quot; digits=&quot;2&quot; min-digits=&quot;10&quot;&gt;
+  &lt;span slot=&quot;prefix&quot;&gt;¥&lt;/span&gt;
+&lt;/grow-number&gt;
+&lt;grow-number id=&quot;seconds&quot; value=&quot;60&quot; effect=&quot;flip&quot; min-digits=&quot;2&quot; quiet&gt;
+  &lt;span slot=&quot;suffix&quot;&gt;秒&lt;/span&gt;
+&lt;/grow-number&gt;
+</code></pre>
+<p>给余额写入 <code>15080.50</code> 时末尾的 <code>.50</code> 留在原位。给秒数先后写入 <code>59</code> 和 <code>58</code>，第一次两位一起翻，第二次只有个位翻动。<code>roll</code> 与 <code>flip</code> 遇到符号或紧凑单位变化会改用整组交替，避免把正负号、单位或分隔符当成数字滚动。</p>
+<h3>格式、更新与可访问性</h3>
 <div data-table tabindex="0"><table>
 <thead>
 <tr>
@@ -179,32 +243,33 @@
 </thead>
 <tbody><tr>
 <td><code>value</code></td>
-<td>目标数值，默认 0。使用 JavaScript 数值范围内的安全量级，金额和计量计算交给业务层</td>
+<td>目标数值，默认 0，限制在 JavaScript 安全整数的量级。计算与舍入策略由业务层负责。</td>
 </tr>
 <tr>
 <td><code>locale</code>、<code>digits</code></td>
-<td>使用 <code>Intl.NumberFormat</code> 本地化，默认采用文档语言。固定小数位数为 0–12，默认 0</td>
+<td>使用 <code>Intl.NumberFormat</code>，默认采用文档语言。固定小数位数 0–12，默认 0。</td>
 </tr>
 <tr>
 <td><code>compact</code></td>
-<td>按语言使用紧凑单位。缩写单位改变时在同一位置交替淡化</td>
+<td>按语言使用紧凑单位。例如中文的 <code>1万</code> 和英文的 <code>10K</code>。</td>
 </tr>
 <tr>
 <td><code>duration</code></td>
-<td>毫秒，默认 380，范围 0–2400。设为 0 直接切换</td>
+<td>毫秒，0–2400。显式设置会覆盖模式的默认时长。设为 0 立即更新。<code>none</code> 始终为 0。</td>
 </tr>
 <tr>
 <td><code>min-digits</code> / <code>minDigits</code></td>
-<td>最少为数字保留多少个 <code>ch</code>，取 0–24，默认 0。考虑小数点和千分位后再留足空间</td>
+<td>最少保留 0–24 个 <code>ch</code>，默认 0。对齐读数时给符号、小数点和千分位留足空间。此属性不补前导零。</td>
 </tr>
 <tr>
 <td><code>formatted</code>、<code>quiet</code></td>
-<td>只读 <code>formatted</code> 给出最终格式化字符串。<code>quiet</code> 关闭实时播报，适合高频更新或外层已有说明时</td>
+<td>只读 <code>formatted</code> 是最终格式化字符串。<code>quiet</code> 关闭实时播报，适合倒计时、高频更新或外层已有提示的场景。</td>
 </tr>
 <tr>
 <td>插槽和部件</td>
-<td>单位放 <code>slot=&quot;prefix&quot;</code> 或 <code>slot=&quot;suffix&quot;</code>。<code>part</code> 有 <code>number</code>、<code>value</code>、<code>motion</code></td>
+<td>前后单位用 <code>slot=&quot;prefix&quot;</code> 或 <code>slot=&quot;suffix&quot;</code>。公开部件为 <code>number</code>、<code>value</code>、<code>motion</code>。</td>
 </tr>
 </tbody></table></div>
-<p>默认使用等宽数字。首次渲染直接就位，后续更新从当前中间值接向最新值，不排队重放。单位保持在数值轨道之外。显示层用短暂的绘制内容完成计数，真实文本只保留最终值，复制和读屏不会得到动画中间帧。隐藏页面和减少动态效果下直接落定。</p>
-<p>参见<a href="#notes-34">第 035 期数字动效</a>。每秒更新多次的数字、需要精确比对的表格与财务结果建议禁用计数过渡。这里的组件实现了计数、小幅确认和格式切换，未包含翻页钟。</p>
+<p>真实文本在写入时立即更新。临时笔画不参与选择或读屏，复制时只有一份最终数字。连续改值会取消旧轨迹。逐位效果在打断时短暂保留当前画面交接，不排队回放。连续四次显示变化、相邻间隔都短于 140 ms 时，从第四次起直接更新并暂停逐次播报。间隔拉长后的新值恢复正常策略。后台页面和系统开启减少动态时直接落定。</p>
+<p>普通计数与静态显示不请求额外脚本。滚轮、上下滑动、轻弹、整组交替和翻页在首次需要时加载同一个 <code>number-motion.js</code>。直接托管浏览器版时请保留分发目录结构。加载失败会回到最终值，下一次符合条件的更新可再尝试。</p>
+<p>参考<a href="#notes-34">第 035 期数字动效</a>。计数采用限速的三次曲线。滚动最后约三成时间用于回正，翻页以约 300 px 透视绕行高中线转动。建议用 <code>9 → 10 → 9</code>、<code>999 → 1,000</code>、符号切换与小数精度变化检查自己的字体和可用宽度。</p>

@@ -14,7 +14,7 @@ export { GrowTab, GrowTabs, GrowDisclosure, GrowAccordion, GrowBreadcrumb, type 
 export { type GrowRequestResult, type GrowRequestDetail, type GrowActionDetail, type GrowPlacement, GrowCarousel, GrowSwipeAction, GrowPullRefresh, GrowInfiniteList, GrowBackTop, GrowTabBar, GrowSheet, GrowActionSheet, GrowPicker, GrowImageViewer } from './mobile.js'
 export { type AppbarIcon, type AppbarAction, type AppbarActionDetail, type KeypadCommand, type KeypadValue, GrowNavBar, GrowFab, GrowShareSheet, GrowKeypad } from './appbar.js'
 export { type SkuOption, type SkuVariant, type SkuChange, type OrderStep, GrowPrice, GrowCountdown, GrowCoupon, GrowProductCard, GrowSkuPicker, GrowCartBar, GrowAddressCard, GrowOrderStatus } from './commerce.js'
-export { type GrowImageState, GrowAvatar, GrowAvatarGroup, GrowFavorite, GrowChip, GrowChatBubble, GrowTyping, GrowReadMore, GrowImage, GrowCell, GrowNumber } from './social.js'
+export { type GrowImageState, GrowAvatar, GrowAvatarGroup, GrowFavorite, GrowChip, GrowChatBubble, GrowTyping, GrowReadMore, GrowImage, GrowCell, type NumberEffect, GrowNumber } from './social.js'
 export { type GrowReaction, type GrowReactionChange, GrowReactions } from './reactions.js'
 export { type GrowCropPosition, type GrowCropState, type GrowSignatureState, type GrowScratchState, GrowCropper, GrowSignature, GrowScratch } from './canvas.js'
 export { GrowAudio, GrowVideo, GrowImageCompare } from './media.js'

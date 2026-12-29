@@ -1,0 +1,51 @@
+<h1>在 SwiftUI 中使用 grow-ui 的节奏</h1>
+<p>这几个示例可以独立使用，不需要 WebView、网络或第三方 Swift 包。它们提供原生视图与数值计算，官网组件页下载的 Swift 文件则使用 WKWebView 加载网页控件。</p>
+<h2 id="s1">消息开关</h2>
+<p>将 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/ios/GrowSwitch.swift">GrowSwitch.swift</a> 与构建生成的 <code>dist/native/GrowTokens.swift</code> 加入同一个应用目标，在页面中放入 <code>GrowSwitchDemo()</code>。如果父视图已经维护布尔状态，可直接传给 <code>GrowSwitch(isOn: $enabled)</code>。这个开关只更新本地状态，不申请通知权限。</p>
+<h2 id="s2">弹簧改向</h2>
+<p>将 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/ios/GrowSpring.swift">GrowSpring.swift</a> 与 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/ios/GrowSpringDemo.swift">GrowSpringDemo.swift</a> 加入同一个 iOS 15 或更高版本的应用目标，在视图中放入 <code>GrowSpringDemo()</code>。点击按钮让圆点向另一端移动，移动中再次点击观察它如何减速、折返。开启系统的「减少动态效果」后，圆点会直接到达目标。</p>
+<p>只需计算位置与速度时，复制 <code>GrowSpring.swift</code> 即可。它使用 Foundation，默认参数与 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/motion/src/physics.js">grow-motion 的 spring</a> 一致。</p>
+<pre><code class="language-swift">let forward = GrowSpring(from: 0, to: 18)
+let handoff = forward.at(80)
+let back = forward.retarget(80, to: 0)
+assert(back.at(0) == handoff)
+let after = back.at(40)
+</code></pre>
+<p><code>at</code> 和 <code>retarget</code> 的时间单位是毫秒，起算点是当前轨迹的开始时刻。速度使用每秒的位移量。若以 pt 作为位移单位，<code>velocity</code> 就是 pt/s。<code>retarget</code> 返回一条从零毫秒开始的新轨迹，保留旧轨迹在改向时刻的位置、带符号速度及弹簧参数。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th align="right">位置（pt）</th>
+<th align="right">速度（pt/s）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从 0 移向 18，经过 80 ms</td>
+<td align="right">15.3526</td>
+<td align="right">+126.7133</td>
+</tr>
+<tr>
+<td>改向 0 的瞬间</td>
+<td align="right">15.3526</td>
+<td align="right">+126.7133</td>
+</tr>
+<tr>
+<td>改向后 4 ms</td>
+<td align="right">15.6946</td>
+<td align="right">+46.6046</td>
+</tr>
+<tr>
+<td>改向后 40 ms</td>
+<td align="right">10.6043</td>
+<td align="right">−222.0929</td>
+</tr>
+</tbody></table></div>
+<p>目标改变时，圆点仍在往原方向走。新的弹簧力会先让它减速，随后才会反向。示例使用单调时钟和 <code>TimelineView</code> 采样。每一帧都从当前轨迹起点计算，停稳后暂停调度。若使用自定义的 <code>GrowTokens.swift</code>，可在构造时传入 <code>stiffness: GrowTokens.springStiffness</code>、<code>damping: GrowTokens.springDamping</code> 与 <code>mass: GrowTokens.springMass</code>。</p>
+<p>所有输入都应为有限数，经过时间和阻尼不得为负，质量与刚度必须为正。模型使用 <code>precondition</code> 检查参数，接收外部配置时请先校验。示例仅涵盖一维弹簧，不含手势追踪、惯性滚动与其他动画类型。</p>
+<h2 id="s3">验证</h2>
+<p>在仓库根目录运行。第一条命令需要 Node 和 Swift 6 编译器，可用 <code>SWIFTC</code> 指定编译器路径。第二条还需要安装了 iOS SDK 的 Xcode。</p>
+<pre><code class="language-sh">node scripts/check-swift-spring.mjs
+GROW_IOS=1 node scripts/check-swift-spring.mjs
+</code></pre>
+<p>脚本把 Swift 模型编译成本机命令行程序，逐点比对 JavaScript 的位置和速度，覆盖默认、临界、近临界、过阻尼、无阻尼、非零初速度及 80 ms 改向。容差为 <code>1e-9 × max(1, |参考值|)</code>。设置 <code>GROW_IOS=1</code> 还会检查 SwiftUI 弹簧示例的 iOS 类型兼容性。这些检查不包含真机触感、实际刷新率和 VoiceOver 朗读效果。</p>

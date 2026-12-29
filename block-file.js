@@ -1,5 +1,5 @@
-function p(t,r,{base:i,runtime:o,notice:a="",theme:s="",studio:l=!1}){const d=["grow-ui",...t.imports].map(e=>"import '"+i+e+".js'").join(`
-`),m=t.html(),c=[t.source?.(),"function "+t.mount.toString()].filter(Boolean).join(`
+function c(t,a,{base:i,runtime:o,notice:r="",theme:s="",studio:l=!1}){const d=["grow-ui",...t.imports].map(e=>"import '"+i+e+".js'").join(`
+`),p=t.html(),m=[t.source?.(),"function "+t.mount.toString()].filter(Boolean).join(`
 
 `),n=e=>i?e.replaceAll("./assets/",i+"assets/"):e;return`<!doctype html>
 <html lang="zh-CN">
@@ -16,26 +16,27 @@ function p(t,r,{base:i,runtime:o,notice:a="",theme:s="",studio:l=!1}){const d=["
     [hidden] { display:none!important }
     main { width: min(92%, 900px); margin: clamp(18px, 6vw, 72px) auto }
     h1, h2, h3, p, figure { margin:0 }
-${r}
+${a}
   </style>
   <style id="block-theme">${s}</style>
 </head>
 <body>
 <main>
+<h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">${t.title}</h1>
 <section${l?" data-grow-studio":""} data-block="${t.id}" aria-label="${t.title}">
-${n(m)}
+${n(p)}
 </section>
 </main>
 <script type="module">
-${a}${o?`// Embedded grow-ui components
+${r}${o?`// Embedded grow-ui components
 `+o.replace(/<\/script/gi,"<\\/script"):d}
 
 // Application code
-${n(c)}
+${n(m)}
 
 const lifetime = new AbortController()
 mount(document.querySelector('[data-block="${t.id}"]'), lifetime.signal)
 window.addEventListener('pagehide',event => { if (!event.persisted) lifetime.abort() })
 <\/script>
 </body>
-</html>`}export{p as blockFile};
+</html>`}export{c as blockFile};

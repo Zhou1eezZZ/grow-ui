@@ -1,0 +1,54 @@
+<h1>表单注册顺序与服务端接管</h1>
+<p>表单里选了「订阅」，但提交时没有 <code>news=yes</code>，排查时先比较三个值。页面状态记录了什么，元素的 <code>checked</code> 和原生输入框是否一致，<code>new FormData(form)</code> 实际读到了什么。仅看开关样式或框架状态，都可能漏掉提交差异。</p>
+<h2 id="s1">先注册，再给控件传数据</h2>
+<p>浏览器可以先解析尚未定义的标签。若属性写入发生在定义之前，JS 值可能暂时保存在元素自身，阻挡原型上的访问器。输入框、开关、复选框、滑杆、按钮、分段选项和选择类控件会在连接时按顺序接收支持的预写入属性。滑杆先处理边界，再处理数值。多选框先处理 <code>multiple</code> 与 <code>options</code>，再恢复选中值。</p>
+<p>最稳妥的方式仍是在渲染前注册需要的控件。对于延迟载入的页面，可等组件定义完成后再设置数组。</p>
+<pre><code class="language-js">await import(&#39;grow-ui/register/cascader&#39;)
+await customElements.whenDefined(&#39;grow-cascader&#39;)
+const city = document.querySelector(&#39;grow-cascader&#39;)
+if (city) {
+  city.options = [{ label: &#39;浙江&#39;, value: &#39;zj&#39;, children: [&#39;杭州&#39;, &#39;宁波&#39;] }]
+  city.path = [&#39;zj&#39;, &#39;杭州&#39;]
+}
+</code></pre>
+<p>如果框架先把数组写成了 <code>&quot;[object Object]&quot;</code>，注册时无法还原原始结构。此时要改用 JS 属性传值。仅有 HTML 属性的选项，例如 <code>show-aim</code>，仍按组件文档设置。</p>
+<h2 id="s2">React 19 首次接管</h2>
+<p><a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/HydratedChoices.jsx">可运行的地区选择表单</a> 同时用于服务端渲染和浏览器接管。在本例中，服务器生成宿主标签和基础属性，浏览器定义控件后创建内部输入框和选项。首屏需要无脚本提交能力时，请另外提供标准 HTML 表单。</p>
+<p>用 React 19.3.1 实测，<code>renderToString</code> 会省略数组类型的 <code>options</code> 和 <code>path</code>，<code>hydrateRoot</code> 首次接管时没有补写这两个值。普通客户端挂载能收到的 <code>ongrow-open</code> 与 <code>onselect</code> 在相同接管路径中也没有自动绑定。因此示例采用以下写法。</p>
+<ul>
+<li>在 <code>useLayoutEffect</code> 中通过 ref 写入 <code>options</code>。父级更新时把最新的 <code>path</code> 交给已注册的控件。</li>
+<li>在 <code>onChange</code> 中读取 <code>event.nativeEvent.detail.path</code>。处理 <code>grow-open</code>、<code>select</code> 等原生事件时，直接向元素注册监听器。卸载或开发模式重跑 effect 时，通过 <code>AbortController</code> 清理。</li>
+<li>对受控字段在 <code>onReset</code> 中恢复父状态。单独的原生对照用例调用 <code>form.reset()</code>，验证最初 HTML 属性指定的默认值。</li>
+<li>同时检查开发构建的控制台与生产构建的交互。出现接管告警时，应比较服务器输出和注册后新增的宿主属性。</li>
+</ul>
+<h2 id="s3">其他框架</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>宿主</th>
+<th>本次实际验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vue 3</td>
+<td>客户端先挂载，通过 <code>.prop</code> 预写布尔值和选项数组，再动态导入控件。渲染函数中使用 <code>&#39;.checked&#39;</code>、<code>&#39;.options&#39;</code> 等键</td>
+</tr>
+<tr>
+<td>Svelte 5</td>
+<td>先注册控件，再挂载编译后的组件。使用 <code>onchange</code>、<code>ongrow-open</code> 和 <code>onselect</code> 接收 DOM 事件</td>
+</tr>
+<tr>
+<td>Angular 20</td>
+<td>使用独立组件和 <code>CUSTOM_ELEMENTS_SCHEMA</code>，先由模板写属性，再载入控件。通过 <code>[path]</code> 和 <code>(change)</code> 同步父状态</td>
+</tr>
+</tbody></table></div>
+<p>本组验证只在 React 中执行服务端渲染与接管。Angular 使用浏览器端模板编译，未验证 Angular Forms 的 <code>ControlValueAccessor</code>。测试没有覆盖原生移动应用或特定框架路由器。</p>
+<h2 id="s4">复现</h2>
+<p>在仓库根目录完成下面的准备，确保公开下载目录中有当前版本的安装包。测试会在临时消费项目中离线安装该归档，框架和测试工具来自示例目录。</p>
+<pre><code class="language-sh">npm ci
+npm run build
+npm --prefix examples/frameworks ci
+GROW_BROWSERS=chromium,webkit,firefox npm --prefix examples/frameworks run test:contracts
+</code></pre>
+<p>仅运行默认 Chromium 时可省略 <code>GROW_BROWSERS</code>。使用已安装的 Chrome 时可设置 <code>GROW_BROWSER_CHANNEL=chrome</code>。如需对比旧版本，可设置 <code>GROW_TARBALL</code> 为本地归档的绝对路径。</p>
+<p><a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/contracts.mjs">测试脚本</a> 会切换订阅、变更地区、触发菜单、从父级回写、重置表单，并核对表单项的顺序和重复键。它还会验证 React 接管保留服务端生成的原节点，以及单个标签注册入口与分组入口是否共享构造器。</p>

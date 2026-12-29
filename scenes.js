@@ -557,6 +557,7 @@ function exampleFile(key, modules) {
   <h1>${demo.title}</h1>
   <p>${demo.desc}</p>
   <grow-card id="liveScene" data-case="${key}">
+    <h2 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">交互预览</h2>
     ${demo.html().replaceAll('./assets/', base + 'assets/')}
   </grow-card>
 </main>
@@ -601,6 +602,7 @@ export async function view(key) {
     </grow-stack>
     <div id="storyLayout">
       <grow-card id="liveScene" data-case="${name}">
+        <h2 data-sr>交互预览</h2>
         ${demo.html()}
       </grow-card>
       <section id="outlineCase">

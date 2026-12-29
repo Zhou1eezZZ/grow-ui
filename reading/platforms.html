@@ -37,14 +37,17 @@
 <td>各自封装原生控件或 Widget，重做手势、字体缩放、焦点和读屏适配。React Native 的原生视图无法直接安装 React DOM 的自定义元素。</td>
 </tr>
 </tbody></table></div>
-<p>当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、一个纯 SwiftUI 开关和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。</p>
-<h2 id="s2">保持运行时轻量</h2>
+<p>当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、纯 SwiftUI 开关、Swift 与 Kotlin 的弹簧示例和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。</p>
+<h2 id="s2">跨端对齐回弹</h2>
+<p><a href="#native-swift">Swift 示例</a>提供原生开关和可改向的弹簧演示。<a href="#native-kotlin">Kotlin 示例</a>提供同一维度的位置与速度计算。两者都能在本地运行，无需载入 WebView。对常规、临界、极强阻尼、无阻尼和带初速度的情况，使用同一份<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/scripts/spring-fixtures.mjs">数值对照</a>分别检查 256 个采样点。</p>
+<p>按 18 个逻辑单位的行程计算，80 ms 时位置约 15.3526、速度约为正 126.7133 单位每秒。此时把目标改回零，应先保留原来的位置与速度。经过 4 ms，位置约 15.6946，仍在前进。40 ms 后已折返到约 10.6043。Web 的 CSS px、iOS 的 pt 与 Android 界面的 dp 都是各自的逻辑单位，对比进度与速度时要保持坐标尺度一致。触感、系统手势和辅助技术仍需按设备验收。</p>
+<h2 id="s3">保持运行时轻量</h2>
 <ol>
 <li>组件直接继承 <code>HTMLElement</code>，交给浏览器注册。React、Vue、Svelte 只存在于使用它们的业务工程。开发工具和示例依赖留在构建、测试阶段。</li>
 <li>用 <a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Web_components/Using_shadow_DOM" target="_blank" rel="noopener noreferrer">Shadow DOM</a> 隔离内部结构和样式。业务方通过已公开的属性控制行为，通过可继承的 CSS 变量调整主题。保持默认值完整，避免要求页面额外加载一套全局样式。</li>
 <li>多个子应用共用一个窗口时，由宿主统一版本与加载入口。<a href="https://developer.mozilla.org/en-US/docs/Web/API/CustomElementRegistry/define#exceptions" target="_blank" rel="noopener noreferrer">同一注册表不能重复定义同名标签</a>。跳过重复定义只能避免报错，无法让两个不兼容版本同时生效。</li>
 </ol>
-<h2 id="s3">一份接口，四种写法</h2>
+<h2 id="s4">一份接口，四种写法</h2>
 <p>以下示例都实现「消息提醒」开关和「恢复默认」按钮。默认开启，点击开关后读到新状态，点击按钮恢复为开启。将浏览器模块入口放在示例同目录，保留其相对依赖，按实际部署路径调整 <code>./grow-ui.js</code>。下面的框架示例用于客户端渲染。</p>
 <ul>
 <li>Web 端使用<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/Web_components/Using_custom_elements" target="_blank" rel="noopener noreferrer">自定义元素</a>。对页面暴露标签、属性、插槽和 DOM 事件，样式由组件维护，无需拼接工具类名。</li>
@@ -135,7 +138,7 @@ const enabled = ref(true)
 &lt;grow-button onclick={() =&gt; enabled = true}&gt;恢复默认&lt;/grow-button&gt;
 &lt;output&gt;{enabled ? &#39;已开启&#39; : &#39;已关闭&#39;}&lt;/output&gt;
 </code></pre>
-<h2 id="s4">服务端渲染与延迟加载</h2>
+<h2 id="s5">服务端渲染与延迟加载</h2>
 <ol>
 <li>服务端只输出标签、可序列化的初始特性和插槽内容。React 19 会省略值为 <code>false</code> 的特性以及对象和函数。客户端用同一初始值接管页面。</li>
 <li>0.5 起工程入口可在无 DOM 的 Node 环境中导入，实际注册和控件实例化仍在浏览器完成。服务端先输出标签和可序列化属性，客户端注册后由 React 接管。使用异步分包时，可在客户端挂载流程中执行下列代码，再进行命令式属性赋值。<a href="https://developer.mozilla.org/zh-CN/docs/Web/API/CustomElementRegistry/whenDefined" target="_blank" rel="noopener noreferrer">whenDefined</a> 只等待标签定义完成。</li>
@@ -144,7 +147,7 @@ const enabled = ref(true)
 <pre><code class="language-js">await import(&#39;./grow-ui.js&#39;)
 await customElements.whenDefined(&#39;grow-switch&#39;)
 </code></pre>
-<h2 id="s5">原生端如何复用设计</h2>
+<h2 id="s6">原生端如何复用设计</h2>
 <p><a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/tokens.json">tokens.json</a> 是 Web 和原生示例共用的数据源。<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/scripts/native.mjs">生成脚本</a> 只依赖 Node 内置模块。运行 <code>npm run build</code> 后，在 <code>dist/native/</code> 中选取自己需要的文件。只需要原生常量时，在仓库根目录运行以下命令即可，不必安装 Web 工具链。以下示例使用 Node.js 22.16。</p>
 <pre><code class="language-sh">node --input-type=module &lt;&lt;&#39;JS&#39;
 import { resolve } from &#39;node:path&#39;
@@ -221,7 +224,7 @@ JS
 </tr>
 </tbody></table></div>
 <p>以开关为例，先写共用验收用例，再接另一端。用户从关切到开时立即提交新状态，滑块尚未到位时允许反向操作。第二次操作从当前显示位置接续。关闭动态效果后状态和文字反馈仍然完整。各端只需对外暴露一次状态变更，动画结束不再通知业务层。</p>
-<h2 id="s6">发布前验证</h2>
+<h2 id="s7">发布前验证</h2>
 <p><a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/smoke.mjs">框架冒烟测试</a> 直接提取本页四个示例。它在浏览器里加载同一份 <code>dist/grow-ui.js</code>，检查开关的可访问名称、鼠标点击、空格切换、回车与空格恢复默认，以及宿主事件的次数与状态。测试依赖与主包分开安装。<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/examples/frameworks/README.md">四种宿主的级联选择器示例</a>另外加载 <code>choices.js</code>，验证父级替换选项、完整路径回显、末级值提交、清空和表单重置。</p>
 <pre><code class="language-sh">npm ci
 npm run build

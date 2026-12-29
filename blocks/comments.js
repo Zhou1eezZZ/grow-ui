@@ -98,7 +98,7 @@ export default {
       count()
     }
     function append(data, parent = null) {
-      const row = document.createElement('article')
+      const row = document.createElement('div')
       row.dataset.entry = ''
       row.setAttribute('role', 'listitem')
       row.tabIndex = -1
