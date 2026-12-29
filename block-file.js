@@ -1,7 +1,7 @@
-function c(t,r,{base:i,runtime:n,notice:a="",theme:s=""}){const l=["grow-ui",...t.imports].map(e=>"import '"+i+e+".js'").join(`
-`),d=t.html(),m=[t.source?.(),"function "+t.mount.toString()].filter(Boolean).join(`
+function p(t,r,{base:i,runtime:o,notice:a="",theme:s="",studio:l=!1}){const d=["grow-ui",...t.imports].map(e=>"import '"+i+e+".js'").join(`
+`),m=t.html(),c=[t.source?.(),"function "+t.mount.toString()].filter(Boolean).join(`
 
-`),o=e=>i?e.replaceAll("./assets/",i+"assets/"):e;return`<!doctype html>
+`),n=e=>i?e.replaceAll("./assets/",i+"assets/"):e;return`<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -22,20 +22,20 @@ ${r}
 </head>
 <body>
 <main>
-<section data-block="${t.id}" aria-label="${t.title}">
-${o(d)}
+<section${l?" data-grow-studio":""} data-block="${t.id}" aria-label="${t.title}">
+${n(m)}
 </section>
 </main>
 <script type="module">
-${a}${n?`// Embedded grow-ui components
-`+n.replace(/<\/script/gi,"<\\/script"):l}
+${a}${o?`// Embedded grow-ui components
+`+o.replace(/<\/script/gi,"<\\/script"):d}
 
 // Application code
-${o(m)}
+${n(c)}
 
 const lifetime = new AbortController()
 mount(document.querySelector('[data-block="${t.id}"]'), lifetime.signal)
 window.addEventListener('pagehide',event => { if (!event.persisted) lifetime.abort() })
 <\/script>
 </body>
-</html>`}export{c as blockFile};
+</html>`}export{p as blockFile};
