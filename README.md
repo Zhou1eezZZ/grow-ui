@@ -2,11 +2,20 @@
 
 **会生长的 UI 组件库。** 用一个标签表达一次操作。交互有来处，切换能打断，关闭动画后仍然读得懂。
 
-[官网](https://zhou1eezzz.github.io/grow-ui/) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
+[官网](https://zhou1eezzz.github.io/grow-ui/) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
 
-[![grow-ui 深色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
+[![grow-ui 浅色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
 
-[浅色移动版预览](./docs/assets/mobile.png) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
+[浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
+
+## v0.3.0 新增能力
+
+- [主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)提供六套可单独改色的预设。用一个 HEX 生成明暗各 19 个颜色角色，也可锁定辅助色、改中性色和状态色、微调单项并导出 CSS、JS 或 JSON。官网初次访问跟随系统，没有深色偏好时用浅色。
+- [日期选择器](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)和[独立月历](https://zhou1eezzz.github.io/grow-ui/#components/calendar)共用日历，点年或月直接跳转，支持四位年份、跨月范围和取消恢复。鼠标或触屏点选后不会留下整组的键盘焦点框。
+- 每个组件页默认显示 React 示例。可切换 Vue、Svelte、Angular、HTML、Swift、Kotlin，复制、下载或打开[独立预览](https://zhou1eezzz.github.io/grow-ui/#demo/date-picker)。Swift 和 Kotlin 内嵌同一套 Web 组件，接入方法见[多平台示例](./docs/snippets.md)。
+- 双叶标志移除叶片内的深色描边，配色跟随主题。品牌字使用 MuseoModerno，正文与数据沿用界面字体。
+
+[![主题编辑器同时展示明暗预览、主色、辅助色与颜色变量](./docs/assets/theme-editor.png)](https://zhou1eezzz.github.io/grow-ui/#themes)
 
 ## 先试试级联选择
 
@@ -32,7 +41,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.2.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.0.tgz
 ```
 
 ```js
@@ -45,9 +54,17 @@ document.querySelector('grow-switch').addEventListener('change', event => {
 await setTheme('system')
 ```
 
+也可以独立引入[颜色工具](./docs/colors.md)。
+
+```js
+import { applyPalette } from 'grow-ui/colors'
+
+applyPalette('#6854df')
+```
+
 只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。
 
-## v0.2.0 的组件
+## v0.3.0 的组件
 
 114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。另有 84 枚图标，可切换描边、尺寸与双色。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 
@@ -61,7 +78,7 @@ await setTheme('system')
 | 媒体和创作 | [音频、视频、双图对比](./docs/media.md)、[裁剪、手写与揭晓卡片](./docs/canvas.md) |
 | 自然动效 | [波形光卡片](./docs/light.md)、[翻书、排序、环形画廊和流式文字](./docs/effects.md)、[实时生长曲面](./docs/api.md) |
 
-**入口体积**　`grow-ui/auto` 约 1.7 KiB gzip，按标签再加载对应分组。`grow-ui` 保留原有 15 个基础标签，约 15.6 KiB。单独的 `grow-ui/button` 约 3.4 KiB，`grow-ui/choices` 约 10.8 KiB。需要预先注册所有标签时可使用 `grow-ui/all`。组件自带样式和系统主题，官网演示图片、音乐、影片、字体和文档都在运行包之外。使用 `npm run size` 查看准确字节和预算。
+**入口体积**　`grow-ui/auto` 约 1.7 KiB gzip，按标签再加载对应分组。`grow-ui` 保留原有 15 个基础标签，约 16 KiB。单独的 `grow-ui/button` 约 3.6 KiB，`grow-ui/choices` 约 11.0 KiB。颜色工具约 4.1 KiB。需要预先注册所有标签时可使用 `grow-ui/all`。组件自带样式和系统主题，官网演示图片、音乐、影片、字体和文档都在运行包之外。使用 `npm run size` 查看准确字节和预算。
 
 ## 可以运行的消费场景
 
@@ -73,7 +90,7 @@ await setTheme('system')
 
 ## 跨框架与平台
 
-HTML、React DOM 19、Vue 3、Svelte 5 共用相同的 Web Components。[开关](./docs/platforms.md)和[级联选择器](./examples/frameworks/README.md)已在 Chrome、Firefox、WebKit 运行。WebView 依赖内核与宿主设置，原生视图需要各平台的渲染实现。
+HTML、React DOM 19、Vue 3、Svelte 5、Angular 20 共用相同的 Web Components。[开关](./docs/platforms.md)和[级联选择器](./examples/frameworks/README.md)已在 Chrome、Firefox、WebKit 运行。WebView 依赖内核与宿主设置，原生视图需要各平台的渲染实现。
 
 [设计参数](./tokens.json) 同源生成 CSS、Swift、Kotlin、Dart 常量。仓库提供 [SwiftUI 开关示例](./examples/ios/GrowSwitch.swift)，尚未发布原生组件包。详见[平台边界与验证](./docs/platforms.md)。
 
@@ -104,4 +121,4 @@ GROW_BROWSERS=chromium,webkit,firefox npm test
 
 ## 授权与来源
 
-项目尚未指定开源许可证。官网使用 Manrope 拉丁字形，附有 [SIL OFL 授权](./site/assets/manrope-OFL.txt)。GitHub 标志来自 [Simple Icons](https://simpleicons.org/)，用于标识仓库入口。示例中的耳机和风景图使用 ImageGen 生成，[提示词与对应文件](./docs/assets/illustration-prompts.json)随库记录。试听曲使用 Sound 生成，视频由[生长曲面录制脚本](./scripts/sample-video.mjs)制作。设计研究链接的内容归原作者所有。
+项目尚未指定开源许可证。品牌字使用 [MuseoModerno](https://github.com/Omnibus-Type/MuseoModerno) 的可变字体子集，仅保留字标所用字符，[附 SIL OFL 授权](./site/assets/museomoderno-OFL.txt)。官网使用 Manrope 拉丁字形，附有 [SIL OFL 授权](./site/assets/manrope-OFL.txt)。GitHub 标志来自 [Simple Icons](https://simpleicons.org/)，用于标识仓库入口。示例中的耳机和风景图使用 ImageGen 生成，[提示词与对应文件](./docs/assets/illustration-prompts.json)随库记录。试听曲使用 Sound 生成，视频由[生长曲面录制脚本](./scripts/sample-video.mjs)制作。设计研究链接的内容归原作者所有。

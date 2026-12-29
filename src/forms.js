@@ -1,4 +1,9 @@
 import { define, emit, mount } from './core.js'
+import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
+import { calendarTag, calendarSelection, GrowCalendar, day, iso } from './calendar.js'
+
+// forms.js is also usable as a standalone bundle; pickers remains the public owner.
+define(calendarTag, GrowCalendar)
 
 const baseAttrs = ['name', 'value', 'disabled', 'required', 'label', 'aria-label', 'hint', 'error']
 const editable = [...baseAttrs, 'readonly']
@@ -18,7 +23,8 @@ const frame = `
     border-radius:var(--grow-radius-control);border:1px solid var(--grow-border);
     box-shadow:inset 0 1px 2px #00000008;transition:border-color var(--grow-time-press)}
   .frame:has([aria-invalid=true]){--_focus:var(--grow-danger);border-color:var(--_focus)}
-  .frame:focus-within{outline:2px solid var(--_focus);outline-offset:2px;border-color:var(--_focus)}
+  .frame:has([aria-expanded=true]){border-color:var(--_focus)}
+  .frame:has(.text:focus-visible){outline:2px solid var(--_focus);outline-offset:2px;border-color:var(--_focus)}
   :host(:disabled) .frame{background:var(--grow-soft)}
   .text{display:block;min-width:0;flex:1;width:100%;height:2.75em;padding:0 12px;
     font-size:16px;line-height:1.4;background:none;border:0;outline:none;caret-color:var(--_focus)}
@@ -33,7 +39,7 @@ const frame = `
   svg{pointer-events:none;flex:none}
   @media(hover:hover){button:enabled:hover{background-color:var(--grow-soft)}}
   @media(prefers-reduced-motion:no-preference){button:enabled:active{transform:scale(.93)}}
-  @media(forced-colors:active){.frame{border-color:ButtonText}.frame:focus-within{outline-color:Highlight}}
+  @media(forced-colors:active){.frame{border-color:ButtonText}.frame:has(.text:focus-visible){outline-color:Highlight}}
 `
 
 // Only constant paths and copy enter the templates. User content always uses native values or textContent.
@@ -575,16 +581,333 @@ class Picker extends Numeric {
   }
 }
 reflect(Picker, ['autocomplete'])
-export class GrowDatePicker extends Picker {
-  constructor() {
-    super('date', '日期')
-  }
-}
 export class GrowTimePicker extends Picker {
   constructor() {
     super('time', '时间')
   }
 }
+
+// A detached date input provides HTML's UTC date conversion, step arithmetic
+// and validity flags. It is never connected, focused or used to open a picker.
+function dateModel() {
+  const input = document.createElement('input')
+  input.type = 'date'
+  return input
+}
+
+export class GrowDatePicker extends Numeric {
+  static observedAttributes = [
+    ...editable,
+    ...limits,
+    'autocomplete',
+    'placeholder',
+    'locale',
+    'first-day',
+    'mode',
+    'open'
+  ]
+  #date = dateModel()
+  #end = dateModel()
+  #calendar
+  #close
+  #reflect = false
+  #ready = false
+  constructor() {
+    super(
+      '日期',
+      box(`<button ${native} type="button" role="combobox" aria-haspopup="dialog"
+        aria-expanded="false" aria-controls="date-panel" aria-describedby="date-text help">
+        <span part="value" id="date-text"></span>${glyph('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4M17 3v4M3 10h18M8 15h3')}
+      </button>${clearButton}`) +
+        `<div popover="manual" hidden>
+        <div part="panel" id="date-panel" role="dialog" aria-label="选择日期"></div>
+      </div>`,
+      floatingCSS +
+        `
+      #field{width:100%;min-width:0;flex:1;gap:10px;justify-content:space-between;padding:6px 12px;
+        font-size:16px;font-weight:450;text-align:start;font-variant-numeric:tabular-nums}
+      #field svg{color:var(--grow-muted)}
+      #field[aria-expanded=true] svg{color:var(--grow-focus)}
+      #field[aria-readonly=true]{cursor:default}
+      [part=value]{min-width:0;overflow-wrap:anywhere}
+      [data-empty],[part=clear]{color:var(--grow-muted)}
+      :host([mode=range]) [part=value]{font-size:14px}
+      [part=panel]{padding:0;overscroll-behavior:contain;border-radius:var(--grow-radius-panel)}
+      [part=panel] grow-calendar{width:100%;display:block}
+      [part=panel] grow-calendar::part(control){border:0}
+      [part=cancel]{font-size:13px;padding:0 6px}
+      [part=panel][data-side=center]{transform-origin:center;--dy:4px;--sx:.98;--sy:.98}
+    `
+    )
+    const root = this.shadowRoot
+    this._text = root.getElementById('date-text')
+    this._panel = root.getElementById('date-panel')
+    this._layer = this._panel.parentElement
+    this._clear = root.querySelector('[part=clear]')
+    this._clear.setAttribute('aria-label', '清空日期')
+    this._clear.addEventListener('click', () => this.#select(''))
+    this._control.addEventListener('click', () => {
+      if (this.open) this.hidePicker()
+      else this.showPicker()
+    })
+    this._control.addEventListener('keydown', (e) => {
+      if (this._locked || e.defaultPrevented) return
+      if (['ArrowDown', 'ArrowUp', 'F4'].includes(e.key)) {
+        e.preventDefault()
+        this.showPicker()
+      }
+      if (['Backspace', 'Delete'].includes(e.key) && this.value) {
+        e.preventDefault()
+        this.#select('')
+      }
+    })
+  }
+  connectedCallback() {
+    for (const key of ['mode', 'locale', 'firstDay', 'placeholder', 'open']) {
+      if (!Object.hasOwn(this, key)) continue
+      const value = this[key]
+      delete this[key]
+      this[key] = value
+    }
+    super.connectedCallback()
+    this.#ready = true
+    if (this.hasAttribute('open')) this.showPicker()
+  }
+  disconnectedCallback() {
+    this.#ready = false
+    this.hidePicker(false)
+  }
+  attributeChangedCallback(key, old, v) {
+    if (key === 'open') {
+      if (!this.#reflect && this.#ready && this.isConnected) this.open = v !== null
+      return
+    }
+    super.attributeChangedCallback(key, old, v)
+  }
+  _attribute(key, v) {
+    if ([...limits, 'locale', 'first-day', 'mode'].includes(key)) this.hidePicker(false)
+    if (key === 'mode') {
+      if (!this._dirty) this._write(this.getAttribute('value'))
+      if (this.mode === 'single') this.#end.value = ''
+    }
+  }
+  _configure() {
+    super._configure()
+    this._control.disabled = this._blocked
+    this._control.setAttribute('aria-readonly', String(this.readOnly))
+    this._panel.setAttribute('aria-label', '选择' + (this.label || '日期'))
+    for (const model of [this.#date, this.#end]) {
+      model.required = this.required
+      model.min = this.min
+      model.max = this.max
+      model.step = this.step
+      model.defaultValue = this.getAttribute('value')?.split('/')[0] || ''
+    }
+    if (this._locked) this.hidePicker(false)
+  }
+  get mode() {
+    return this.getAttribute('mode') === 'range' ? 'range' : 'single'
+  }
+  set mode(v) {
+    this.setAttribute('mode', v)
+  }
+  get firstDay() {
+    return Math.min(6, Math.max(0, Math.trunc(Number(this.getAttribute('first-day') ?? 1) || 0)))
+  }
+  set firstDay(value) {
+    this.setAttribute('first-day', value)
+  }
+  get start() {
+    return this.#date.value
+  }
+  get end() {
+    return this.#end.value
+  }
+  get days() {
+    return this.end ? day(this.end) - day(this.start) : 0
+  }
+  get complete() {
+    return !!this.start && (this.mode === 'single' || !!this.end)
+  }
+  get valueAsNumber() {
+    return this.#date.valueAsNumber
+  }
+  set valueAsNumber(value) {
+    this.#move((c) => {
+      c.valueAsNumber = value
+    })
+  }
+  get valueAsDate() {
+    return this.#date.valueAsDate
+  }
+  set valueAsDate(value) {
+    this.#move((c) => {
+      c.valueAsDate = value
+    })
+  }
+  stepUp(count = 1) {
+    this.#move((c) => c.stepUp(count), true)
+  }
+  stepDown(count = 1) {
+    this.#move((c) => c.stepDown(count), true)
+  }
+  #move(operation, constrained = false) {
+    const initial = this.value,
+      nights = this.days
+    operation(this.#date)
+    if (!this.start) this.#end.value = ''
+    else if (this.end) {
+      const last = day(this.start) + nights
+      if (last > day('9999-12-31') || (constrained && day(this.max) != null && last > day(this.max)))
+        this._write(initial)
+      else this.#end.value = iso(last)
+    }
+    this._dirty = true
+    this.hidePicker(false)
+    this._sync()
+  }
+  _read() {
+    return this.start + (this.end ? '/' + this.end : '')
+  }
+  _write(value, selecting = false) {
+    const before = this.value
+    let [first, last] = String(value ?? '')
+      .split('/')
+      .map(day)
+    if (this.mode !== 'range' || first == null) last = null
+    if (last != null && last < first) [first, last] = [last, first]
+    this.#date.value = iso(first)
+    this.#end.value = iso(last)
+    if (!selecting && this.value !== before) this.hidePicker(false)
+  }
+  _store() {
+    this._internals.setFormValue(this.mode === 'range' && !this.complete ? null : this.value)
+  }
+  _problem() {
+    if (day(this.min) != null && day(this.max) != null && day(this.min) > day(this.max))
+      return [{ customError: true }, '可选日期范围为空']
+    if (!this.#date.validity.valid) return [this.#date.validity, this.#date.validationMessage]
+    if (this.mode === 'range' && this.start) {
+      if (!this.end) return [{ customError: true }, '请选择结束日期']
+      if (!this.#end.validity.valid) return [this.#end.validity, this.#end.validationMessage]
+    }
+  }
+  _draw() {
+    this._clear.hidden = this._locked || !this.value
+    this._text.toggleAttribute('data-empty', !this.start)
+    const end = this.start.slice(0, 4) === this.end.slice(0, 4) ? this.end.slice(5) : this.end
+    const value = this.start + (end ? ' 至 ' + end : '')
+    text(this._text, value || this.placeholder || (this.mode === 'range' ? '请选择日期区间' : '请选择日期'))
+  }
+  #select(value) {
+    if (this._locked) return
+    const wasOpen = this.open
+    if (this.value !== value) {
+      this._dirty = true
+      this._write(value, true)
+      this._commit()
+    }
+    if (wasOpen) this.hidePicker()
+    else this.focus({ preventScroll: true })
+  }
+  #prepare() {
+    if (!this.#calendar) {
+      const cal = (this.#calendar = document.createElement(calendarTag))
+      const cancel = document.createElement('button')
+      cancel.slot = 'actions'
+      cancel.part.add('cancel')
+      cancel.type = 'button'
+      cancel.textContent = '取消'
+      cancel.addEventListener('click', () => this.hidePicker())
+      cal.append(cancel)
+      cal[calendarSelection] = (detail) => {
+        if (this.open) this.#select(detail.value)
+      }
+      this._panel.append(cal)
+    }
+    const cal = this.#calendar
+    for (const key of ['mode', 'min', 'max', 'step', 'locale', 'first-day']) {
+      const value = this.getAttribute(key)
+      if (value == null) cal.removeAttribute(key)
+      else if (cal.getAttribute(key) !== value) cal.setAttribute(key, value)
+    }
+    cal.setAttribute('step-base', this.#date.defaultValue || '1970-01-01')
+    cal.value = this.value
+  }
+  #layout() {
+    const area = bounds(this)
+    const rect = this._control.parentElement.getBoundingClientRect()
+    const width = Math.min(346, area.width)
+    this._layer.style.width = width + 'px'
+    const ideal = 149 + 6 * clamp((width - 18) / 7, 30, 44)
+    const pos = basePlacement(rect, area, width, ideal, this.matches(':dir(rtl)'))
+    const center = pos.heightMax < Math.min(330, ideal)
+    const limit = Math.floor(center ? area.height : pos.heightMax)
+    this._panel.style.maxHeight = limit + 'px'
+    this._panel.style.setProperty('--grow-calendar-height', Math.max(1, limit - 2) + 'px')
+    this._panel.style.setProperty('--grow-calendar-cell', clamp(Math.floor((limit - 150) / 6), 30, 44) + 'px')
+    this._panel.dataset.side = center ? 'center' : pos.up ? 'top' : 'bottom'
+    const height = this._panel.offsetHeight
+    const y = center
+      ? area.top + (area.height - height) / 2
+      : pos.up
+        ? rect.top - height - 8
+        : rect.bottom + 8
+    this._layer.style.left = pos.x + 'px'
+    this._layer.style.top = clamp(y, area.top, area.bottom - height) + 'px'
+    this.#calendar._reveal()
+  }
+  get open() {
+    return !!this.#close
+  }
+  set open(value) {
+    if (!this.#ready || !this.isConnected) this.toggleAttribute('open', !!value)
+    else if (value) this.showPicker()
+    else this.hidePicker()
+  }
+  #state(open) {
+    this.#reflect = true
+    this.toggleAttribute('open', open)
+    this.#reflect = false
+    this._control.setAttribute('aria-expanded', String(open))
+  }
+  showPicker() {
+    if (!this.isConnected || this.open) return
+    if (this._locked) {
+      this.#state(false)
+      return
+    }
+    this.#prepare()
+    this.#close = watchLayer(
+      this,
+      this._control.parentElement,
+      this._layer,
+      () => this.#layout(),
+      (restore) => this.hidePicker(restore)
+    )
+    this.#state(true)
+    this._panel.scrollTop = 0
+    this.#calendar.focus({ preventScroll: true })
+    emit(this, 'grow-open')
+  }
+  hidePicker(restore = true) {
+    if (!this.#close) return
+    const close = this.#close
+    this.#close = null
+    close()
+    this.#state(false)
+    if (restore) this.focus({ preventScroll: true })
+    emit(this, 'grow-close')
+  }
+  formResetCallback() {
+    this.hidePicker(false)
+    super.formResetCallback()
+  }
+  click() {
+    this._control.click()
+  }
+}
+reflect(GrowDatePicker, ['placeholder', 'locale', 'autocomplete'])
 
 // Resolve radio navigation before changing anything. Focus follows selection;
 // a disabled item is never included in this list.

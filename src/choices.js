@@ -10,7 +10,8 @@ const css =
   [part=frame]{display:flex;align-items:center;border:1px solid var(--grow-border);border-radius:var(--grow-radius-control);
     min-height:46px;position:relative;background:var(--grow-surface);
     transition:border-color .16s,box-shadow .16s}
-  [part=frame]:focus-within,:host([open]) [part=frame]{border-color:var(--grow-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--grow-focus) 16%,transparent)}
+  :host([open]) [part=frame]{border-color:var(--grow-focus)}
+  [part=trigger]:focus-visible,[part=clear]:focus-visible{outline-offset:-2px;border-radius:var(--grow-radius-control)}
   button{padding:0;appearance:none;border:0;color:inherit;background:none;cursor:pointer;
     min-height:40px;font-weight:500;touch-action:manipulation;border-radius:10px;user-select:none}
   button:disabled{opacity:.45;cursor:not-allowed}

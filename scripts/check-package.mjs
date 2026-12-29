@@ -27,7 +27,7 @@ try {
       file,
       /^(?:[a-z-]+(?:\.js|\.d\.ts)|tokens\.css|native(?:[/\\](?:GrowTokens\.(?:swift|kt)|grow_tokens\.dart))?)$/
     )
-  const entries = ['all', 'bloom', 'symbols', 'auto', ...core, ...Object.keys(extensions)]
+  const entries = ['all', 'bloom', 'colors', 'symbols', 'auto', ...core, ...Object.keys(extensions)]
   const consumer = createRequire(join(tmp, 'demo.mts'))
   const source = []
   for (const name of entries) {

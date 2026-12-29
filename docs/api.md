@@ -1,4 +1,4 @@
-# grow-ui 接口手册 · v0.2.0
+# grow-ui 接口手册 · v0.3.0
 
 基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 `auto.js` 根据标签加载，或用 `all.js` 一次注册全部标签。下方基础控件示例默认已引入 `grow-ui.js`，其余组的脚本放在各自手册里。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
 
@@ -75,7 +75,7 @@ import { notify } from './overlays.js'
 
 | HTML 特性 | 作用 |
 | --- | --- |
-| `variant` | 省略为实色主按钮。另有 `secondary`、`neutral`、`soft`、`ghost`、`link`、`danger` |
+| `variant` | 省略为实色主按钮。另有 `secondary`、`accent-secondary`、`neutral`、`soft`、`ghost`、`link`、`danger` |
 | `size`、`block` | 常规最小高度 44 px，`sm` 为 36 px，`lg` 为 50 px。`block` 占满可用宽度 |
 | `shape` | 默认圆角矩形。可选 `pill`、`square`、`circle`。后两者适合单个图标 |
 | `disabled`、`loading` | 同名布尔属性可读写。忙碌时保留内容宽度，显示进度标记并阻止激活 |
@@ -83,7 +83,7 @@ import { notify } from './overlays.js'
 | `type`、`form`、`name`、`value` | 无 `href` 时默认普通按钮。`submit` 触发表单校验与提交，`reset` 重置表单。可用 `form` 指定关联表单 ID |
 | `aria-label`、`aria-expanded`、`aria-haspopup`、`aria-pressed`、`aria-current` | 转给内部按钮或链接。只有图标时提供动作名称 |
 
-默认插槽接收文字或图标。监听 `click`，可用 `event.preventDefault()` 取消默认操作。`.focus(options)`、`.click()` 转给内部控件，`.form` 只读。表单提交使用临时原生按钮，`submit` 事件的 `submitter` 是该按钮，可读取它的 `name` 和 `value`。部件为 `base`、`content`。
+`secondary` 在中性表面加入少量辅助色，`accent-secondary` 使用主题的辅助色与配套前景色。默认插槽接收文字或图标。监听 `click`，可用 `event.preventDefault()` 取消默认操作。`.focus(options)`、`.click()` 转给内部控件，`.form` 只读。表单提交使用临时原生按钮，`submit` 事件的 `submitter` 是该按钮，可读取它的 `name` 和 `value`。部件为 `base`、`content`。
 
 ## 表单字段通用接口
 
@@ -163,6 +163,8 @@ mail.addEventListener('input', () => { mail.error = '' }, { once: true })
 - 组的 `.options` 返回直接选项数组。`.value` 返回当前可用选项的值。指定值无效或被禁用时回退到第一项可用值，没有可用项时返回空字符串。用 `name`、`form` 参与表单，重置时恢复首次连接的选择。分组没有 `required` 校验。
 - 用户切换选项时，组依次派发 `input` 和 `change`。方向键循环选择并跳过禁用项，Home 和 End 跳到首尾。组的部件为 `track`、`indicator`。
 
+鼠标和触摸选中时，底板滑向新值。用键盘进入或切换时，只在当前选项内绘制焦点环，外层不会重复描边。选项按钮的样式部件为 `base`。
+
 ## grow-dialog · 模态对话框
 
 ```html
@@ -225,7 +227,7 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 
 `animated` 在指针移入或焦点进入时描画图标。图标位于 `grow-button` 或 `grow-option` 内时由最近的控件触发。`.play()` 手动播放一次，减少动态时跳过。
 
-从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.2.0 内置以下 36 个名称。
+从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.3.0 内置以下 36 个名称。
 
 | 用途 | 名称 |
 | --- | --- |
@@ -270,6 +272,8 @@ GrowIcon.register({ 'flight-path': ['M3 18Q7 4 20 7', 'M15 3l5 4-6 4'] })
 
 ## 排列与容器
 
+徽标可使用 `tone="accent"`、`secondary`、`success`、`info`、`warning` 和 `danger`。状态色随主题变化，状态名称需要同时可读。
+
 ```html
 <grow-grid gap="16" style="--grow-min: 210px">
   <grow-card pad="20" raised>
@@ -289,9 +293,13 @@ GrowIcon.register({ 'flight-path': ['M3 18Q7 4 20 7', 'M15 3l5 4-6 4'] })
 | `grow-stack` | 默认纵向，`gap` 回退到 12。`row` 改横向，`wrap` 允许换行，`center` 双轴居中，`spread` 主轴两端分布 |
 | `grow-grid` | `gap` 回退到 16。默认按可用宽度自动放列，`--grow-min` 默认为 230px。`columns` 固定列数，向下取整且至少为 1 |
 | `grow-card` | `pad` 回退到 20。`raised` 增加投影，`soft` 使用弱底色并隐藏边界 |
-| `grow-badge` | 默认中性色。`tone="accent"` 或 `tone="danger"` 改变语义色，`dot` 添加圆点。适合不换行的短文字 |
+| `grow-badge` | 默认中性色。`tone` 可取 `accent`、`secondary`、`danger`、`info`、`success`、`warning`，`dot` 添加圆点。适合不换行的短文字 |
 
 ## 主题与切换
+
+[打开官网主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes) · [配色生成与导出](./colors.md)
+
+`grow-ui/colors` 提供 `createPalette`、`applyPalette`、`resetPalette` 和 `paletteCSS`，支持页面级和局部的主色、辅助色和状态色。默认系统偏好与明暗切换由基础入口处理，两者可以独立使用。
 
 ```html
 <grow-button id="appearance" variant="secondary">切换明暗</grow-button>
@@ -319,19 +327,25 @@ GrowIcon.register({ 'flight-path': ['M3 18Q7 4 20 7', 'M15 3l5 4-6 4'] })
 
 | 角色 | 名称 | 浅色 | 深色 |
 | --- | --- | --- | --- |
-| 画布 | `canvas` | `#f9fbfb` | `#080b0e` |
-| 表面 | `surface` | `#ffffff` | `#11161b` |
-| 弱底 | `soft` | `#edf1f2` | `#1c232a` |
-| 正文 | `fg` | `#10161b` | `#f1f5f6` |
-| 辅助文字 | `muted` | `#56626b` | `#a0abb5` |
-| 分隔线 | `line` | `#dce3e5` | `#283138` |
-| 控件边界 | `border` | `#77858c` | `#788792` |
-| 强调面 | `accent` | `#39e6be` | `#6af4ce` |
-| 强调面上的字 | `on-accent` | `#06251e` | `#052119` |
-| 选中边界 | `active` | `#008567` | `#5ae9c3` |
-| 焦点 | `focus` | `#006b58` | `#6af4ce` |
-| 错误与危险 | `danger` | `#ba243e` | `#ff8696` |
-| 发光 | `glow` | `#18bca6` | `#60f7d6` |
+| 页面背景 | `canvas` | `#f9fcfb` | `#080c0c` |
+| 卡片与输入表面 | `surface` | `#ffffff` | `#101616` |
+| 弱底 | `soft` | `#eaf1f0` | `#1a2423` |
+| 正文 | `fg` | `#0e1717` | `#f1f6f5` |
+| 辅助文字 | `muted` | `#4e6664` | `#9ab4b2` |
+| 分隔线 | `line` | `#d9e4e3` | `#293332` |
+| 控件边框 | `border` | `#6d8281` | `#798e8d` |
+| 主色 | `accent` | `#39e6be` | `#69f5d0` |
+| 主色上的字 | `on-accent` | `#09121b` | `#09121b` |
+| 选中边界与强调文字 | `active` | `#007760` | `#41ebc3` |
+| 焦点与链接 | `focus` | `#006450` | `#56fad1` |
+| 光晕 | `glow` | `#00be9b` | `#3ee9c1` |
+| 辅助色 | `secondary` | `#4685ff` | `#79a8ff` |
+| 辅助色上的字 | `on-secondary` | `#09121b` | `#09121b` |
+| 辅助强调 | `secondary-active` | `#1854ca` | `#99bdff` |
+| 成功 | `success` | `#007343` | `#75d69d` |
+| 警告 | `warning` | `#854f00` | `#fdb05f` |
+| 错误与危险 | `danger` | `#bb093b` | `#ff9ca1` |
+| 信息 | `info` | `#1652c8` | `#98bdff` |
 
 - **间距**　`--grow-space-0` 至 `--grow-space-8` 依次为 4、8、12、16、20、24、32、48、64 px。下标从 0 开始。
 - **圆角**　`--grow-radius-` 后接 `small`、`control`、`panel`、`large`，值依次为 8、13、20、24 px。

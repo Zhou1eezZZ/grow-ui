@@ -1,8 +1,8 @@
 // All sizes refer to independently downloadable gzip level 9 bundles, in KiB.
 export const extensions = {
   choices: ['选择与菜单', '选择', 12],
-  forms: ['表单与输入', '表单', 14],
-  pickers: ['日期与筛选', '表单', 16],
+  forms: ['表单与输入', '表单', 23],
+  pickers: ['日期与筛选', '表单', 19],
   flyouts: ['气泡与通知', '反馈', 8.5],
   feedback: ['状态与反馈', '反馈', 8],
   reading: ['文字与阅读', '数据', 11],
@@ -22,6 +22,8 @@ export const extensions = {
 export const core = ['button', 'theme', 'fields', 'segmented', 'layout', 'overlays', 'icon', 'code']
 export const assetNames = [
   'manrope-OFL.txt',
+  'museomoderno-OFL.txt',
+  'museomoderno.woff2',
   'manrope.woff2',
   'github.svg',
   'sprout.svg',

@@ -17,22 +17,56 @@ const declarations = (pairs, prefix = '', unit = '') =>
     .map(([prop, value]) => `--grow-${prefix}${prop}:${value}${unit};`)
     .join('')
 
+// Custom-property switches keep each scheme bound to the closest theme or
+// palette boundary. A nested dark preview still sees its outer brand colors.
+export function colorRules() {
+  const { light, dark } = tokens.color
+  const day = '--grow-day:initial;--grow-night: ;color-scheme:light;'
+  const night = '--grow-day: ;--grow-night:initial;color-scheme:dark;'
+  return (
+    ':where(:root,[data-grow-theme="system"]){' +
+    day +
+    '}' +
+    '@media(prefers-color-scheme:dark){:where(:root,[data-grow-theme="system"]){' +
+    night +
+    '}}' +
+    ':where([data-grow-theme="light"]){' +
+    day +
+    '}' +
+    ':where([data-grow-theme="dark"]){' +
+    night +
+    '}' +
+    ':where(:root,[data-grow-theme],[data-grow-palette]){' +
+    Object.keys(light)
+      .map(
+        (k) =>
+          '--grow-' +
+          k +
+          ':var(--grow-day,var(--grow-light-' +
+          k +
+          ',' +
+          light[k] +
+          ')) var(--grow-night,var(--grow-dark-' +
+          k +
+          ',' +
+          dark[k] +
+          '));'
+      )
+      .join('') +
+    '}'
+  )
+}
+
 export function tokenSheet() {
-  const { color, radius, motion, space, type } = tokens
+  const { radius, motion, space, type } = tokens
   const curves = Object.fromEntries(
     Object.entries(motion.curve).map(([k, v]) => [k, 'cubic-bezier(' + v + ')'])
   )
   const spring = sampleSpring(motion.spring, motion.durationMs.spring)
-  const light = declarations(color.light)
-  const dark = declarations(color.dark)
   // :where keeps app overrides possible without !important or a specificity race.
   return (
     `:where(:root){${declarations(curves)}${declarations(radius, 'radius-', 'px')}${declarations(space, 'space-', 'px')}${declarations(type, 'type-', 'px')}${declarations(motion.durationMs, 'time-', 'ms')}--grow-spring:var(--grow-ease);}` +
     `@supports(transition-timing-function:linear(0,1)){:where(:root){--grow-spring:linear(${spring});}}` +
-    `:where(:root,[data-grow-theme="system"]){${light}}` +
-    `@media(prefers-color-scheme:dark){:where(:root,[data-grow-theme="system"]){${dark}}}` +
-    `:where([data-grow-theme="system"]){color-scheme:light dark}` +
-    `:where([data-grow-theme="light"]){${light}color-scheme:light}` +
-    `:where([data-grow-theme="dark"]){${dark}color-scheme:dark}`
+    colorRules()
   )
 }

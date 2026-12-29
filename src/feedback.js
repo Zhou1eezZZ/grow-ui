@@ -4,8 +4,9 @@ const base = `
   :host{display:block;color:var(--grow-fg);font-size:var(--grow-type-label);line-height:1.55;min-width:0;max-width:100%;overflow-wrap:anywhere}
   :host{--tone:var(--grow-focus)}
   :host([tone=error]){--tone:var(--grow-danger)}
-  :host([tone=info]){--tone:var(--grow-fg)}
-  :host([tone=warning]){--tone:var(--grow-fg)}
+  :host([tone=info]){--tone:var(--grow-info)}
+  :host([tone=success]){--tone:var(--grow-success)}
+  :host([tone=warning]){--tone:var(--grow-warning)}
   svg{display:block;flex:none;color:var(--tone);width:1.45em;height:1.45em}
   button{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;cursor:pointer;
     border:none;background:none;border-radius:var(--grow-radius-small);color:var(--grow-muted);
@@ -109,7 +110,7 @@ export class GrowAlert extends Message {
       [part=close]{margin-block:-11px;margin-inline:-5px -11px}
       [part=close] svg{color:inherit;width:18px;height:18px}
       :host([tone=error]) [part=base]{border-color:color-mix(in srgb,var(--grow-danger) 42%,var(--grow-line))}
-      :host([tone=warning]) [part=base]{border-inline-start:3px solid var(--grow-fg)}
+      :host([tone=warning]) [part=base]{border-inline-start:3px solid var(--grow-warning)}
       @media(forced-colors:active){[part=base]{border:1px solid CanvasText}}
     `
     )

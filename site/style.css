@@ -1,4 +1,10 @@
 @font-face {
+  font-family: MuseoModerno;
+  src: url(./assets/museomoderno.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
   font-family: Manrope;
   src: url(./assets/manrope.woff2) format('woff2');
   font-weight: 200 800;
@@ -6,6 +12,7 @@
   font-display: swap;
 }
 :root {
+  --brand-font: MuseoModerno, Manrope, system-ui, sans-serif;
   --grow-font: Manrope, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --page: min(1184px, 89vw);
   --site-width: min(1280px, 91vw);
@@ -94,17 +101,104 @@ header {
   height: 100%;
 }
 #bar [data-logo] {
-  font-weight: 800;
-  font-size: 25px;
-  letter-spacing: -1.35px;
+  font-size: 26px;
   --gap: 6px;
 }
 #bar [data-logo]::part(base) {
   border: none;
   padding-block: 0;
 }
-[data-logo] img {
-  filter: drop-shadow(0 0 9px #4cdac422);
+[data-sprout] {
+  display: inline-block;
+  flex: none;
+  width: 1.43em;
+  height: 1.43em;
+  background: linear-gradient(
+    50deg,
+    var(--grow-secondary-active) 10%,
+    var(--grow-secondary) 31%,
+    var(--grow-glow) 58%,
+    var(--grow-accent) 86%
+  );
+  mask: url(assets/sprout.svg?v=3) center/contain no-repeat;
+  -webkit-mask: url(assets/sprout.svg?v=3) center/contain no-repeat;
+  transform-origin: 50% 88%;
+}
+[data-wordmark],
+footer grow-stack [data-wordmark],
+footer grow-stack [data-wordmark] span {
+  color: var(--grow-fg);
+  font: 665 1em/1.2 var(--brand-font);
+  letter-spacing: -0.046em;
+}
+[data-logo] [data-wordmark] {
+  padding-bottom: 0.04em;
+}
+footer grow-stack [data-wordmark] {
+  font-size: 19px;
+}
+footer grow-stack [data-sprout] {
+  width: 27px;
+  height: 27px;
+  margin-right: -5px;
+}
+@keyframes unfoldMark {
+  from {
+    opacity: 0.2;
+    transform: translateY(2px) scale(0.78, 0.57) rotate(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-logo] [data-sprout] {
+    animation: unfoldMark 0.58s var(--grow-spring) both;
+    transition: transform 0.48s var(--grow-spring);
+  }
+  [data-logo]:is(:hover, :focus-within) [data-sprout] {
+    scale: 1.065;
+    rotate: 4deg;
+  }
+}
+@media (forced-colors: active) {
+  [data-sprout] {
+    background: LinkText;
+  }
+}
+#paletteToggle {
+  --gap: 7px;
+  --pad: 9px;
+  --height: 40px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#paletteToggle::part(base) {
+  border-radius: 12px;
+}
+#paletteToggle[aria-expanded='true']::part(base) {
+  background: var(--grow-soft);
+}
+[data-color-indicator] {
+  display: inline-block;
+  inline-size: 19px;
+  block-size: 19px;
+  border-radius: 50%;
+  background: linear-gradient(125deg, var(--grow-accent) 0 48%, var(--grow-secondary) 52% 100%);
+  box-shadow:
+    0 0 0 2px var(--grow-surface),
+    0 0 0 3px var(--grow-line),
+    inset 0 0 0 1px #0001;
+}
+@media (max-width: 1170px) {
+  [data-color-text] {
+    display: none;
+  }
+  #paletteToggle {
+    --pad: 0px;
+    width: 41px;
+  }
 }
 nav {
   display: flex;
@@ -133,7 +227,7 @@ nav grow-button[data-active]:after {
   height: 2px;
   background: var(--grow-active);
   border-radius: 9px;
-  box-shadow: 0 0 9px #4dfad44f;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--grow-glow) 29%, transparent);
 }
 #utilities {
   color: var(--grow-fg);
@@ -278,14 +372,19 @@ footer > grow-stack {
   box-shadow: 0 0 8px currentColor;
 }
 [data-intro] h1 {
-  font-weight: 800;
+  font-family: var(--brand-font);
+  font-weight: 675;
   font-size: clamp(96px, 8.8vw, 132px);
-  letter-spacing: -0.065em;
+  letter-spacing: -0.057em;
   line-height: 1.12;
   margin: 5px 0 24px -0.045em;
 }
-[data-intro] h1 span {
-  background: linear-gradient(to bottom, var(--grow-active) 33%, var(--grow-fg) 33%);
+[data-intro] h1 span,
+[data-logo] [data-wordmark] span,
+footer grow-stack [data-wordmark] span {
+  padding-inline-end: 0.07em;
+  margin-inline-end: -0.07em;
+  background: linear-gradient(to bottom, var(--grow-active) 37%, var(--grow-fg) 37%);
   background-clip: text;
   color: transparent;
 }
@@ -320,7 +419,7 @@ footer > grow-stack {
 }
 #actions grow-button:first-child::part(base) {
   box-shadow:
-    0 0 22px #48ebc219,
+    0 0 22px color-mix(in srgb, var(--grow-glow) 10%, transparent),
     inset 0 1px #ffffff5c;
 }
 [data-sectionhead] {
@@ -837,7 +936,7 @@ article [data-back] {
     font-size: 22px;
     --gap: 5px;
   }
-  [data-logo] img {
+  [data-logo] [data-sprout] {
     width: 31px;
     height: 31px;
   }
@@ -1302,4 +1401,36 @@ article th {
 
 article td[data-label='总时长'] {
   white-space: nowrap;
+}
+
+@media (max-width: 845px) and (min-width: 761px) {
+  #bar nav {
+    gap: 10px;
+    font-size: 12px;
+  }
+  #bar [data-logo] {
+    font-size: 21px;
+  }
+}
+@media (max-width: 370px) {
+  #bar {
+    gap: 2px;
+  }
+  #bar [data-logo] {
+    font-size: 20px;
+    --gap: 3px;
+  }
+  #bar #utilities {
+    gap: 0;
+  }
+  #bar #utilities grow-button {
+    --height: 39px;
+    width: 39px;
+  }
+}
+@media (forced-colors: active) {
+  [data-logo] [data-wordmark] span,
+  footer grow-stack [data-wordmark] span {
+    color: LinkText;
+  }
 }

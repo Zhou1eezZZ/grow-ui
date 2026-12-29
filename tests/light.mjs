@@ -44,7 +44,7 @@ export async function testLight(page, base) {
     data.push(card.tone, card.intensity)
     return data
   })
-  assert.deepEqual(setup, [true, 'tide', 75, true, 'true', 'tide', 100])
+  assert.deepEqual(setup, [true, 'theme', 75, true, 'true', 'tide', 100])
   const count = () => page.evaluate(() => window.tour.count)
   const sample = () => page.evaluate(() => window.tour.pixels())
   const idle = async (why) => {

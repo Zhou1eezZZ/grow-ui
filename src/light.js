@@ -71,6 +71,7 @@ export class GrowGlowCard extends HTMLElement {
   #brightness = 0
   #phase = 0.45
   #colors = palettes.tide
+  #pair = palettes.tide
   #source
   #fade = 1
   #point = [0.8, 0.2]
@@ -146,7 +147,7 @@ export class GrowGlowCard extends HTMLElement {
   }
   get tone() {
     const val = this.getAttribute('tone')
-    return Object.hasOwn(palettes, val) ? val : 'tide'
+    return !val || val === 'theme' ? 'theme' : Object.hasOwn(palettes, val) ? val : 'tide'
   }
   set tone(v) {
     this.setAttribute('tone', v)
@@ -158,13 +159,16 @@ export class GrowGlowCard extends HTMLElement {
     this.setAttribute('intensity', v)
   }
   connectedCallback() {
-    this.#colors = palettes[this.tone]
+    this.#colors = this.#pair
     this.#fade = 1
     this.#size.observe(this)
     this.#size.observe(this.#panel)
     this.#view.observe(this)
     for (let owner = this; owner; owner = owner.parentElement || owner.getRootNode().host)
-      this.#theme.observe(owner, { attributes: true, attributeFilter: ['data-grow-theme', 'style'] })
+      this.#theme.observe(owner, {
+        attributes: true,
+        attributeFilter: ['data-grow-theme', 'data-grow-palette', 'style']
+      })
     for (const q of [this.#preferences, this.#system, this.#contrast])
       q.addEventListener('change', this.#measure)
     document.addEventListener('visibilitychange', this.#update)
@@ -217,7 +221,20 @@ export class GrowGlowCard extends HTMLElement {
       radius: Math.min(radius, panel.width / 2, panel.height / 2)
     }
     const color = getComputedStyle(this, '::before').backgroundColor
-    const raw = getComputedStyle(this).getPropertyValue('--grow-surface').trim()
+    const computed = getComputedStyle(this)
+    const raw = computed.getPropertyValue('--grow-surface').trim()
+    const pair =
+      this.tone === 'theme'
+        ? ['--grow-glow', '--grow-secondary'].map((key, i) => {
+            const color = computed.getPropertyValue(key).trim()
+            return /^#[0-9a-f]{6}$/i.test(color) ? color : palettes.tide[i]
+          })
+        : palettes[this.tone]
+    if (pair.some((c, i) => c !== this.#pair[i])) {
+      this.#pair = pair
+      this.#source = this.#colors
+      this.#fade = 0
+    }
     const rgb = /^#[0-9a-f]{6}$/i.test(raw)
       ? raw
           .slice(1)
@@ -235,7 +252,7 @@ export class GrowGlowCard extends HTMLElement {
     const show = this.#target()
     if (this.paused || this.#preferences.matches) {
       this.#brightness = show
-      this.#colors = palettes[this.tone]
+      this.#colors = this.#pair
       this.#fade = 1
       this.#draw()
     } else if (show || this.#brightness) {
@@ -258,7 +275,7 @@ export class GrowGlowCard extends HTMLElement {
       this.#phase += dt * 0.00042 * speed
       if (this.#fade < 1) {
         this.#fade = Math.min(this.#fade + dt / 280, 1)
-        this.#colors = mix(this.#source, palettes[this.tone], this.#fade)
+        this.#colors = mix(this.#source, this.#pair, this.#fade)
       }
       this.#brightness += (goal - this.#brightness) * (1 - Math.exp(-dt / (goal > 0.01 ? 160 : 320)))
       if (Math.abs(this.#brightness - goal) < 0.002) this.#brightness = goal
@@ -365,7 +382,7 @@ export class GrowGlowCard extends HTMLElement {
       ctx.fillStyle = radial(u, v, range, color)
       ctx.fillRect(u - range, v - range, range * 2, range * 2)
       ctx.globalAlpha = alpha(i ? 0.82 : 1)
-      ctx.strokeStyle = radial(u, v, spread * 1.6, this.#dark && i ? '#e2fffe' : color)
+      ctx.strokeStyle = radial(u, v, spread * 1.6, this.#dark && i ? '#f4ffff' : color)
       ctx.stroke(frame)
     }
     ctx.restore()

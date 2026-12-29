@@ -6,12 +6,12 @@ const css = `
   :host([size="lg"]){--height:50px;--pad:23px;--gap:10px;font-size:16px}
   :host([block]){display:flex}
   button,a{
-    --bg:var(--grow-accent);--ink:var(--grow-on-accent);--edge:#0002;
+    --bg:var(--grow-accent);--ink:var(--grow-on-accent);--edge:var(--grow-active);
     --high:#ffffff46;--low:#00000014;--lift:0 2px 4px #0000000d,0 1px 2px #0001;
     position:relative;display:inline-flex;justify-content:center;align-items:center;flex:1;
     font:inherit;font-weight:600;letter-spacing:inherit;min-width:0;min-height:var(--height);
     line-height:1.4;padding:6px var(--pad);border:1px solid var(--edge);cursor:pointer;
-    text-decoration:none;color:var(--ink);background:linear-gradient(#ffffff0f,#00000007),var(--bg);
+    text-decoration:none;color:var(--ink);background:var(--bg);
     box-shadow:inset 0 1px var(--high),inset 0 -1px var(--low),var(--lift);
     border-radius:var(--grow-button-radius,var(--grow-radius-control));touch-action:manipulation;
     transition:transform var(--grow-time-press) var(--grow-ease),box-shadow var(--grow-time-shadow),
@@ -20,9 +20,10 @@ const css = `
   :host([shape="pill"]) :is(button,a){border-radius:100vmax}
   :host([shape="square"]) :is(button,a){width:var(--height);height:var(--height);padding:0}
   :host([shape="circle"]) :is(button,a){width:var(--height);height:var(--height);padding:0;border-radius:50%}
-  :host([variant="secondary"]) :is(button,a){--bg:var(--grow-surface);--ink:var(--grow-fg);--edge:var(--grow-line);--high:#ffffff10;--low:#0000000c}
+  :host([variant="secondary"]) :is(button,a){--bg:color-mix(in srgb,var(--grow-secondary) 4%,var(--grow-surface));--ink:var(--grow-fg);--edge:var(--grow-line);--high:#ffffff10;--low:#0000000c}
+  :host([variant="accent-secondary"]) :is(button,a){--bg:var(--grow-secondary);--ink:var(--grow-on-secondary);--edge:var(--grow-secondary-active)}
   :host([variant="neutral"]) :is(button,a){--bg:var(--grow-fg);--ink:var(--grow-canvas);--high:#ffffff25}
-  :host([variant="danger"]) :is(button,a){--bg:var(--grow-danger);--ink:var(--grow-surface)}
+  :host([variant="danger"]) :is(button,a){--bg:var(--grow-danger);--ink:var(--grow-surface);--edge:var(--bg)}
   :host([variant="soft"]) :is(button,a){background:var(--grow-soft);color:var(--grow-fg);border-color:transparent;box-shadow:none}
   :host(:is([variant="ghost"],[variant="link"])) :is(button,a){background:transparent;color:inherit;box-shadow:none;border-color:transparent}
   :host([variant="link"]) :is(button,a){padding-inline:0;font-weight:inherit;min-height:unset;text-align:inherit}

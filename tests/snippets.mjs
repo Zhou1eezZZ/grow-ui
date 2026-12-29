@@ -7,23 +7,16 @@ export async function testSnippets(page, base) {
   await page.goto(base + '#components')
   await page.locator('[data-filters]').waitFor()
   const snippets = await page.evaluate(async () => {
-    const { entries, detail } = await import('./catalog.js')
-    const t = document.createElement('template')
-    return entries.map((item) => {
-      t.innerHTML = detail(item)
-      return [item.id, t.content.querySelector('[data-detail] > grow-code').textContent.trim()]
-    })
+    const { entries, sampleHTML } = await import('./catalog.js')
+    const { sourceFor } = await import('./guide-code.js')
+    return entries.map((item) => [item.id, sourceFor(sampleHTML(item), item.id, 'html')])
   })
   const html = new Map(snippets)
   const host = createServer((req, res) => {
     const sample = html.get(req.url.slice(1))
     if (!sample) return res.writeHead(204).end()
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-    res.end(
-      '<!doctype html><html lang="zh-CN"><meta name="viewport" content="width=device-width"><title>Demo</title><body>' +
-        sample +
-        '</body></html>'
-    )
+    res.end(sample)
   })
   await new Promise((resolve, reject) => host.once('error', reject).listen(0, '127.0.0.1', resolve))
   try {

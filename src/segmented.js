@@ -1,4 +1,4 @@
-import { define, mount, emit } from './core.js'
+import { define, mount, emit, focusByInput } from './core.js'
 
 export class GrowOption extends HTMLElement {
   constructor() {
@@ -14,12 +14,14 @@ export class GrowOption extends HTMLElement {
         white-space:nowrap;border-radius:10px;transition:color .16s;touch-action:manipulation}
       /* Hit-test the button, including taps directly over its slotted text. */
       slot{pointer-events:none}
+      button:focus-visible,button[data-input=key]:focus{outline-offset:-2px}
       button:disabled{opacity:.46;cursor:not-allowed}
       button[aria-checked="true"]{color:var(--grow-fg)}
       @media(hover:hover){button:not(:disabled):hover{color:var(--grow-fg)}}
       @media(forced-colors:active){button[aria-checked="true"]{outline:1px solid Highlight}}
     `
     )
+    focusByInput(this.control)
   }
   get control() {
     return this.shadowRoot.querySelector('button')
@@ -74,7 +76,6 @@ export class GrowSegmented extends HTMLElement {
         background:var(--grow-surface)}
       i[data-slide]{transition:transform var(--grow-time-move) var(--grow-ease),width var(--grow-time-move) var(--grow-ease)}
       @media(pointer:coarse){::slotted(grow-option){min-height:44px}}
-      :host(:focus-within){outline:2px solid var(--grow-focus);outline-offset:2px}
     `
     )
     this.#track = root.querySelector('div')

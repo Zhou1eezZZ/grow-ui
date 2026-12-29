@@ -1,5 +1,6 @@
 import { getTheme, setTheme, resolvedTheme, notify } from './grow-ui.js'
 import './bloom.js'
+import { setupPalettes, editorPage, connectEditor } from './themes.js'
 import {
   icon,
   link,
@@ -11,6 +12,8 @@ import {
   featured,
   catalog,
   detail,
+  sampleHTML,
+  standaloneView,
   cards,
   controls,
   bindDemos
@@ -50,6 +53,14 @@ function chooseTheme(mode, event) {
 }
 themeButton.addEventListener('click', (e) => chooseTheme(resolvedTheme() === 'dark' ? 'light' : 'dark', e))
 window.addEventListener('grow-theme-change', syncTheme)
+window.addEventListener('grow-palette-change', syncTheme)
+setupPalettes(chooseTheme)
+window.addEventListener('storage', (event) => {
+  if (event.key === 'grow-ui:theme' || event.key === null) {
+    const value = event.newValue
+    setTheme(['dark', 'light'].includes(value) ? value : 'system', { animate: false })
+  }
+})
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', syncTheme)
 syncTheme()
 const isApple = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -62,7 +73,7 @@ function home() {
     <div data-intro>
       <grow-stack row gap="12" id="version-line">
         <grow-badge tone="accent" dot>v${version}</grow-badge>
-        ${link('components/cascader', '体验级联选择器 ' + icon('arrow', 15), 'data-news')}
+        ${link('themes', '调配你的主题色 ' + icon('arrow', 15), 'data-news')}
       </grow-stack>
       <h1 lang="en">grow-u<span>i</span></h1>
       <h2>会生长的 UI 组件库</h2>
@@ -191,6 +202,7 @@ function openMenu(links, heading) {
 $('#menu').addEventListener('click', () =>
   openMenu(
     $('nav').innerHTML +
+      link('themes', '主题配色') +
       link('research', '研究笔记') +
       `<grow-button variant="link" href="https://github.com/Zhou1eezZZ/grow-ui" target="_blank">GitHub ${icon('diagonal', 16)}</grow-button>`,
     '导航'
@@ -265,6 +277,7 @@ function appearance() {
     <grow-segmented id="themeChoice" label="外观" value="${getTheme()}">
       <grow-option value="light">浅色</grow-option><grow-option value="dark">深色</grow-option><grow-option value="system">跟随系统</grow-option>
     </grow-segmented>
+    ${link('themes', '编辑主题色 ' + icon('arrow', 15))}
   </grow-stack></grow-card>`
 }
 function setupArticle(slug) {
@@ -317,6 +330,7 @@ async function showSearch() {
   searchIndex = [
     ['components', '全部组件', '组件库'],
     ['scenes', '消费场景', '场景'],
+    ['themes', '主题配色', '调色与外观'],
     ...[
       ['shop', '购物 · 选规格到结算'],
       ['post', '创作 · 裁剪和预览动态'],
@@ -407,6 +421,7 @@ search.addEventListener('keydown', (e) => {
 })
 $('#search').addEventListener('click', showSearch)
 window.addEventListener('keydown', (e) => {
+  if (main.dataset.route === 'demo') return
   const command = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'
   const slash =
     e.key === '/' &&
@@ -457,7 +472,16 @@ async function route() {
     title,
     active = slug,
     after
-  if (slug === 'home') {
+  if (slug === 'demo') {
+    const item = entries.find((entry) => entry.id === key)
+    if (!item) {
+      location.replace('#components')
+      return
+    }
+    await hydrate([item])
+    html = standaloneView(item)
+    title = item.name + ' · 组件预览'
+  } else if (slug === 'home') {
     await hydrate(featured)
     html = home()
     title = '会生长的 UI 组件库'
@@ -465,6 +489,10 @@ async function route() {
     await hydrate(entries)
     html = catalog()
     title = '组件'
+  } else if (slug === 'themes') {
+    html = await editorPage()
+    title = '主题配色'
+    after = () => connectEditor(main, signal)
   } else if (slug === 'scenes') {
     const scenes = await import('./scenes.js')
     html = await scenes.view(key)
@@ -480,10 +508,13 @@ async function route() {
     const article = index.find((d) => d.slug === slug)
     const item = slug === 'components' && entries.find((i) => i.id === key)
     if (item) {
-      await hydrate([item])
+      const [guide] = await Promise.all([import('./guide-code.js'), hydrate([item]), import('./choices.js')])
       title = item.name + ' ' + item.en
       html = wrapReading(index, slug, detail(item), item)
-      after = () => setupArticle(slug)
+      after = () => {
+        setupArticle(slug)
+        guide.mountExamples(main, item.id, sampleHTML(item), signal)
+      }
     } else if (article) {
       const response = await fetch('./reading/' + slug + '.html', { signal })
       if (!response.ok) throw Error(slug)
@@ -499,7 +530,8 @@ async function route() {
       html = wrapReading(index, slug, body)
       title = article.title
       active =
-        ['start', 'api', 'platforms'].includes(slug) || entries.some((i) => i.module === slug)
+        ['start', 'api', 'colors', 'snippets', 'platforms'].includes(slug) ||
+        entries.some((i) => i.module === slug)
           ? 'start'
           : 'guide'
       after = () => setupArticle(slug)
@@ -518,6 +550,7 @@ async function route() {
     if (selected) el.setAttribute('aria-current', 'page')
     else el.removeAttribute('aria-current')
   }
+  document.documentElement.toggleAttribute('data-demo-only', slug === 'demo')
   main.innerHTML = html
   main.dataset.route = slug
   document.title = title + ' · grow-ui'

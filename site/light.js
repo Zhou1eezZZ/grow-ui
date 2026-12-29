@@ -4,7 +4,7 @@ export default [
     name: '波形光卡片',
     en: 'Glow Card',
     description: '让双色高光沿圆角轮廓移动。指针靠近时局部亮起，中心内容保持清晰。',
-    preview: `<grow-glow-card tone="tide" active paused dots>
+    preview: `<grow-glow-card tone="theme" active paused dots>
     <grow-stack gap="12">
       <grow-icon name="spark" size="22" duotone></grow-icon>
       <strong>极光观测计划</strong>
@@ -12,7 +12,7 @@ export default [
     </grow-stack>
   </grow-glow-card>`,
     html: `<grow-stack gap="14" style="width:min(100%,390px)">
-  <grow-glow-card tone="tide" active dots>
+  <grow-glow-card tone="theme" active dots>
     <grow-stack gap="15">
       <grow-icon name="spark" size="26" duotone></grow-icon>
       <strong>极光观测计划</strong>
@@ -26,8 +26,8 @@ export default [
     <grow-switch data-pause-light>暂停</grow-switch>
   </grow-stack>
   <grow-slider label="光照强度" value="75"></grow-slider>
-  <grow-segmented value="tide" label="光效颜色">
-    <grow-option value="tide">潮汐</grow-option>
+  <grow-segmented value="theme" label="光效颜色">
+    <grow-option value="theme">随主题</grow-option>
     <grow-option value="dusk">晚霞</grow-option>
     <grow-option value="ember">余烬</grow-option>
   </grow-segmented>

@@ -19,6 +19,18 @@ GROW_BROWSER_ENGINE=webkit npm test
 
 已有本机 Chrome 时，可直接用 `GROW_BROWSER_CHANNEL=chrome npm test`。只运行级联示例使用 `npm run test:cascader`。只回归原版开关使用 `node --test smoke.mjs`。
 
+## 批量验证官网代码
+
+根目录构建完成后，在本目录运行以下命令。先装好前面列出的浏览器。
+
+```sh
+GROW_BROWSERS=chromium,webkit,firefox npm run test:samples
+```
+
+`generated.mjs` 从官网的实际示例生成器取得 110 份源码，经过 Vue 单文件组件编译器、Svelte 编译器、Angular 严格模板编译和 React JSX 转换后逐页加载。脚本验证真实标签注册与可见内容，另点按按钮、级联选择、日期框、下拉框、步进器，并核对表格数据。HTML 跨源回归在根目录 `tests/snippets.mjs` 中执行。
+
+可选传入 `GROW_IOS=1`，使用已安装的 Xcode、Swift 6 与 iOS SDK 类型检查全部 SwiftUI 文件。设置 `ANDROID_JAR` 指向 Android SDK 中的 `android.jar`，再设置 `KOTLINC` 为编译器路径，会同时编译所有 Kotlin 示例。WebView 示例需要应用提供网络、文件等宿主能力。上述编译检查不覆盖真机。
+
 ## 级联选择的共同约定
 
 四个客户端示例都只需 `dist/choices.js`，将它放到示例所在目录或修改导入路径。在框架挂载前先导入模块，保证 `options` 和 `path` 以 JS 数组传递。默认只显示浙江的两个城市。「使用常用地址」演示父级替换选项数组并选中新增的江苏、南京。「重置」回到最初的空选择和选项列表。

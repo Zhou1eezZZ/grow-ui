@@ -4,7 +4,8 @@ import { gzipSync, brotliCompressSync } from 'node:zlib'
 import { extensions } from './modules.mjs'
 const limits = {
   ...Object.fromEntries(Object.entries(extensions).map(([name, [, , limit]]) => [name, limit])),
-  all: 174,
+  all: 180,
+  colors: 6,
   symbols: 9,
   auto: 2,
   'grow-ui': 16,

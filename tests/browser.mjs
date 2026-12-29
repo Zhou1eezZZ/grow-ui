@@ -12,6 +12,10 @@ import { testTouch } from './touch.mjs'
 
 import { testReactions } from './reactions.mjs'
 import { testSymbols } from './symbols.mjs'
+import { testPlatformCode, testStandaloneExamples } from './platforms.mjs'
+import { testDates } from './dates.mjs'
+import { testPalette, testFirstPaint, testThemes, testThemeTouch } from './themes.mjs'
+import { testFocus, testFocusTouch } from './focus.mjs'
 import { testSnippets } from './snippets.mjs'
 import { testGallery } from './gallery.mjs'
 import { testLoading } from './loading.mjs'
@@ -40,6 +44,13 @@ const server = await serve({ test: true })
 const browsers = { chromium, webkit, firefox }
 const jobs = {
   testInteraction,
+  testDates,
+  testPalette,
+  testFirstPaint,
+  testThemes,
+  testThemeTouch,
+  testFocus,
+  testFocusTouch,
   testFields,
   testOverlays,
   testBloom,
@@ -71,7 +82,9 @@ const jobs = {
   testConsumer,
   testReactions,
   testSymbols,
-  testSnippets
+  testSnippets,
+  testPlatformCode,
+  testStandaloneExamples
 }
 let failures = 0
 try {
@@ -88,7 +101,7 @@ try {
       for (const [title, run] of Object.entries(jobs)) {
         if (process.env.GROW_TEST && !title.toLowerCase().includes(process.env.GROW_TEST)) continue
         const page = await browser.newPage(
-          run === testTouch
+          run === testTouch || run === testFocusTouch || run === testThemeTouch || run === testFirstPaint
             ? { hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }
             : { viewport: { width: 1240, height: 870 } }
         )

@@ -11,6 +11,35 @@ export async function testMedia(page, base) {
       .querySelectorAll('grow-audio,grow-video,grow-image-compare')
       .forEach((el) => (el.style.width = '315px'))
   })
+  const anchored = await page.evaluate(() => {
+    const host = document.createElement('div')
+    host.innerHTML =
+      '<grow-audio heading="测试" src="./assets/drift.mp3"></grow-audio><grow-switch>循环</grow-switch>'
+    document.body.append(host)
+    const player = host.firstElementChild,
+      toggle = host.lastElementChild
+    const values = []
+    for (const width of [190, 260, 420]) {
+      host.style.width = width + 'px'
+      const top = () => toggle.getBoundingClientRect().top
+      const before = top()
+      player.media.dispatchEvent(new Event('error'))
+      const during = top()
+      player.media.dispatchEvent(new Event('playing'))
+      values.push([before === during, before === top()])
+    }
+    host.remove()
+    return values
+  })
+  assert.deepEqual(
+    anchored,
+    [
+      [true, true],
+      [true, true],
+      [true, true]
+    ],
+    'An audio retry hint never moves the next control'
+  )
   const compare = page.locator('grow-image-compare')
   await compare.locator('input').press('ArrowRight')
   assert.equal(await compare.evaluate((el) => el.value), 41)

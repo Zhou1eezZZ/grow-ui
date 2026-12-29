@@ -4,14 +4,22 @@
   "type": "module",
   "scripts": {
     "test": "node --test smoke.mjs cascader.mjs",
+    "test:samples": "node generated.mjs",
     "test:cascader": "node --test cascader.mjs"
   },
   "devDependencies": {
+    "@angular/compiler": "20.3.36",
+    "@angular/compiler-cli": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "rxjs": "7.8.2",
     "svelte": "5.63.0",
-    "vue": "3.5.48"
+    "typescript": "5.9.3",
+    "vue": "3.5.48",
+    "zone.js": "0.15.1"
   }
 }

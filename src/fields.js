@@ -1,4 +1,4 @@
-import { define, emit, mount } from './core.js'
+import { define, emit, mount, focusByInput } from './core.js'
 
 const common = `
   :host { display: block; min-width: 0; color: var(--grow-fg); font-size: 14px; line-height: 1.45 }
@@ -402,6 +402,7 @@ export class GrowSlider extends Field {
       }
     `
     )
+    focusByInput(this._input)
     this._fill = this.shadowRoot.querySelector('[part=fill]')
     this._number = this.shadowRoot.querySelector('[part=value]')
   }

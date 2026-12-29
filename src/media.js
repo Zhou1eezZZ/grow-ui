@@ -39,6 +39,9 @@ const css = `
   input::-moz-range-track{height:5px;border-radius:5px;background:var(--fill)}
   input::-webkit-slider-thumb{width:14px;height:14px;appearance:none;border-radius:50%;background:var(--grow-active);margin-top:-4.5px}
   input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--grow-active)}
+  .timeline{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+  .timeline>*{grid-area:1/1}
+  .timeline:has([part=error]:not([hidden])) input{visibility:hidden}
   [part=error]{font-size:13px;color:var(--grow-danger);margin:0;overflow-wrap:anywhere}
   @container (max-width:290px){
     header{gap:9px}
@@ -93,6 +96,9 @@ class Player extends HTMLElement {
     super()
     this.#video = video
     const trigger = control('play', '播放', 'play')
+    // Keep controls below an audio player fixed if decoding fails between
+    // pointerdown and pointerup. The idle seek row can carry the retry hint.
+    const notice = '<p role="status" part="error" hidden></p>'
     const root = (this.#root = mount(
       this,
       `<section part="player">
@@ -102,7 +108,10 @@ class Player extends HTMLElement {
         <div><b part="heading"></b><small part="artist"></small></div>
         ${video ? '' : trigger}
       </header>
-      <input part="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+      <div class="timeline">
+        <input part="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+        ${video ? '' : notice}
+      </div>
       <div part="controls">
         ${video ? trigger : ''}
         <span part="clock"></span>
@@ -110,7 +119,7 @@ class Player extends HTMLElement {
         ${control('mute', '静音', 'volume')}
         ${video ? '<button type="button" part="captions" hidden>字幕</button>' + control('fullscreen', '全屏', 'diagonal') : ''}
       </div>
-      <p role="status" part="error" hidden></p>
+      ${video ? notice : ''}
     </section>`,
       css
     ))
@@ -194,7 +203,7 @@ class Player extends HTMLElement {
       if (!this.#src) return
       this.#waiting = false
       if (!media.paused) media.pause()
-      this.#message('媒体暂时无法播放，点播放按钮重试')
+      this.#message('播放失败，请点播放重试')
       this.#sync()
       emit(this, 'error', { code: media.error?.code })
     })
@@ -361,7 +370,7 @@ class Player extends HTMLElement {
       await this.#element.play()
       return id === this.#request
     } catch (e) {
-      if (id === this.#request && e.name !== 'AbortError') this.#message('暂时无法播放，请点播放按钮重试')
+      if (id === this.#request && e.name !== 'AbortError') this.#message('播放失败，请点播放重试')
       return false
     }
   }

@@ -73,6 +73,9 @@ export async function testForms(page, base) {
     10
   )
 
+  assert.equal(await field('date').locator('input[type=date]').count(), 0)
+  assert.equal(await field('date').getByRole('combobox', { name: '日期' }).count(), 1)
+  assert.equal(await field('time').locator('input[type=time]').count(), 1)
   const bio = page.getByRole('textbox', { name: '签名' })
   const original = (await bio.boundingBox()).height
   const paragraphs = 'A\nB\nC\nD\nE'

@@ -15,6 +15,9 @@
 - 通用值从 `tokens.json` 派生。调节弹簧后同时校验 `src/palette.js` 的 CSS 采样与 `site/spring.js` 的曲线、临界阻尼和过冲。
 - 官网用库内的组件完成界面和交互。普通页面标签负责标题、文字、列表、图表和语义区域。基础示例在 `site/catalog.js`，其他分组默认导出示例数组。`id` 取去除 `grow-` 的标签名，文档二级标题以完整的标签名开头。`setup(root)` 不依赖外层作用域，便于官网直接展示同一份可运行代码，返回的清理函数在导航时执行。`tests/snippets.mjs` 会在另一端口逐一运行所有示例。
 
+- 改动品牌或颜色时先运行 `node --test tests/colors.test.mjs`，核对默认预设、`tokens.json` 与手册表格。通过组件库的颜色工具生成两套变量，验证深浅和局部覆盖。额外测试系统初次打开、手动选择、禁用存储、减弱动态及键盘和触屏交替操作。
+- 给官网添加示例时在详情页依次打开 React、Vue、Svelte、Angular、HTML、Swift 和 Kotlin。修改代码生成器后在 `examples/frameworks` 运行 `npm run test:samples`。原生编译选项见[框架测试说明](./examples/frameworks/README.md)，下载文件与展示的代码应一致。
+
 ## 检查与发布
 
 1. 在干净工作区运行 `npm ci`、`npm test`、`npm run size`。发布前在 Chrome、Firefox、WebKit 分别跑浏览器用例，选择需要的框架与原生样例复测。发布归档只包含 README、包信息、原始参数和分发目录。

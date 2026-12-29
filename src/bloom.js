@@ -2,6 +2,15 @@ import { define, mount, reduced } from './core.js'
 
 const { sin, cos, PI, max, min, hypot } = Math
 const tau = 2 * PI
+const tint = (from, to, k) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(parseInt(from.slice(i, i + 2), 16) * (1 - k) + parseInt(to.slice(i, i + 2), 16) * k)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')
 const clamp = (x) => min(1, max(0, x))
 function smooth(x) {
   x = clamp(x)
@@ -54,6 +63,7 @@ export class GrowBloom extends HTMLElement {
   #rotation = [0, 0]
   #velocity = [0, 0]
   #dark = false
+  #inks
   #motion = matchMedia('(prefers-reduced-motion:reduce)')
   #scheme = matchMedia('(prefers-color-scheme:dark)')
   #dust
@@ -105,7 +115,10 @@ export class GrowBloom extends HTMLElement {
     this.#size.observe(this)
     this.#watch.observe(this)
     for (let node = this; node; node = node.parentElement || node.getRootNode().host)
-      this.#theme.observe(node, { attributes: true, attributeFilter: ['data-grow-theme'] })
+      this.#theme.observe(node, {
+        attributes: true,
+        attributeFilter: ['data-grow-theme', 'data-grow-palette', 'style']
+      })
     this.#scheme.addEventListener('change', this.#refresh)
     this.#motion.addEventListener('change', this.#refresh)
     document.addEventListener('visibilitychange', this.#refresh)
@@ -146,6 +159,25 @@ export class GrowBloom extends HTMLElement {
     for (let el = this; el && !mode; el = el.parentElement || el.getRootNode().host)
       mode = el.getAttribute('data-grow-theme')
     this.#dark = mode === 'dark' || (mode !== 'light' && this.#scheme.matches)
+    // Resolve inherited colors only when the theme or size changes. A paused
+    // sculpture reuses its current geometry when the host recolors it.
+    const style = getComputedStyle(this)
+    const forced = this.hasAttribute('tone')
+    const read = (role, fallback) => {
+      const value = style
+        .getPropertyValue('--grow-' + (forced ? (this.#dark ? 'dark-' : 'light-') : '') + role)
+        .trim()
+      return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+    }
+    const aqua = read(this.#dark ? 'glow' : 'active', this.#dark ? '#56efd9' : '#008b7d')
+    const blue = read('secondary-active', this.#dark ? '#8284ff' : '#5453ee')
+    this.#inks = [
+      aqua,
+      tint(aqua, blue, 0.61),
+      read(this.#dark ? 'accent' : 'glow', this.#dark ? '#81ffd0' : '#00a576'),
+      blue,
+      this.#dark ? tint(aqua, '#ffffff', 0.69) : tint(aqua, blue, 0.35)
+    ]
     if (this.#motion.matches) this.#age = 3
     this.#last = 0
     this.#paint()
@@ -190,11 +222,7 @@ export class GrowBloom extends HTMLElement {
       const p = 900 / (900 + d * cp + (y - 250) * sp)
       return [(x * cy - z * sy) * p, 250 + ((y - 250) * cp - d * sp) * p]
     }
-    const aqua = dark ? '#56efd9' : '#008b7d'
-    const cyan = dark ? '#36bafa' : '#0080cc'
-    const mint = dark ? '#81ffd0' : '#00a576'
-    const blue = dark ? '#8284ff' : '#5453ee'
-    const light = dark ? '#c9ffff' : '#006d83'
+    const [aqua, cyan, mint, blue, light] = this.#inks
     const point = (x, y, r, color, alpha) => {
       ctx.globalAlpha = alpha
       ctx.fillStyle = color

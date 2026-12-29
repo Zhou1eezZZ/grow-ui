@@ -32,6 +32,7 @@ export declare class GrowCalendar extends PickerControl<{
 }> {
   min: string
   max: string
+  step: string
   mode: 'single' | 'range'
   month: string
   firstDay: number
@@ -40,6 +41,11 @@ export declare class GrowCalendar extends PickerControl<{
   readonly end: string
   readonly complete: boolean
   readonly days: number
+  readonly view: 'days' | 'months' | 'years'
+  today(): void
+  showYears(): void
+  showMonths(): void
+  showDays(): void
   previousMonth(): void
   nextMonth(): void
   clear(): void

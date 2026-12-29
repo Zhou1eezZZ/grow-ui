@@ -638,7 +638,7 @@ export class GrowKeypad extends HTMLElement {
       [part=display]{display:flex;gap:6px;align-items:baseline;min-height:52px;
         border-radius:var(--grow-radius-control);border:1px solid var(--grow-border);
         background:var(--grow-surface);padding-inline:10px}
-      [part=display]:focus-within{outline:2px solid var(--grow-focus);outline-offset:2px}
+      [part=display]:has(:focus-visible){outline:2px solid var(--grow-focus);outline-offset:2px}
       [part=display]:has([aria-invalid=true]){border-color:var(--grow-danger)}
       input{width:100%;height:50px;flex:1;min-width:0;text-align:end;background:none;padding:0;
         border:0;outline:none;font-size:25px;font-weight:600;letter-spacing:-.02em;

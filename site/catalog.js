@@ -578,7 +578,8 @@ function bindGlyphs(root) {
   update()
 }
 
-export function detail(item) {
+export function sampleHTML(item) {
+  if (item.module) return copySample(item)
   let html = item.html
   if (item.id === 'dialog')
     html += `
@@ -597,6 +598,17 @@ export function detail(item) {
     `<script type="module" src="${pack}"></script>` +
     (item.id === 'bloom' ? '\n<script type="module" src="' + moduleURL('./bloom.js') + '"></script>' : '')
   const extra = behavior[item.id] ? `\n<script type="module">\n${behavior[item.id]}\n</script>` : ''
+  return imports + '\n' + html + extra
+}
+
+export function standaloneView(item) {
+  return `<section data-standalone data-demo="${item.id}" data-full>
+    <h1 data-sr>${esc(item.name)} · ${esc(item.en)}</h1>
+    <grow-stack center data-stage>${demo(item, true)}</grow-stack>
+  </section>`
+}
+
+export function detail(item) {
   return `<section data-detail>
     ${link('components', `${icon('back', 15)} 返回组件`, 'data-back')}
     <h1>${item.name} <span lang="en">${item.en}</span></h1>
@@ -607,7 +619,7 @@ export function detail(item) {
     <p data-detail-hint>${item.note}</p>
     <grow-stack row wrap spread data-example-head><h2>使用示例</h2>
     ${link(sourceLink(item), '接口手册 ' + icon('arrow', 15))}</grow-stack>
-    ${code(item.module ? copySample(item) : imports + '\n' + html + extra)}
+    <div data-usage></div>
     ${item.id === 'icon' ? glyphs() : ''}
     <grow-stack row gap="20" wrap data-detail-links>
       ${link(sourceLink(item), '属性、事件与用法 ' + icon('arrow', 16))}

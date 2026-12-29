@@ -130,10 +130,15 @@ export default [
     id: 'date-picker',
     name: '日期选择',
     en: 'Date picker',
-    description: '借助设备自带的日历选择日期，保留当地的日期显示习惯。',
-    html: `<grow-date-picker label="春游日期" name="trip" value="2027-03-14"
-  min="2027-03-01" max="2027-03-31" hint="可选 3 月内任意一天"></grow-date-picker>`,
-    note: '示例把范围限定在 2027 年 3 月。程序读取 YYYY-MM-DD，日历的展示和键盘操作由浏览器决定。',
+    description: '点开日期框即可选日，点年份或月份能直接跳到较远的日期。',
+    html: `<grow-stack gap="16" style="width:min(100%,360px)">
+  <grow-date-picker label="纪念日" name="anniversary" value="2021-09-17"
+    hint="点年份可输入四位年份"></grow-date-picker>
+  <grow-date-picker label="旅行日期" name="trip" mode="range"
+    value="2027-03-30/2027-04-03" hint="选齐起止日后生效，取消保留原值"></grow-date-picker>
+</grow-stack>`,
+    preview: '<grow-date-picker label="纪念日" name="anniversary" value="2021-09-17"></grow-date-picker>',
+    note: '打开后点年份，试着输入 1998 再选月份。点“今天”回到本月。选日之前可按 Esc 或点“取消”退出，原值不变。',
     guide: 'notes-20/023'
   },
   {

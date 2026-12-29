@@ -3,13 +3,13 @@ export default [
     id: 'calendar',
     name: '月历',
     en: 'Calendar',
-    description: '在同一张月历里选择一天或一段行程，前后跨月也能继续选。',
+    description: '切换单日或日期区间，点标题直接选择年月，也能跨月选择一段行程。',
     html: `<grow-stack gap="14" style="width:min(100%,346px)">
   <grow-segmented label="日期模式" value="range">
     <grow-option value="single">单日</grow-option>
     <grow-option value="range">日期区间</grow-option>
   </grow-segmented>
-  <grow-calendar label="旅行日期" mode="range" min="2027-03-01" max="2027-05-31"
+  <grow-calendar label="旅行日期" mode="range"
     value="2027-03-12/2027-03-15" month="2027-03"></grow-calendar>
   <output aria-live="polite">3 月 12 日至 15 日，共 3 晚</output>
 </grow-stack>`,
@@ -35,7 +35,7 @@ export default [
     },
     preview: `<grow-calendar mode="range" label="旅行日期" month="2027-03"
   value="2027-03-12/2027-03-15"></grow-calendar>`,
-    note: '区间模式先选入住日、再选离店日。可先点较晚的日期。方向键按天或周移动，Page Up 与 Page Down 切换月份。',
+    note: '点年份可按 12 年翻页或直接输入，点月份可从全年挑选。点“今天”只移动视图。区间模式支持先选较晚的日期。',
     guide: 'notes-27/028'
   },
   {

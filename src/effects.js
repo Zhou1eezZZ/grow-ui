@@ -247,8 +247,8 @@ export class GrowTiltCard extends HTMLElement {
       [part=body]>div,[part=body]>i{position:absolute;inset:0;border-radius:inherit}
       [part=body]>i{background:linear-gradient(130deg,#7b8d93,#374254 32%,#91a9bd 60%,#35414f);pointer-events:none}
       [part=body]>div{
-        --base:linear-gradient(138deg,#112344,#112e46 35%,#064f5d 80%,#0c3444);
-        --spectrum:linear-gradient(125deg,transparent 20%,#4661cc88,#4adcf5aa,#57f2bc88,transparent 65%);
+        --base:linear-gradient(138deg,color-mix(in srgb,var(--grow-secondary) 27%,#080f20),#122237 35%,color-mix(in srgb,var(--grow-glow) 31%,#0a1c2b) 80%,#0e2034);
+        --spectrum:linear-gradient(125deg,transparent 20%,color-mix(in srgb,var(--grow-secondary) 54%,transparent),color-mix(in srgb,var(--grow-glow) 64%,transparent),color-mix(in srgb,var(--grow-accent) 55%,transparent),transparent 65%);
         display:flex;flex-direction:column;justify-content:center;isolation:isolate;backface-visibility:hidden;
         overflow:hidden;color:white;background:var(--base);text-shadow:0 1px 4px #06102b88;
         box-shadow:inset 0 0 0 1px #ffffff30,0 14px 28px -14px #06132f70

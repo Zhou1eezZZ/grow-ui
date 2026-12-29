@@ -13,9 +13,9 @@ const write = (file, data) => writeFile(file, data, 'utf8')
 await mkdir('dist', { recursive: true })
 const fast = process.argv.includes('--fast')
 const optional = Object.keys(extensions)
-const modules = [...core, 'bloom', 'symbols', ...optional]
+const modules = [...core, 'bloom', 'symbols', 'colors', ...optional]
 const entryPoints = Object.fromEntries(modules.map((key) => [key, 'src/' + key + '.js']))
-const declarations = ['grow-ui', 'bloom', 'symbols', ...optional]
+const declarations = ['grow-ui', 'bloom', 'symbols', 'colors', ...optional]
 const exportsOf = (list) => list.map((group) => "export * from './" + group + ".js'").join('\n') + '\n'
 const map = {}
 for (const group of modules) {
@@ -26,7 +26,14 @@ for (const group of modules) {
 }
 const lazy = (await readFile('src/auto.js', 'utf8'))
   .replace('__GROW_TAGS__', JSON.stringify(map))
-  .replace('__GROW_LOADERS__', '{' + modules.map((k) => k + ":()=>import('./" + k + ".js')").join(',') + '}')
+  .replace(
+    '__GROW_LOADERS__',
+    '{' +
+      [...new Set([...Object.values(map), 'symbols'])]
+        .map((k) => k + ":()=>import('./" + k + ".js')")
+        .join(',') +
+      '}'
+  )
 await write('dist/auto.js', (await transform(lazy, { format: 'esm', minify: true, target: 'es2022' })).code)
 const named = []
 for (const group of declarations) {
@@ -36,13 +43,16 @@ for (const group of declarations) {
     ...contents.matchAll(/^export\s+(?:declare\s+)?(type|class|const|interface|function)\s+(\w+)/gm)
   ].map(([, kind, name]) => (['type', 'interface'].includes(kind) ? 'type ' + name : name))
   if (!api.length) throw Error('Missing exports for ' + group)
-  named.push('export { ' + api.join(', ') + " } from './" + group + ".js'")
+  named.push('export { ' + [...new Set(api)].join(', ') + " } from './" + group + ".js'")
 }
 await write('dist/all.d.ts', named.join('\n') + '\n')
-for (const key of [...optional, 'auto', 'symbols', 'events'])
+for (const key of [...optional, 'auto', 'symbols', 'colors', 'events'])
   await copyFile('src/' + key + '.d.ts', 'dist/' + key + '.d.ts')
 await build({
-  stdin: { contents: exportsOf(['index', 'bloom', 'symbols', ...optional]), resolveDir: resolve('src') },
+  stdin: {
+    contents: exportsOf(['index', 'bloom', 'symbols', 'colors', ...optional]),
+    resolveDir: resolve('src')
+  },
   outfile: 'dist/all.js',
   bundle: true,
   format: 'esm',
@@ -131,6 +141,11 @@ if (!libraryOnly) {
     entryPoints: [
       'app.js',
       'motion.js',
+      'themes.js',
+      'snippets.js',
+      'guide-code.js',
+      'guide-code.css',
+      'themes.css',
       'sources.js',
       'catalog.js',
       'spring.js',
@@ -154,6 +169,8 @@ if (!libraryOnly) {
   const docs = [
     ['start', '快速开始', 'docs/start.md'],
     ['api', '接口手册', 'docs/api.md'],
+    ['colors', '主题与颜色变量', 'docs/colors.md'],
+    ['snippets', '多平台示例', 'docs/snippets.md'],
     ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],
     ['guide', '设计理念与指南', 'docs/design/README.md'],

@@ -1,66 +1,64 @@
-# grow-ui 0.2.0 视觉与交互验收
+# grow-ui 0.3.0 设计与交互验收
 
-2026-12-29 · [正式站点](https://zhou1eezzz.github.io/grow-ui/) · [版本源码](https://github.com/Zhou1eezZZ/grow-ui/tree/v0.2.0) · [上一版报告](https://github.com/Zhou1eezZZ/grow-ui/blob/a51f06f/design-qa.md)
+2026-12-29 · [官网](https://zhou1eezzz.github.io/grow-ui/) · [本版源代码](https://github.com/Zhou1eezZZ/grow-ui/tree/v0.3.0) · [0.2.0 验收记录](https://github.com/Zhou1eezZZ/grow-ui/blob/e3a5826/design-qa.md)
 
-## 先从一个地址开始
+## 1. 首次打开官网
 
-[打开级联选择器](https://zhou1eezzz.github.io/grow-ui/#components/cascader)，进入浙江省和杭州市。沿着斜线移向滨江区，再回到第一列垂直改选江苏省。前一次经过宁波所在行时应保留杭州的子菜单，后一次应响应新的省份。关闭「显示斜移保护区」只隐藏辅助图层。手机点按逐级进入，按顶部返回键退出一层。
-
-[![浅色桌面，三级配送地区与斜移保护区](./docs/assets/cascader.png)](https://zhou1eezzz.github.io/grow-ui/#components/cascader)
-
-- 浏览分支、意外路过、按 Escape 和从中间层返回都不提交。选择叶子后只产生一轮输入与变更事件。验证了同名末级、禁用分支、本地检索、中文输入法组合、完整路径回读和表单重置。
-- 测过右边缘反向展开、底部上翻、固定顶栏避让、滚动容器、对话框内嵌菜单和关闭还焦。斜移几何、交互及多层浮窗的用例在 [anchor.test.mjs](./tests/anchor.test.mjs)、[choices.mjs](./tests/choices.mjs)、[paths.mjs](./tests/paths.mjs)。
-- [放进购物流程](https://zhou1eezzz.github.io/grow-ui/#scenes/shop)。领取 50 元优惠后，799 元变成 749 元。换成 599 元版本不满足使用门槛，增至两件重新满足，合计 1,148 元。选择两件旅行套装应付 1,288 元。清空地址禁止预览结算，重新选到姑苏区后核对订单。每次都只操作本地示例。
-
-## 结果与覆盖
-
-从暂存区导出干净目录，根工程与框架示例分别按锁文件安装。基准环境为 Node.js 22.16、Playwright 1.66.1、Chrome 159.0.8154.113、Playwright WebKit 27.2、Firefox 162.0.1。
-
-| 项目 | 结果和边界 |
+| 原有标志 | 新版标志 |
 | --- | --- |
-| 构建与入口 | 114 个自定义元素，110 组独立示例，84 枚图标，32 个文档章节。4 个子元素和相应父控件一起演示。无第三方运行时依赖 |
-| 单元与浏览器回归 | 14 项 Node 测试，三个浏览器各 33 组交互测试通过。浏览器分组包含下列单独列出的示例测试，不重复累计 |
-| 逐份复制示例 | 110 × 3 次验证通过。把官网代码移到另一端口、每项全新页面，检查脚本执行、标签注册和渲染。复杂交互另外按组件测试 |
-| 下载的场景 | 6 × 3 份实际下载文件从本地打开并操作。验证购物、相册、对话、出行、创作与音乐。HTML 联网加载托管模块和初始资源，不携带编辑后的私有文本或照片 |
-| 框架 | [HTML、React 19、Vue 3、Svelte 5](./examples/frameworks/README.md) × 开关和级联 × 三引擎，共 24 种组合。React 19 额外使用打包归档和 TSX 示例，验证挂载、选中、FormData 和重置 |
-| 安装与类型 | 新目录离线安装 tgz，解析 30 个 JS 子路径，114 个标签的 DOM 映射通过 NodeNext 与 Bundler 严格检查。分别使用 TypeScript 5.9.3 和 7.1.2。检查脚本见 [check-package.mjs](./scripts/check-package.mjs) |
-| 排版 | 151 个路由按 Chrome 320、390、760、768、1024、1440 px，Firefox 和 WebKit 320、768、1366 px 测量。检查主标题、页面与示例宽度，以及外层文档是否有裸按钮或输入控件。原生控件保留在组件内部 |
-| 自动可访问性检查 | Chrome 下对 151 个路由的明暗两种状态运行 axe-core 的 WCAG A/AA 规则，302 次扫描未报告违规。覆盖静态页面，无法替代读屏、真实触控和动态内容的人工验收 |
+| ![有深色叶脉的双叶标志](./docs/assets/brand-before.png) | ![渐变双叶与新版字标](./docs/assets/brand-after.png) |
 
-## 从画面到交互
+同一台浏览器，系统偏好均为浅色，手机视口均为 390 × 844。左图首屏错误地使用深色。右图在页面脚本完成前已经选择浅色。点击顶部双色圆点可以恢复跟随系统。
 
-| 截图 | 观察重点 |
+| v0.2.0 | v0.3.0 |
 | --- | --- |
-| [深色桌面首页](./docs/assets/home.png) · 1440 × 960 | 线框曲面与主标题并列，右下角可暂停、重播。级联入口在首屏，预览区和示例列表共用组件 |
-| [浅色移动首页](./docs/assets/mobile.png) · 390 × 844 | 竖屏单列，主操作、主题和搜索入口保留，装饰没有盖住按钮 |
-| [购物](./docs/assets/shop.png) · 1400 × 940 | 左侧商品和优惠、右侧规格与结算。窄屏逐项向下排列，计算与表单状态一致 |
-| [图标页](https://zhou1eezzz.github.io/grow-ui/#components/icon) | 在同一网格检查 16、24、32 px 的内孔、线端和强调色。搜索购物车，改变尺寸和双色状态，复制结果与当前预览一致 |
+| ![原先的浅色系统首屏](./docs/assets/mobile-0.2.png) | ![新版默认浅色首屏](./docs/assets/mobile.png) |
 
-**纠正过的问题**　分段选择创建当下可能读到第一项而非指定项。分页容器缩窄时整排页码短暂越界。窄卡片的音频播放键可能被内容挤出。系统中途要求减少动态时，少数脚本动画仍会播放。以上均已修正并加入测试。回归时还检查页面离开、重新挂载和短时间反复操作。
+原来的叶片在 31 px 盒子中只有十余像素宽，深色斜线切断了渐变。新版移除内部描边，保留双叶和短茎。字标用 MuseoModerno 的曲线和圆点，拉丁正文继续使用 Manrope。品牌子集约 2.3 KB，随官网提供字体许可，组件包不含字体。
 
-**图片与媒体**　裁剪和手写的导出测试解码 PNG 并核对颜色、像素、透明角与笔迹。生成下载文件后检查尺寸和对象地址释放。Chrome 和 WebKit 已实际播放官网音频与视频。本机 Playwright Firefox 的原生媒体元素也遇到解码错误，覆盖了与原生一致的失败、错误信息和重试。没有把该环境计作实际播放成功。
+- 在 Chrome、Firefox 和 Playwright WebKit 中阻止应用模块执行，分别检查初次浅色、初次深色、已保存配色、浏览器拒绝本地存储。检查 HTML 根节点、色表、原生控件外观和浏览器主题色。
+- 在隔离的 iPhone 16 Pro 模拟器、iOS 26.3 中，用 Safari 打开页面，再在 WKWebView 内将系统从浅色切至深色再切回来。外观模式始终为 `system`，画布随系统变化，页面和视口宽度均为 402 CSS px。[Safari 中的配色设置](./docs/assets/ios-safari.png)
 
-## 发布和资料增量
+## 2. 在当前页面调色
 
-[GitHub Pages 的版本发布记录](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52445208107)已完成。对照发布提交 `09335a3` 检查线上首页、注册清单、全部与自动入口、级联模块和示例、场景脚本、文档目录、资料索引以及三个版本归档。新项目通过公网安装 [v0.2.0 归档](https://zhou1eezzz.github.io/grow-ui/grow-ui-0.2.0.tgz)并通过严格类型检查。0.1.0 与 0.1.1 的安装包字节保持不变。
+[![选择鸢尾主题，查看浅色、深色两张交互卡和实际颜色](./docs/assets/theme-editor.png)](https://zhou1eezzz.github.io/grow-ui/#themes)
 
-从公网首页进入组件目录、手机菜单、详情和消费场景，在 Chrome 复测触控模拟、筛选与返回、全部章节和组件详情导航、跨站代码片段和六份实际下载文件。涉及用户照片的示例用默认风景图和临时测试数据。
+- 试用六套预设，分别锁定和释放辅助色。切换方案再回来、刷新页面、手动编辑单个深色变量、恢复自动值、撤销、重置和导出。JSON 下载内容与当前两个预览一致。
+- 检查屏幕上的主色、背景、局部明暗区域、嵌套 Shadow DOM、暂停状态的生长动画和按钮。调整时不销毁表单。图片、视频和用户选择的固定材质保留原色。
+- 默认色表来自相同的生成算法。自动测试包含 1,024 个分布样本，另加黑、白、灰、三原色与互补色。按最终 HEX 数值检查文字、焦点、主按钮与辅助按钮上的颜色、控件边界。编辑器拒绝会令测试颜色对失去可辨性的精调，并保留此前有效的值。
+- 仅凭颜色对无法证明画面可访问。实际页面另用 axe-core 4.14 的 WCAG A/AA 规则检查明暗、日期面板和代表性配色等 364 个状态，未报告违规。仍需产品在实际素材、业务错误和辅助技术下验收。
 
-发版后补入 2026-12-29 中午上线的[第 035 期原片笔记](./docs/research/34-37.md)。新增的[数字过渡](https://zhou1eezzz.github.io/grow-ui/#components/number)和[喜欢与收藏](https://zhou1eezzz.github.io/grow-ui/#components/favorite)示例在三个引擎测试通过。确认本人和他人点赞对图标状态的影响不同，实时更新重置后没有残留任务。组件行为和安装包沿用原版。[示例更新发布记录](https://github.com/Zhou1eezZZ/grow-ui/actions/runs/52446125618)。更新后在公网分别用 Chrome、WebKit、Firefox 重跑六个场景、组件目录、章节导航和数值用例，均通过。
+## 3. 从日期框跳到指定年月
 
-版本归档的 SHA-256 为 `0d0173cdcd20861de8bb1c1b492f8f87c294af7ca8f107a6cdf849345ecb77c6`。GitHub Pages 发布分支保留最初的归档，单独修改说明和示例不会改写已经发布的安装包。
+日期框和独立月历现在共用同一份实现。点开标题的年份，可跨 12 年翻页或直接输入，再选月份和具体日期。切换年月和点击今天只移动视图，区间模式选齐后才提交。
 
-## 体积与重现
+| 手机网页 | 直接编译官网 Swift 示例 |
+| --- | --- |
+| [![网页中的年份面板](./docs/assets/date-picker.png)](https://zhou1eezzz.github.io/grow-ui/#components/date-picker) | [![模拟器中的 SwiftUI 年份面板](./docs/assets/ios-example.png)](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=swift) |
 
-以下为压缩后可独立下载的 JS，每一项分别以 gzip 等级 9 计算。自动加载还需加上所用分组。演示资源不在 JS 包内。
+- [日期回归](./tests/dates.mjs)覆盖两个分组的加载顺序、闰日、1970 年、最小及最大值、步长、只读、表单重置、区间草稿、取消、方向键、短屏与窄屏。日期面板内没有可唤起系统日期选择器的输入框。
+- 第一次运行 SwiftUI 示例时，模拟器上的单独 WebView 在 `system-ui` 优先时把中文显示为方框。确认 DOM 字符正确后，按同一段中文比较不同字族。改用显式中文字体回退，再编译安装，年份面板文字恢复正常。在年份面板打开时切换系统深浅偏好，选中日期和当前视图保留。
+- [焦点回归](./tests/focus.mjs)分别测试鼠标与触摸模拟。分段选择器不再给整个组描边。方向键给目标选项显示焦点。滑杆在鼠标、键盘和触摸之间切换时即时调整提示，日期和下拉框选完后不留多余外圈。
+- Firefox 解码失败提示曾在按下与松手之间把下方开关推移 28 px。音频组件改在空闲进度条的位置提示重试。重复切换音乐场景 30 次，开关未再漏掉点击。
 
-| 入口 | gzip |
-| --- | ---: |
-| `auto.js` | 1,756 B |
-| `button.js` | 3,474 B |
-| `choices.js` | 11,094 B |
-| `grow-ui.js` | 15,955 B |
-| `all.js` | 154,047 B |
+## 4. 复制并运行不同平台的示例
+
+[![日期框的 React 状态绑定、七个标签和下载按钮](./docs/assets/code-examples.png)](https://zhou1eezzz.github.io/grow-ui/#components/date-picker?lang=react)
+
+初次进入时是 React。在同一页切换技术栈，保留演示值、同步代码与文件扩展名，分享链接记录所选语言。窄屏折叠为一列选择。独立预览隐藏官网导航和代码区。
+
+| 检查 | 结果与限制 |
+| --- | --- |
+| 构建 | 使用暂存区导出的独立目录按锁文件安装。114 个标签，110 组组件示例，七种格式合计 770 份。34 章文档 |
+| 常规回归 | 17 项 Node 测试。Chrome 159.0.8154.113、WebKit 27.2 和 Firefox 162.0.1 各 42 组浏览器测试，覆盖六个消费场景、示例下载和语言切换 |
+| Web 示例 | 110 份 HTML 在独立端口分别运行。React 19、Vue 3、Svelte 5、Angular 20 各 110 份，经过对应的编译或模板转换后在三个引擎分别加载，共 1,320 次挂载。对按钮、日期、级联、下拉、步进与表格另做交互和数据检查 |
+| 移动端示例 | 110 份 SwiftUI + WKWebView 通过 Swift 6 和 iOS SDK 类型检查，其中日期示例在模拟器实际装载。110 份 Kotlin + WebView 用 Kotlin 2.2.21 与 Android API 35 编译。未验证 Android 设备，未在实体 iPhone 上运行 |
+| 布局与手势 | 三种浏览器检查 320–1600 px 下的导航和主要页面，共 417 组尺寸与页面组合。所有独立预览另以 360 px 复查。触摸、双指和笔压是模拟输入 |
+| 安装包 | 从空项目安装版本归档。31 个 JS 子路径、114 个标签映射通过 TypeScript NodeNext 和 Bundler 严格检查。无第三方运行时依赖 |
+
+**边界**　应用内的 Swift 与 Kotlin 示例展示嵌入式网页。仓库另有原生设计参数和 SwiftUI 开关。Flutter、React Native 与小程序是接入参考。Safari 真机、VoiceOver/TalkBack、Android 宿主权限与应用业务流程仍需按产品环境验证。Chrome 和 WebKit 验证了实际音视频播放。本机 Playwright Firefox 的原生媒体元素也不能正常解码，验证的是错误状态与重试。
+
+## 复现
 
 ```sh
 npm ci
@@ -68,9 +66,8 @@ npx playwright install chromium webkit firefox
 GROW_BROWSERS=chromium,webkit,firefox npm test
 npm run size
 npm run test:package
-npm run docs:check
+npm --prefix examples/frameworks ci
+GROW_BROWSERS=chromium,webkit,firefox npm --prefix examples/frameworks run test:samples
 ```
 
-`npm run test:package` 需要 PATH 中的 `tsc` 或通过 `GROW_TSC` 指定绝对路径。使用已安装 Chrome 时可设置 `GROW_BROWSER_CHANNEL=chrome`。框架用例使用独立目录，见[运行说明](./examples/frameworks/README.md)。
-
-**仍需在目标产品验证**　触摸、双指、笔压和软键盘空间使用浏览器模拟。未使用手机真机、真实读屏软件或特定 App WebView。原生平台仍需各自实现渲染层。支付、消息服务、身份核验、分享和素材上传不在官网示例范围内。
+`GROW_BROWSER_CHANNEL=chrome` 允许使用已安装的 Chrome。`npm run test:package` 在 PATH 中查找 `tsc`，也可通过 `GROW_TSC` 指定绝对路径。原生编译选项见[框架接入验证](./examples/frameworks/README.md)。生产接入时请参照[主题与配色](./docs/colors.md)、[多平台说明](./docs/snippets.md)和[维护手册](./CONTRIBUTING.md)。

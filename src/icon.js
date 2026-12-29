@@ -89,7 +89,7 @@ export class GrowIcon extends HTMLElement {
       svg{display:block;overflow:visible;width:var(--grow-icon-size,1.25em);height:var(--grow-icon-size,1.25em)}
       :host([name="dots"]) svg{stroke-width:3}
       :host([filled]) path:first-child{fill:currentColor}
-      :host([duotone]) path:last-child{stroke:var(--grow-focus)}
+      :host([duotone]) path:last-child{stroke:var(--grow-secondary-active)}
     `
     )
   }

@@ -2,17 +2,19 @@
 
 **有浏览器 DOM 的页面可以共用一份组件代码。换成原生视图或小程序组件时，共用设计参数、交互规则和验收用例，另写渲染层。** 选型时先看页面由谁绘制，再看业务使用哪门语言。
 
+[多平台示例](./snippets.md)说明七种可复制代码、下载文件和独立预览地址，也提供 Flutter、React Native 与小程序的容器用法。
+
 ## 选一条接入路径
 
 | 宿主 | 可复用范围 | 接入成本与边界 |
 | --- | --- | --- |
-| HTML、React DOM 19、Vue 3、Svelte 5 | 同一份 Web 组件 | 客户端加载一次 ES 模块。框架负责业务状态，控件负责手势、焦点和动画。 |
+| HTML、React DOM 19、Vue 3、Svelte 5、Angular 20 | 同一份 Web 组件 | 客户端加载一次 ES 模块。框架负责业务状态，控件负责手势、焦点和动画。 |
 | 服务端渲染、静态站点 | 标签、初始特性、插槽文字 | 浏览器注册组件后才具备完整交互。服务端保留正文、真实链接和必要的原生表单回退。 |
 | [iOS WKWebView](https://developer.apple.com/documentation/webkit/wkwebview)、[Android WebView](https://developer.android.com/develop/ui/views/layout/webapps/webview#UsingJavaScript) | 整个 Web 页面 | 检查实际内核、模块加载和 JavaScript 设置。Android WebView 默认关闭 JavaScript。还要在真机检查安全区、软键盘和系统返回手势。 |
 | [微信小程序](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/) | 原生页面复用设计参数和状态规则，视图另写 WXML、WXSS | [web-view](https://developers.weixin.qq.com/miniprogram/dev/component/web-view.html) 可在符合条件的账号里整页承载 H5，外部业务页面需配置业务域名。微信文档目前列明个人类型小程序不支持此组件。 |
 | SwiftUI、Compose、[React Native](https://reactnative.dev/docs/intro-react-native-components)、[Flutter](https://docs.flutter.dev/learn/pathway/tutorial/widget-fundamentals) | 颜色、空间、动效目标、可访问性规则 | 各自封装原生控件或 Widget，重做手势、字体缩放、焦点和读屏适配。React Native 的原生视图无法直接安装 React DOM 的自定义元素。 |
 
-当前交付 Web 组件、Swift / Kotlin / Dart 三份原生常量和一个 SwiftUI 示例。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
+当前提供 Web 组件、Swift / Kotlin / Dart 三份原生常量、一个纯 SwiftUI 开关和每个组件的 iOS / Android WebView 代码。需要把整页嵌进 App 时先验证 WebView。需要和原生列表、导航手势及系统设置深度配合时，优先做对应平台的原生组件。三份常量不包含渲染层，其他原生控件需要在各端实现。
 
 ## 保持运行时轻量
 

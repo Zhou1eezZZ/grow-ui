@@ -36,7 +36,7 @@ type Extras = {
   'grow-sku-picker': Change<HTMLElementTagNameMap['grow-sku-picker'], SkuChange>
   'grow-button': {
     type?: 'submit' | 'button' | 'reset'
-    variant?: 'secondary' | 'neutral' | 'soft' | 'ghost' | 'link' | 'danger'
+    variant?: 'accent-secondary' | 'secondary' | 'neutral' | 'soft' | 'ghost' | 'link' | 'danger'
     shape?: 'pill' | 'square' | 'circle'
     size?: 'sm' | 'lg'
     block?: boolean
@@ -50,7 +50,7 @@ type Extras = {
   'grow-stack': { row?: boolean; center?: boolean; spread?: boolean; wrap?: boolean; gap?: string | number }
   'grow-grid': { columns?: string | number; gap?: string | number }
   'grow-card': { pad?: string | number; raised?: boolean; soft?: boolean }
-  'grow-badge': { tone?: 'accent' | 'danger'; dot?: boolean }
+  'grow-badge': { tone?: 'accent' | 'danger' | 'secondary' | 'success' | 'info' | 'warning'; dot?: boolean }
   'grow-icon': {
     size?: string | number
     animated?: boolean

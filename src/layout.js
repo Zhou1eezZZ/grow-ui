@@ -57,6 +57,10 @@ export class GrowBadge extends HTMLElement {
         font-size:12px;line-height:1.5;font-weight:550;align-items:center;letter-spacing:.01em;
         padding:3px 9px;border-radius:99px;color:var(--grow-muted);background:var(--grow-soft)}
       :host([tone="accent"]){color:var(--grow-focus);background:color-mix(in srgb,var(--grow-active) 10%,transparent)}
+      :host([tone="secondary"]){color:var(--grow-secondary-active);background:color-mix(in srgb,var(--grow-secondary-active) 8%,transparent)}
+      :host([tone="success"]){color:var(--grow-success)}
+      :host([tone="warning"]){color:var(--grow-warning)}
+      :host([tone="info"]){color:var(--grow-info)}
       :host([tone="danger"]){color:var(--grow-danger);background:color-mix(in srgb,var(--grow-danger) 10%,transparent)}
       :host([dot])::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
     `

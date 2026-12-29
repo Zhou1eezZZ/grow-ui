@@ -6,13 +6,18 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { core, extensions, assetNames } from './modules.mjs'
 const groups = Object.keys(extensions)
-const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', ...core, ...groups]
+const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', 'colors', ...core, ...groups]
 const nameList = new Set([
   ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
   ...groups.map((name) => 'examples/' + name + '.js'),
   ...assetNames.map((name) => 'assets/' + name),
   'collection.css',
   'scenes.css',
+  'themes.js',
+  'snippets.js',
+  'guide-code.js',
+  'guide-code.css',
+  'themes.css',
   'scenes.js',
   'manifest.json',
   'registry.js'

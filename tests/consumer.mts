@@ -25,3 +25,17 @@ document.createElement('grow-keypad').addEventListener('done', (e) => e.detail.v
 document.createElement('grow-reactions').addEventListener('beforechange', (e) => e.detail.items)
 document.createElement('grow-cropper').addEventListener('ready', (e) => e.detail.width)
 document.createElement('grow-copy').addEventListener('copy-error', (e) => e.detail.reason)
+
+import { applyPalette, createPalette, checkPalette, resetPalette, paletteCSS } from 'grow-ui/colors'
+const localPalette = createPalette('#ab73f9', { secondary: '#567fff', dark: { canvas: '#090b10' } })
+const row = document.createElement('grow-stack')
+if (!checkPalette(localPalette).length) applyPalette(localPalette, row)
+resetPalette(row)
+paletteCSS(createPalette({ primary: '#38a' }), 'light')
+calendar.showYears()
+calendar.showMonths()
+calendar.today()
+const picker = document.createElement('grow-date-picker')
+picker.mode = 'range'
+picker.showPicker()
+picker.hidePicker(false)

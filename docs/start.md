@@ -25,7 +25,7 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载单文件模块](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.2.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.0.tgz
 ```
 
 ```js
@@ -40,7 +40,7 @@ document.querySelector('#save').addEventListener('click', () => {
 })
 ```
 
-真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。React、Vue、Svelte 的完整示例见[跨端接入](./platforms.md)。
+真实的保存操作要在写入成功后才提示成功。上例只在当前浏览器中保存，没有向服务器发请求。完整接入方式见[多平台示例](./snippets.md)。在组件详情可选 React、Vue、Svelte、Angular、HTML、Swift 或 Kotlin。
 
 ## 只加载需要的组件
 
@@ -50,6 +50,7 @@ document.querySelector('#save').addEventListener('click', () => {
 | --- | --- | --- |
 | 标签出现后自动加载对应分组 | `auto.js` | `grow-ui/auto` |
 | 基础 15 个标签和主题切换 | `grow-ui.js` | `grow-ui` |
+| 单色生成、预设、局部换肤、导出 | `colors.js` | `grow-ui/colors` |
 | 级联选择、下拉与动作菜单 | `choices.js` | `grow-ui/choices` |
 | 基础图标和额外 48 枚图标 | `symbols.js` | `grow-ui/symbols` |
 | 全部标签一次注册 | `all.js` | `grow-ui/all` |
@@ -116,7 +117,19 @@ import 'grow-ui/fields'
 
 ## 主题与个性化
 
-组件默认使用系统配色，局部可用包裹层的 `data-grow-theme` 固定主题。应用可调用 `setTheme` 切换整个页面。是否保存用户偏好由产品决定。官网首次选择深色，顶部图标可以直接明暗切换。
+组件默认使用系统配色，局部可用包裹层的 `data-grow-theme` 固定主题。应用可调用 `setTheme` 切换整个页面。是否保存用户偏好由产品决定。官网首次跟随系统，没有深色偏好时用浅色。点顶部的太阳或月亮可手动固定外观。点旁边的双色圆点选「跟随系统」可随时恢复。
+
+打开[主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)选择预设、修改主色或导出配色。项目里使用独立的 `grow-ui/colors` 入口即可从单色生成两套变量。
+
+```js
+import { applyPalette } from 'grow-ui/colors'
+
+applyPalette('#8055da')
+// 提供固定辅助色时
+applyPalette({ primary: '#8055da', secondary: '#ed8aa6' })
+```
+
+配色和明暗模式可以独立调整，详情见[主题与颜色变量](./colors.md)。
 
 ```js
 import { setTheme } from 'grow-ui'

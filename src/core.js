@@ -19,7 +19,8 @@ const base = `
   :host([hidden]),[hidden]{display:none!important}
   *,*::before,*::after{box-sizing:border-box}
   button,input,textarea,select{font:inherit;color:inherit;margin:0}
-  :focus-visible {outline:2px solid var(--grow-focus);outline-offset:3px}
+  :focus-visible,[data-input=key]:focus {outline:2px solid var(--grow-focus);outline-offset:3px}
+  [data-input=pointer]:focus{outline:none}
   @media(prefers-reduced-motion:reduce){
     :host,*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
@@ -36,6 +37,21 @@ export function mount(el, html, css = '') {
   }
   root.append(cached.template.content.cloneNode(true))
   return root
+}
+
+// When a control stays focused, engines disagree on when :focus-visible
+// switches modality. Do not blur it: keyboard users must keep their place.
+export function focusByInput(control) {
+  for (const [type, mode] of [
+    ['pointerdown', 'pointer'],
+    ['keydown', 'key'],
+    ['blur', '']
+  ])
+    control.addEventListener(type, () =>
+      mode && (mode === 'key' || control.matches(':focus'))
+        ? (control.dataset.input = mode)
+        : control.removeAttribute('data-input')
+    )
 }
 
 export function emit(el, type, detail) {

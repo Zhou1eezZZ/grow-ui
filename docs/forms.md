@@ -158,21 +158,35 @@ Tab 进入已选项或第一项可用选项。方向键循环选择并跳过禁�
 
 ## grow-date-picker · 日期选择
 
+日期框与[独立月历](./pickers.md)共用同一套年月和日期视图。引入 `forms.js` 就能打开，无需额外请求模块。点按日期框，或聚焦后按 Enter、空格或上下方向键。弹出的 grow-ui 月历继承所在区域的主题。
+
 ```html
 <script type="module" src="./forms.js"></script>
 <grow-date-picker
-  label="春游日期"
-  name="trip"
-  value="2027-03-14"
-  min="2027-03-01"
-  max="2027-03-31"
-  required
+  label="纪念日"
+  name="anniversary"
+  value="2021-09-17"
+  hint="点年份可直接输入四位年份"
 ></grow-date-picker>
+<grow-date-picker label="旅行日期" name="trip" mode="range" value="2027-03-30/2027-04-03"></grow-date-picker>
 ```
 
-使用原生日期选择器。`value`、`min`、`max` 使用 `YYYY-MM-DD`，`step` 以天为单位，默认 1。显示顺序由浏览器和地区设置决定。只需要年月日时直接使用 `.value`，避免本地时区换算改变日期。
+- **换年或换月**　点标题中的年份，可按 12 年翻页或直接输入年份再按 Enter。选中年份后进入月份视图。点标题中的月份可直接选月。点“今天”定位到今天，原有选择不变。
+- **提交**　单日模式点选一次即确认。区间模式先选一端，再选另一端，自动按日期顺序排列。只有选齐且结果改变才向外层表单发送一次 `input` 和一次 `change`。点“清空”直接移除已选日期。
+- **取消**　按 Esc、点“取消”或点面板外都会放弃临时选择。表单重置时收起面板并恢复初值。禁用或只读时不能打开月历。
+- **浮层**　优先在输入框下方展示，空间不足时翻到上方或在安全区内居中，短屏可在面板内滚动。使用 `--grow-safe-top`、`--grow-safe-bottom` 给固定栏预留空间。
 
-日期和时间控件都提供 `.valueAsDate`、`.valueAsNumber`、`.stepUp(n)`、`.stepDown(n)` 和 `.showPicker()`。请在用户点按或按键回调中打开选择面板。面板的支持范围、选项与键盘交互由设备决定。
+| 接口                                      | 说明                                                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`、`value`                           | 默认 `single`，值为 `YYYY-MM-DD`。设置 `range` 后使用 `YYYY-MM-DD/YYYY-MM-DD`                                                      |
+| `min`、`max`、`step`                      | 最早和最晚日期均包含在内，步长以天为单位，默认 1。优先以有效的 `min` 为起点，其次用初始日期，再回退到 1970-01-01。区间两端分别检查 |
+| `placeholder`、`locale`、`first-day`      | 空值提示、月历显示地区和每周起始日。0 为周日，默认 1 代表周一                                                                      |
+| `.start`、`.end`、`.complete`、`.days`    | 读取已确认的首尾日期、是否选齐及相隔的自然日数。浮层内未确认的第一天不会覆盖这些值                                                 |
+| `.open`、`.showPicker()`、`.hidePicker()` | 控制月历。收起不提交。打开和收起时分别派发 `grow-open` 和 `grow-close`                                                             |
+| `.valueAsDate`、`.valueAsNumber`          | 与日期输入的 UTC 零点转换一致，空值分别为 `null` 和 `NaN`。区间模式对应开始日期，移动已完整的区间时保留天数                        |
+| `.stepUp(n)`、`.stepDown(n)`              | 向后或向前移动 n 个步长，默认 1。程序赋值和步进不主动派发编辑事件                                                                  |
+
+只需要年月日时直接读取 `.value`，避免把 UTC 零点转换为本地时间时跨日。面板的年份输入仅用于定位。应用监听外层的日期框即可。
 
 ## grow-time-picker · 时间选择
 
@@ -189,7 +203,7 @@ Tab 进入已选项或第一项可用选项。方向键循环选择并跳过禁�
 ></grow-time-picker>
 ```
 
-`value`、`min`、`max` 使用 24 小时制的 `HH:mm`，需要秒时可写 `HH:mm:ss`。`step` 以秒为单位，默认 60。`.valueAsNumber` 返回从午夜开始经过的毫秒数。时间值本身不含日期或时区。浏览器面板可能允许选取不符合步长的时间，提交前可用 `.checkValidity()` 复核。
+`value`、`min`、`max` 使用 24 小时制的 `HH:mm`，需要秒时可写 `HH:mm:ss`。`step` 以秒为单位，默认 60。`.valueAsNumber` 返回从午夜开始经过的毫秒数。时间值本身不含日期或时区。时间选择仍使用设备的时间面板，并保留 `.valueAsDate`、`.stepUp(n)`、`.stepDown(n)` 和 `.showPicker()`。浏览器面板可能允许选取不符合步长的时间，提交前可用 `.checkValidity()` 复核。
 
 ## grow-file-picker · 文件选择与图片预览
 

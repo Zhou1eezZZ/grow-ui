@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 
 export async function testSite(page, base) {
+  await page.emulateMedia({ colorScheme: 'light' })
   await page.goto(base)
   await page.locator('#plant canvas').waitFor()
   const mode = () => page.evaluate(() => document.documentElement.dataset.growTheme)
@@ -13,10 +14,11 @@ export async function testSite(page, base) {
   assert.equal(await page.locator('#follow').innerText(), '已关注')
   await page.locator('#like').click()
   assert.equal(await page.locator('#like').getAttribute('aria-pressed'), 'true')
+  assert.equal(await mode(), 'system')
   await page.locator('#theme').click()
-  await page.waitForFunction(() => document.documentElement.dataset.growTheme === 'light')
+  await page.waitForFunction(() => document.documentElement.dataset.growTheme === 'dark')
   await page.reload()
-  assert.equal(await mode(), 'light')
+  assert.equal(await mode(), 'dark')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.getByRole('link', { name: '浏览组件' }).click()
   await page.locator('[data-filters]').waitFor()
@@ -67,6 +69,7 @@ export async function testSite(page, base) {
       'home',
       'components',
       'motion',
+      'themes',
       'scenes',
       ...entries.map((i) => 'components/' + i.id),
       ...docs.map((d) => d.slug)
