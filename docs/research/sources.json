@@ -7,8 +7,16 @@
   },
   "douyin": {
     "profile": "https://www.douyin.com/user/MS4wLjABAAAAY6n-fNMbIQlTQAyFIpcANJ0foSc5OD1jkw63JGsXSfk",
-    "reportedCount": 37,
+    "reportedCount": 38,
     "items": [
+      {
+        "id": "7722157095960841523",
+        "issue": "035",
+        "title": "数字变化太生硬？试试 6 种过渡动效",
+        "url": "https://www.douyin.com/video/7722157095960841523",
+        "publishedAt": "2026-12-29T12:00:00+08:00",
+        "durationSeconds": 50.067
+      },
       {
         "id": "7721496346053676338",
         "issue": "034",
