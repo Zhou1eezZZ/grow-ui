@@ -92,6 +92,10 @@ function apply(save = false) {
       storageWarn = true
     }
 }
+// The untouched palette is already in every standalone template.
+export function sitePaletteCSS() {
+  return model.active === palettePresets[0].id && !Object.keys(current()).length ? '' : paletteCSS(colors)
+}
 const surfaces = () => [...document.querySelectorAll('[data-theme-editor]')]
 const fieldValue = (key) =>
   current()[key] ??

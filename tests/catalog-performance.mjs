@@ -31,7 +31,17 @@ async function coldLoad(page, base) {
   )
   assert.ok(scripts.has(base + 'grow-ui.js') && scripts.has(base + 'examples/choices.js'))
   assert.ok(bytes <= 150 * 1024, 'first viewport stays within 150 KiB of gzipped JavaScript')
-  for (const key of ['canvas', 'data', 'reading', 'pickers', 'feedback']) {
+  for (const key of [
+    'canvas',
+    'data',
+    'reading',
+    'pickers',
+    'feedback',
+    'blocks',
+    'studio',
+    'studio-scheme',
+    'motion/index'
+  ]) {
     assert.equal(scripts.has(base + key + '.js'), false)
     assert.equal(scripts.has(base + 'examples/' + key + '.js'), false)
   }

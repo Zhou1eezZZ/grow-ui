@@ -366,6 +366,10 @@
 #blocks [data-block-panel] {
   min-width: 0;
 }
+#blocks [data-preview-controls] {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
 #blocks [data-live-block] {
   padding: clamp(20px, 2.8vw, 42px);
   background: var(--grow-soft);

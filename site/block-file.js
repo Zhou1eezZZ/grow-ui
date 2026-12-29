@@ -1,6 +1,6 @@
 // Work only from the authored template. Live fields, service callbacks,
 // object URLs and user input never become part of a shared example.
-export function blockFile(block, css, { base, runtime, notice = '', theme = '' }) {
+export function blockFile(block, css, { base, runtime, notice = '', theme = '', studio = false }) {
   const imports = ['grow-ui', ...block.imports].map((group) => "import '" + base + group + ".js'").join('\n')
   const markup = block.html()
   const handlers = [block.source?.(), 'function ' + block.mount.toString()].filter(Boolean).join('\n\n')
@@ -26,7 +26,7 @@ ${css}
 </head>
 <body>
 <main>
-<section data-block="${block.id}" aria-label="${block.title}">
+<section${studio ? ' data-grow-studio' : ''} data-block="${block.id}" aria-label="${block.title}">
 ${assets(markup)}
 </section>
 </main>

@@ -210,7 +210,7 @@ footer grow-stack [data-sprout] {
 nav {
   display: flex;
   align-items: center;
-  gap: clamp(15px, 1.9vw, 31px);
+  gap: clamp(14px, 1.6vw, 26px);
   margin-inline: auto;
   color: var(--grow-muted);
   font-weight: 550;
@@ -1302,13 +1302,31 @@ article td[data-label='总时长'] {
   white-space: nowrap;
 }
 
-@media (max-width: 905px) and (min-width: 761px) {
+@media (max-width: 1080px) and (min-width: 761px) {
+  #bar {
+    gap: 14px;
+  }
   #bar nav {
-    gap: 10px;
-    font-size: 12px;
+    gap: 14px;
+    font-size: 13.5px;
   }
   #bar [data-logo] {
-    font-size: 21px;
+    font-size: 23px;
+  }
+  #bar #search {
+    width: auto;
+    margin: 0;
+  }
+  #bar #search span {
+    display: none;
+  }
+}
+@media (max-width: 905px) and (min-width: 761px) {
+  #bar nav {
+    display: none;
+  }
+  #menu {
+    display: inline-flex;
   }
 }
 @media (max-width: 370px) {

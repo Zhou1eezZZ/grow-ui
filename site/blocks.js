@@ -1,4 +1,5 @@
 import { icon, link, entries, esc } from './catalog.js'
+import { connectBlockDesign } from './block-design.js'
 import { blockFile } from './block-file.js'
 import { notify } from './grow-ui.js'
 
@@ -230,6 +231,7 @@ function detail(item) {
     <grow-stack row spread wrap gap="12" data-block-tools>
       ${modeSwitch}
       <grow-stack row gap="17" data-preview-controls>
+        <grow-switch data-use-studio hidden>使用已存方案</grow-switch>
         <grow-switch data-narrow>手机宽度</grow-switch>
         <grow-button variant="ghost" size="sm" data-reset-block>${icon('replay', 16, 'animated')}重置</grow-button>
       </grow-stack>
@@ -247,7 +249,7 @@ function detail(item) {
           <grow-stack gap="10"><h2>用到的组件</h2>
             <grow-stack row gap="7" wrap>${links.map((e) => link('components/' + e.id, esc(e.name), 'data-part-link')).join('')}</grow-stack>
           </grow-stack>
-          <p data-block-note>下载包含示例图片和所需组件，离线可用。表单、对话和本地文件不会写入下载件。</p>
+          <grow-stack gap="7" data-block-note>${link('studio', 'Grow Studio ' + icon('arrow', 15))}<p>在 Studio 保存设计后，可在此套用。下载件包含当前配色与示例素材，保留表单的初始状态。</p></grow-stack>
         </grow-stack>
       </aside>
     </grow-grid>
@@ -266,6 +268,7 @@ function connectDetail(main, signal, block, css) {
   const source = find('[data-block-source]')
   const code = source.querySelector('grow-code')
   const base = new URL('.', import.meta.url).href
+  const skin = connectBlockDesign(main, signal, mode)
   let life
   function mount() {
     life?.abort()
@@ -283,9 +286,9 @@ function connectDetail(main, signal, block, css) {
       ? '复制为 HTML，联网加载组件和示例图片。离线运行请用上方下载按钮。'
       : '将模块、样式和示例素材放进项目，按需引入组件。卸载页面时调用 lifetime.abort()。'
     code.code = complete
-      ? blockFile(block, css, { base })
+      ? blockFile(block, css, { base, ...skin })
       : `<link rel="stylesheet" href="./blocks/${block.id}.css">
-<section data-block="${block.id}"></section>
+${skin.theme ? '<style>\n' + skin.theme + '\n</style>\n' : ''}<section${skin.studio ? ' data-grow-studio' : ''} data-block="${block.id}"></section>
 
 <script type="module">
 import 'grow-ui'

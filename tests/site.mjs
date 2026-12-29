@@ -70,6 +70,7 @@ export async function testSite(page, base) {
       'components',
       'icons',
       'blocks',
+      'studio',
       'motion',
       'themes',
       'scenes',

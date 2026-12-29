@@ -25,7 +25,7 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载基础入口](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。需要图标动画时，在它旁边保留 [icons/motion.js](https://zhou1eezzz.github.io/grow-ui/icons/motion.js) 的相对路径。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.8.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.9.0.tgz
 ```
 
 ```js

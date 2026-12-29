@@ -17,6 +17,10 @@ const nameList = new Set([
   'blocks.css',
   'blocks.json',
   'block-file.js',
+  'block-design.js',
+  'studio.js',
+  'studio-scheme.js',
+  'studio.css',
   ...blockIds.flatMap((id) => ['js', 'css', 'html'].map((ext) => 'blocks/' + id + '.' + ext)),
   'motion.css',
   ...['index', 'physics', 'gesture', 'value', 'shared', 'feedback'].flatMap((file) => [

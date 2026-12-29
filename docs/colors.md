@@ -1,5 +1,7 @@
 # 主题配色
 
+[主题配色](https://zhou1eezzz.github.io/grow-ui/#themes)控制整个官网。需要一起调整字体、图标、圆角、间距和弹簧手感时，进入 [Grow Studio](./studio.md) 单独预览，在模板里试用并导出。
+
 [打开主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)。官网右上角的双色圆点也能在当前页调色。可以在日期框、购物场景和首页生长动画之间切换，查看同一套颜色的实际效果。
 
 ## 从一个颜色开始

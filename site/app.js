@@ -133,6 +133,7 @@ function home() {
       ${[
         ['book', '设计指南', '从控件选型，到排版、材质和反馈。', 'guide'],
         ['motion', '动效实验室', '弹簧改向、拖拽吸附与共享元素。', 'motion'],
+        ['sliders', 'Grow Studio', '用真实交互预览样式，导出自己的设计方案。', 'studio'],
         ['layers', '研究笔记', '逐期对照设计演示与作者文章。', 'research']
       ]
         .map(
@@ -358,6 +359,7 @@ async function showSearch() {
       ['chat', '对话 · 消息与失败重试']
     ].map(([id, title]) => ['scenes/' + id, title, '消费场景']),
     ...blocks.map(({ id, title }) => ['blocks/' + id, title, '应用模板']),
+    ['studio', 'Grow Studio 设计工作台', '方案、布局与动效'],
     ['motion', '动效实验室', '弹簧 · 拖拽吸附 · 共享元素'],
     ...entries.map((i) => ['components/' + i.id, i.name + ' ' + i.en, '组件']),
     ...index.map((d) => [d.slug, d.title, '文档']),
@@ -394,7 +396,17 @@ function searchResults() {
   if (!query)
     matches = [
       ...searchIndex.filter(([url]) =>
-        ['start', 'components', 'icons', 'blocks', 'scenes', 'guide', 'motion', 'research'].includes(url)
+        [
+          'start',
+          'components',
+          'icons',
+          'blocks',
+          'scenes',
+          'guide',
+          'motion',
+          'studio',
+          'research'
+        ].includes(url)
       )
     ].reverse()
   markedIndex = 0
@@ -521,6 +533,11 @@ async function route() {
     html = await editorPage()
     title = '主题配色'
     after = () => connectEditor(main, signal)
+  } else if (slug === 'studio') {
+    const studio = await import('./studio.js')
+    html = await studio.studioView()
+    title = 'Grow Studio'
+    after = () => studio.connectStudio(main, signal)
   } else if (slug === 'blocks') {
     const { blocksView } = await import('./blocks.js')
     const view = await blocksView(key, signal)
@@ -580,6 +597,7 @@ async function route() {
           'icon-api',
           'icon-motion',
           'motion-api',
+          'studio-guide',
           'blocks-guide',
           'blocks-account',
           'blocks-dialogue'
