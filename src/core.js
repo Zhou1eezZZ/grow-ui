@@ -21,6 +21,7 @@ const base = `
   button,input,textarea,select{font:inherit;color:inherit;margin:0}
   :focus-visible,[data-input=key]:focus {outline:2px solid var(--grow-focus);outline-offset:3px}
   [data-input=pointer]:focus{outline:none}
+  @media(forced-colors:active){svg[data-grow-icon]{color:inherit!important}}
   @media(prefers-reduced-motion:reduce){
     :host,*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }

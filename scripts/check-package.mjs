@@ -25,7 +25,7 @@ try {
   for (const file of files)
     assert.match(
       file,
-      /^(?:[a-z-]+(?:\.js|\.d\.ts)|tokens\.css|native(?:[/\\](?:GrowTokens\.(?:swift|kt)|grow_tokens\.dart))?)$/
+      /^(?:[a-z-]+(?:\.js|\.d\.ts)|tokens\.css|icons(?:[/\\]motion\.js)?|native(?:[/\\](?:GrowTokens\.(?:swift|kt)|grow_tokens\.dart))?)$/
     )
   const entries = ['all', 'bloom', 'colors', 'symbols', 'auto', ...core, ...Object.keys(extensions)]
   const consumer = createRequire(join(tmp, 'demo.mts'))

@@ -1,3 +1,7 @@
+import { svg } from '../icons/internal.js'
+import { minus, plus, replay, spark } from '../icons/paths/core.js'
+import { edit, photo } from '../icons/paths/more.js'
+import { undo } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n))
@@ -27,19 +31,14 @@ function encode(canvas) {
     }, 'image/png')
   )
 }
-function svg(path) {
-  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="${path}"/></svg>`
-}
 const icons = {
-  image: svg(
-    'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M3 17l5-5 4 4 4-6 5 7M9 8h.1'
-  ),
-  reset: svg('M3 4v6h6M3 10a9 9 0 1 1 1 7'),
-  minus: svg('M5 12h14'),
-  plus: svg('M5 12h14M12 5v14'),
-  undo: svg('M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12H9'),
-  pen: svg('M4 20l1-5L17 3l4 4L9 19zM14 6l4 4'),
-  star: svg('M10 4Q10 12 2 12 10 12 10 20 10 12 18 12 10 12 10 4M19 2v6M16 5h6')
+  image: svg(photo, 18),
+  reset: svg(replay, 18),
+  minus: svg(minus, 18),
+  plus: svg(plus, 18),
+  undo: svg(undo, 18),
+  pen: svg(edit, 18),
+  star: svg(spark, 18)
 }
 const css = `
   :host{display:block;inline-size:min(100%,var(--grow-canvas-width,360px));max-inline-size:100%;min-inline-size:0;

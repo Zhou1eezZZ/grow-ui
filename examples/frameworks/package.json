@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test smoke.mjs cascader.mjs",
+    "test:icons": "node icon-samples.mjs",
     "test:samples": "node generated.mjs",
     "test:cascader": "node --test cascader.mjs"
   },

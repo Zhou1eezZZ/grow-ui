@@ -1,3 +1,6 @@
+import { svg, checkmark } from '../icons/internal.js'
+import { minus } from '../icons/paths/core.js'
+import { arrowUp, arrowDown, chevronsUpDown } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 const base = `
@@ -142,23 +145,20 @@ export class GrowTable extends DataElement {
         vertical-align:middle;cursor:pointer;touch-action:manipulation}
       button{width:100%;background:none;border:0;padding:6px 14px;font-weight:inherit;gap:7px;justify-content:inherit}
       button:focus-visible{outline-offset:-3px}
-      i{position:relative;width:10px;height:14px;color:var(--grow-muted);flex:none}
-      i:before,i:after{content:'';position:absolute;left:2px;width:6px;height:6px;transform:rotate(45deg)}
-      i:before{top:1px;border-top:1.5px solid;border-left:1.5px solid}
-      i:after{bottom:1px;border-bottom:1.5px solid;border-right:1.5px solid}
-      [aria-sort] i{color:currentColor}
-      [aria-sort=ascending] i:after,[aria-sort=descending] i:before{visibility:hidden}
+      button svg{color:var(--grow-muted);flex:none}
+      [aria-sort] button svg{color:currentColor}
+      [aria-sort=ascending] button path:last-child,[aria-sort=descending] button path:first-child{visibility:hidden}
+      label{position:relative}
+      label svg{position:absolute;color:var(--grow-on-accent)}
+      input:not(:indeterminate)+[part=mixed]{display:none}
       input{appearance:none;display:grid;place-items:center;width:18px;height:18px;border-radius:5px;
         cursor:pointer;border:1px solid var(--grow-border);background:var(--grow-surface);
         transition:background-color var(--grow-time-press)}
       input:disabled{opacity:.45;cursor:not-allowed}
       input:checked,input:indeterminate{background:var(--grow-accent);border-color:var(--grow-active);color:var(--grow-on-accent)}
-      input:checked:after{content:'';width:5px;height:9px;border:solid currentColor;
-        border-width:0 1.8px 1.8px 0;transform:translateY(-1px) rotate(45deg)}
-      input:indeterminate:after{content:'';width:9px;height:2px;background:currentColor}
       [part=empty]{text-align:center;padding:26px 12px;color:var(--grow-muted)}
       @media(hover:hover){button:hover{background:color-mix(in srgb,var(--grow-fg) 5%,transparent)}}
-      @media(forced-colors:active){input{appearance:auto}input:after{display:none}input:disabled{opacity:1}th[aria-sort]{text-decoration:underline}}
+      @media(forced-colors:active){input{appearance:auto}label svg{display:none}input:disabled{opacity:1}th[aria-sort]{text-decoration:underline}}
     `
     )
     this.#box = root.querySelector('[part=viewport]')
@@ -278,6 +278,7 @@ export class GrowTable extends DataElement {
       emit(this, 'change', { selectedKeys: this.selectedKeys, selectedRows: this.selectedRows })
     }
     area.append(input)
+    if (header) area.insertAdjacentHTML('beforeend', svg(minus, 16, 'mixed'))
     cell.append(area)
     parent.append(cell)
   }
@@ -286,6 +287,7 @@ export class GrowTable extends DataElement {
       checked = 0
     for (const { input, key } of this.#checks) {
       input.checked = !input.disabled && this.#selected.has(key)
+      checkmark(input.parentNode, input.checked)
       input.closest('tr').toggleAttribute('data-selected', input.checked)
       if (!input.disabled) enabled++
       if (input.checked) checked++
@@ -294,6 +296,7 @@ export class GrowTable extends DataElement {
       this.#all.disabled = !enabled
       this.#all.checked = enabled > 0 && checked === enabled
       this.#all.indeterminate = checked > 0 && checked < enabled
+      checkmark(this.#all.parentNode, this.#all.checked)
     }
   }
   #column(cell, column) {
@@ -349,9 +352,7 @@ export class GrowTable extends DataElement {
         const button = make('button', 'sort', column.label)
         button.type = 'button'
         button.dataset.focus = 'sort-' + column.key
-        const mark = make('i')
-        mark.setAttribute('aria-hidden', 'true')
-        button.append(mark)
+        button.insertAdjacentHTML('beforeend', svg(chevronsUpDown, 16))
         button.onclick = () => this.#sort(column.key)
         th.append(button)
       } else th.textContent = column.label
@@ -579,6 +580,7 @@ export class GrowStatistic extends DataElement {
       [part=unit],[part=suffix]{color:var(--grow-muted)}
       [part=comparison]{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
       [part=change]{font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
+      [part=change] svg{vertical-align:-.2em}
       [data-trend=good]{color:var(--grow-focus)}
       [data-trend=bad]{color:var(--grow-danger)}
       ::slotted(*){display:block;margin-top:10px;max-width:100%}
@@ -635,7 +637,16 @@ export class GrowStatistic extends DataElement {
     const magnitude = formatter(locale, { maximumFractionDigits: 2 })
     const value = Math.abs(change)
     const formatted = value < 0.01 ? '<' + magnitude.format(0.01) : magnitude.format(value)
-    trend.textContent = !change ? '持平' : (change > 0 ? '↑ ' : '↓ ') + formatted + '%'
+    if (!change) trend.textContent = '持平'
+    else {
+      const up = change > 0
+      trend.innerHTML = svg(up ? arrowUp : arrowDown, 15)
+      const sign = make('span', null, up ? '↑' : '↓')
+      sign.className = 'sr'
+      sign.setAttribute('role', 'img')
+      sign.setAttribute('aria-label', up ? '上升' : '下降')
+      trend.append(sign, ' ' + formatted + '%')
+    }
   }
 }
 for (const key of ['label', 'locale', 'prefix', 'unit', 'suffix'])

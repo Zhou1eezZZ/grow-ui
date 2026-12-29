@@ -1,3 +1,6 @@
+import { svg, setIcon } from '../icons/internal.js'
+import { copy, close, check, down } from '../icons/paths/core.js'
+import { undo } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
@@ -32,9 +35,6 @@ const base = `
   .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
   @media(forced-colors:active){button{border:1px solid ButtonText}}
 `
-const glyph = (path) => `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"
- stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
-
 let segmenter
 function segments(text) {
   if (Intl.Segmenter) {
@@ -74,7 +74,7 @@ export class GrowEllipsis extends HTMLElement {
       this,
       `<div part="line">
       <span part="content"><span part="value" id="original"></span><span part="preview" aria-hidden="true" hidden></span></span>
-      <button type="button" part="toggle" hidden aria-controls="original">${glyph('m6 9 6 6 6-6')}</button>
+      <button type="button" part="toggle" hidden aria-controls="original">${svg(down, 17)}</button>
       <div class="measure" aria-hidden="true"><span></span><span></span></div>
     </div>`,
       base +
@@ -208,8 +208,6 @@ export class GrowEllipsis extends HTMLElement {
 }
 define('grow-ellipsis', GrowEllipsis)
 
-const pages =
-  'M8 9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2ZM15 4V3H5a2 2 0 0 0-2 2v11h2'
 export class GrowCopy extends HTMLElement {
   static observedAttributes = ['label', 'value', 'for', 'disabled']
   #button
@@ -222,12 +220,12 @@ export class GrowCopy extends HTMLElement {
     super()
     const root = mount(
       this,
-      `<button type="button" part="button">${glyph(pages)}
+      `<button type="button" part="button">${svg(copy, 17)}
         <span part="caption"></span></button>
       <span role="status" aria-atomic="true" part="status"></span>
       <div part="manual" hidden>
         <textarea aria-label="待手动复制的内容" rows="2" readonly></textarea>
-        <button type="button" part="close" aria-label="收起手动复制">${glyph('m6 6 12 12M18 6 6 18')}</button>
+        <button type="button" part="close" aria-label="收起手动复制">${svg(close, 17)}</button>
       </div>`,
       base +
         `
@@ -328,7 +326,7 @@ export class GrowCopy extends HTMLElement {
     caption.textContent = success ? '已复制' : pending ? '复制中' : this.label
     this.#button.toggleAttribute('data-copied', success)
     this.#button.setAttribute('aria-busy', String(pending))
-    this.#button.querySelector('path').setAttribute('d', success ? 'M4 12.5 9 18 20 6' : pages)
+    setIcon(this.#button.querySelector('svg'), success ? check : copy)
     this.#manual.hidden = state !== 'fallback'
     if (this.#manual.hidden) this.#manual.querySelector('textarea').value = ''
     this.#status.classList.toggle('sr', success)
@@ -605,7 +603,7 @@ export class GrowAnchor extends Reader {
       this,
       `<nav part="nav">
       <div part="items"></div>
-      <button type="button" part="back" aria-label="返回阅读位置" title="返回阅读位置">${glyph('m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2')}</button>
+      <button type="button" part="back" aria-label="返回阅读位置" title="返回阅读位置">${svg(undo, 17)}</button>
     </nav>`,
       base +
         `

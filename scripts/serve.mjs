@@ -36,7 +36,11 @@ export async function serve({ port = 0, dir = 'public', test = false } = {}) {
       const type = mime[path.split('.').at(-1)] ?? 'application/octet-stream'
       res.setHeader('Content-Type', type + (/text|json|javascript/.test(type) ? '; charset=utf-8' : ''))
       res.setHeader('Cache-Control', 'no-cache')
-      if (/^\/[a-z-]+\.js$/.test(request) || /^\/assets\/[a-z-]+\.(webp|mp3|mp4)$/.test(request))
+      if (
+        /^\/icons\/(?:[a-z]+\/)?[a-z0-9-]+\.(js|svg)$/.test(request) ||
+        /^\/[a-z-]+\.js$/.test(request) ||
+        /^\/assets\/[a-z-]+\.(webp|mp3|mp4)$/.test(request)
+      )
         res.setHeader('Access-Control-Allow-Origin', '*')
       if (/^(audio|video)\//.test(type)) {
         res.setHeader('Accept-Ranges', 'bytes')

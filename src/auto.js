@@ -32,6 +32,9 @@ export async function scan(root = document) {
   const tags = new Set()
   const pending = []
   const add = (el) => {
+    // Reuse an existing standalone icon. A subsequent name change can
+    // still request the compatibility set.
+    if (el.localName === 'grow-icon' && customElements.get(el.localName)?.names?.includes(el.name)) return
     tags.add(el.localName)
     if (!customElements.get(el.localName)) pending.push(el)
   }
@@ -66,12 +69,14 @@ export function watch(root = document) {
   const load = (node) =>
     scan(node).catch((error) => root.dispatchEvent(new CustomEvent('grow-load-error', { detail: { error } })))
   const observer = new MutationObserver((changes) => {
-    for (const { addedNodes } of changes)
+    for (const { addedNodes, attributeName, target } of changes) {
+      if (attributeName && target.localName === 'grow-icon') load(target)
       for (const node of addedNodes) {
         if (node.nodeType === 1) load(node)
       }
+    }
   })
-  observer.observe(root, { subtree: true, childList: true })
+  observer.observe(root, { subtree: true, childList: true, attributeFilter: ['name'] })
   load(root)
   return () => observer.disconnect()
 }

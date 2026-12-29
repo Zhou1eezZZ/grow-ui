@@ -1,3 +1,4 @@
+import { checkmark } from '../icons/internal.js'
 import { define, emit, mount } from './core.js'
 
 const base = `
@@ -341,8 +342,7 @@ const choicesCSS =
   [part=description]{display:block;color:var(--grow-muted);font-size:var(--grow-type-small)}
   @media(hover:hover){[role=option]:not([aria-disabled]):hover{background-color:var(--grow-soft)}}
   [role=option][aria-selected=true]{font-weight:550;background:color-mix(in srgb,var(--grow-accent) 15%,var(--grow-surface))}
-  [role=option][aria-selected=true]:after{content:'';flex:none;width:6px;height:11px;border:solid var(--grow-focus);
-    border-width:0 1.8px 1.8px 0;transform:translateY(-1px) rotate(45deg);margin-inline-end:5px}
+  [role=option]>[part=check]{flex:none;color:var(--grow-focus)}
   :host([disabled]) [role=option],[role=option][aria-disabled=true]{cursor:not-allowed;opacity:.52}
   [role=listbox]:focus-visible [data-active]{outline:2px solid var(--grow-focus);outline-offset:-3px;border-radius:6px}
   @media(forced-colors:active){[role=option][aria-selected=true]{color:Highlight;text-decoration:underline}
@@ -475,7 +475,6 @@ class Options extends HTMLElement {
     el.id = 'row-' + i
     el.dataset.index = i
     el.setAttribute('role', 'option')
-    el.setAttribute('aria-selected', String(i === this._selected))
     el.setAttribute('aria-posinset', i + 1)
     el.setAttribute('aria-setsize', this._rows.length)
     if (row.disabled) el.setAttribute('aria-disabled', 'true')
@@ -491,7 +490,13 @@ class Options extends HTMLElement {
       body.append(description)
     }
     el.append(body)
+    this._mark(el, i === this._selected)
     return el
+  }
+  _mark(el, selected) {
+    if (!el) return
+    el.setAttribute('aria-selected', String(selected))
+    checkmark(el, selected)
   }
   _syncActive() {
     const old = this._view.querySelector('[data-active]')
@@ -510,11 +515,11 @@ class Options extends HTMLElement {
   }
   _syncValue() {
     const i = this.#byValue.get(this.getAttribute('value')) ?? -1
-    this._node(this._selected)?.setAttribute('aria-selected', 'false')
+    this._mark(this._node(this._selected), false)
     this._selected = i
     if (i >= 0) {
       this._move(i)
-      this._node(i)?.setAttribute('aria-selected', 'true')
+      this._mark(this._node(i), true)
     }
   }
   _next(i, step) {

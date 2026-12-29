@@ -1,3 +1,6 @@
+import { svg, setIcon, dotStroke } from '../icons/internal.js'
+import { chevron, pause, play, dots, replay, minus, plus, close } from '../icons/paths/core.js'
+import { chevronLeft, arrowUp } from '../icons/paths/ui.js'
 import { define, emit, mount, reduced } from './core.js'
 import { GrowDialog } from './overlays.js'
 
@@ -31,19 +34,17 @@ const shift = (el, axis) => {
   return axis === 'x' ? matrix.m41 : matrix.m42
 }
 const paths = {
-  next: 'M9 5l7 7-7 7',
-  previous: 'M15 5l-7 7 7 7',
-  back: 'M5 10l7-7 7 7M12 4v17',
-  pause: 'M8 5v14M16 5v14',
-  play: 'M6 4l13 8-13 8z',
-  dots: 'M5 12h.5M12 12h.5M19 12h.5',
-  refresh: 'M3 4v6h6M3 10a9 9 0 1 1 .7 6',
-  minus: 'M5 12h14',
-  plus: 'M5 12h14M12 5v14',
-  close: 'M6 6L18 18M6 18L18 6'
+  next: chevron,
+  previous: chevronLeft,
+  back: arrowUp,
+  pause,
+  dots,
+  refresh: replay,
+  minus,
+  plus,
+  close
 }
-const icon = (name) =>
-  `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${name === 'dots' ? 3 : 1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+const icon = (name) => svg(paths[name])
 const control = (name, label) =>
   `<button type="button" part="${name}" aria-label="${label}" title="${label}">${icon(name)}</button>`
 const base = `
@@ -464,7 +465,7 @@ export class GrowCarousel extends HTMLElement {
     this.#toggle.hidden = !this.autoplay || this.#media.matches
     this.#toggle.title = label
     this.#toggle.setAttribute('aria-label', label)
-    this.#toggle.querySelector('path').setAttribute('d', paths[this.paused ? 'play' : 'pause'])
+    setIcon(this.#toggle.querySelector('svg'), this.paused ? play : pause)
     this.#schedule()
   }
   #schedule = () => {
@@ -512,6 +513,7 @@ export class GrowSwipeAction extends HTMLElement {
         transition:transform var(--grow-time-spring) var(--grow-spring);cursor:grab;touch-action:pan-y pinch-zoom}
       [part=body] slot{display:block;flex:1;min-inline-size:0;overflow-wrap:anywhere}
       [part=dots]{flex:none}
+      [part=dots][aria-expanded=false] svg{${dotStroke}}
       [part=actions]{position:absolute;inset-block:0;inset-inline-end:0;box-sizing:border-box;
         padding:6px 8px;max-inline-size:76%;overflow:auto;overscroll-behavior-x:contain}
       [part=actions] slot{display:contents}
@@ -634,7 +636,7 @@ export class GrowSwipeAction extends HTMLElement {
     this.#toggle.title = label
     this.#toggle.setAttribute('aria-label', label)
     this.#toggle.setAttribute('aria-expanded', String(this.open))
-    this.#toggle.querySelector('path').setAttribute('d', this.open ? paths.close : paths.dots)
+    setIcon(this.#toggle.querySelector('svg'), this.open ? close : dots)
     if (!this.open && this.#actions.matches(':focus-within')) this.#toggle.focus({ preventScroll: true })
     this.#actions.inert = !this.open
     this.#actions.setAttribute('aria-hidden', String(!this.open))

@@ -22,10 +22,10 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 
 ## 安装固定版本
 
-当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载单文件模块](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。
+当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载基础入口](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。需要图标动画时，在它旁边保留 [icons/motion.js](https://zhou1eezzz.github.io/grow-ui/icons/motion.js) 的相对路径。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.1.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
 ```
 
 ```js
@@ -55,7 +55,7 @@ document.querySelector('#save').addEventListener('click', () => {
 | 基础图标和额外 48 枚图标 | `symbols.js` | `grow-ui/symbols` |
 | 全部标签一次注册 | `all.js` | `grow-ui/all` |
 
-**静态页面**　上面的 `auto.js` 会扫描现有标签并监听新插入的元素。入口本身约 1.7 KiB gzip，实际传输量还要加上用到的分组。自托管时请把 `dist` 下的 JS 文件保留在同一目录，模块之间用相对路径加载。
+**静态页面**　上面的 `auto.js` 会扫描现有标签并监听新插入的元素。入口本身约 1.8 KiB gzip，实际传输量还要加上用到的分组。自托管时请保留 `dist` 内的相对目录结构，模块之间用相对路径加载。
 
 **首屏必需控件**　显式导入可在设置数组、对象和调用方法之前确保元素已注册。下面的级联选择器只加载 `choices.js`。打开分支不会改变表单，选到末级再更新字段。
 
@@ -114,6 +114,17 @@ import 'grow-ui/fields'
 <script type="module" src="https://zhou1eezzz.github.io/grow-ui/bloom.js"></script>
 <grow-bloom speed="0.85"></grow-bloom>
 ```
+
+## 按需使用 Grow Icons
+
+[图标中心](https://zhou1eezzz.github.io/grow-ui/#icons)提供 19 个分类的 504 枚图标。选择单枚后可以改变粗细、线帽、尺寸、双色与动效，复制所需的代码、下载静态 SVG 或导出 SwiftUI 和 Android 原生绘制文件。下面是一条不依赖 grow-ui 的静态页面接入路径。
+
+```html
+<script type="module" src="https://zhou1eezzz.github.io/grow-ui/icons/register/coffee.js"></script>
+<grow-icon name="coffee" label="咖啡" size="24" animated duotone></grow-icon>
+```
+
+使用固定版本或服务端生成 SVG 时，参见[Grow Icons 安装与 API](../icons/README.md)。`grow-ui/auto` 对已注册的单枚图标直接复用。未注册的图标标签仍走原有 84 枚兼容集，超出兼容集的名称请显式导入。启用按入口拆包时，业务组件不会引入检索索引和整套图形。
 
 ## 主题与个性化
 

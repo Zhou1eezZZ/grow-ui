@@ -1,3 +1,6 @@
+import { svg, setIcon } from '../icons/internal.js'
+import { close } from '../icons/paths/core.js'
+import { circleCheck, alertCircle, info } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 // One scroll lock and one active announcement per document, even with nested dialogs.
@@ -61,9 +64,7 @@ function lastControl(node) {
 }
 
 const dismiss = (label) => `<button type="button" part="close" aria-label="${label}">
-  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
-  </svg>
+  ${svg(close, 18)}
 </button>`
 
 const surface = `
@@ -288,10 +289,7 @@ export class GrowToast extends HTMLElement {
       this,
       `
       <div part="panel">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" fill="currentColor"/>
-          <path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        ${svg(info, 22)}
         <span part="message" role="status" aria-atomic="true"></span>${dismiss('关闭提示')}
       </div>
     `,
@@ -305,14 +303,14 @@ export class GrowToast extends HTMLElement {
       }
       span{overflow-wrap:anywhere;text-wrap:pretty;padding-block:6px;max-block-size:min(12rem,35vh);overflow:auto}
       div>svg{flex:none;color:var(--grow-accent);stroke:var(--grow-on-accent)}
-      div>svg circle{stroke:none}
+      div>svg path:first-child{fill:currentColor;stroke:none}
       [data-tone=error]>svg{color:var(--grow-danger);stroke:var(--grow-surface)}
-      @media(forced-colors:active){div>svg circle{fill:Canvas;stroke:CanvasText}div>svg path{stroke:CanvasText}}
+      @media(forced-colors:active){div>svg path:first-child{fill:Canvas;stroke:CanvasText}div>svg path{stroke:CanvasText}}
     `
     )
     const p = (this.#panel = root.querySelector('div'))
     this.#message = root.querySelector('span')
-    this.#icon = root.querySelector('path')
+    this.#icon = root.querySelector('svg')
     root.querySelector('button').addEventListener('click', () => this.hide())
     p.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') {
@@ -339,10 +337,7 @@ export class GrowToast extends HTMLElement {
     this.#stop()
     this.#remaining = Number.isFinite(duration) && duration > 0 ? duration : Infinity
     this.#panel.dataset.tone = tone
-    this.#icon.setAttribute(
-      'd',
-      tone === 'success' ? 'M7.5 12l3 3 6-6' : tone === 'error' ? 'M12 7.5v5m0 3v.3' : 'M12 11v5m0-8.5v.3'
-    )
+    setIcon(this.#icon, tone === 'success' ? circleCheck : tone === 'error' ? alertCircle : info)
     this.#panel.inert = false
     this.#panel.setAttribute('open', '')
     if (this.isConnected) this.#activate()

@@ -112,7 +112,7 @@ export const entries = [
     '图标',
     'Icon',
     '基础',
-    '一套 24 单位网格的线性图标。开启 animated 后，指针和键盘聚焦会触发描边生长。',
+    '来自 Grow Icons 的 24 单位网格图标。开启 animated 后，指针和键盘聚焦会触发对应的动作。',
     `<grow-stack row gap="20">
   <grow-icon name="sprout" animated size="26"></grow-icon>
   <grow-icon name="cube" animated size="26"></grow-icon>
@@ -261,7 +261,10 @@ export const featured = ['button', 'cascader', 'slider', 'switch', 'segmented', 
 
 const pending = new Map()
 export async function hydrate(items) {
-  if (items.length === 1 && items[0].id === 'icon') await import('./symbols.js')
+  if (items.length === 1 && items[0].id === 'icon') {
+    const [labels] = await Promise.all([import('./icons/labels.js'), import('./symbols.js')])
+    glyphLabels = labels.default
+  }
   const keys = [...new Set(items.map((item) => item.module).filter(Boolean))]
   await Promise.all(
     keys.map(async (key) => {
@@ -421,97 +424,12 @@ export function sourceLink(item) {
   return item.module ? item.module + '/' + item.id : 'api'
 }
 
-const glyphLabels = {
-  sprout: '生长 嫩芽',
-  arrow: '向右 前进',
-  diagonal: '前往 外部',
-  chevron: '更多 右',
-  down: '展开 向下',
-  plus: '添加 加',
-  minus: '减少 减',
-  close: '关闭 取消',
-  menu: '菜单',
-  search: '搜索 查找',
-  check: '完成 确定',
-  copy: '复制',
-  code: '代码',
-  moon: '月亮 夜间 深色',
-  sun: '太阳 白天 浅色',
-  system: '系统 电脑',
-  replay: '重播 刷新',
-  pause: '暂停',
-  play: '播放',
-  grid: '网格 应用',
-  layers: '图层',
-  motion: '动效 心跳',
-  spark: '闪光 星光',
-  book: '书 阅读',
-  heart: '喜欢 心 收藏',
-  volume: '音量 声音',
-  bolt: '闪电',
-  cube: '立方体 三维',
-  terminal: '终端',
-  download: '下载',
-  pointer: '光标 鼠标',
-  sliders: '调节 设置',
-  toggle: '开关',
-  bell: '通知 铃 消息',
-  dots: '更多 省略',
-  back: '后退 返回',
-  home: '首页 主页',
-  compass: '探索 发现 指南针',
-  pin: '地址 位置 定位 地图',
-  bag: '购物袋 商品',
-  cart: '购物车',
-  ticket: '票券 优惠券',
-  gift: '礼物 赠品',
-  wallet: '钱包 支付',
-  receipt: '小票 订单 收据',
-  truck: '物流 配送 快递',
-  box: '包裹 货物',
-  scan: '扫码 扫描',
-  support: '客服 服务',
-  medal: '奖章 成就',
-  shield: '安全 保护',
-  key: '钥匙 密钥',
-  person: '个人 账户 用户',
-  people: '好友 成员 群',
-  'add-user': '添加好友 关注',
-  chat: '聊天 消息 评论',
-  send: '发送',
-  share: '分享 转发',
-  bookmark: '书签 收藏',
-  flag: '标记 旗帜',
-  star: '评分 星星 收藏',
-  smile: '微笑 开心 表情',
-  wow: '惊喜 表情',
-  fire: '火焰 热门 表情',
-  'thumb-up': '点赞 表情',
-  ribbon: '丝带 蝴蝶结',
-  planet: '星球 行星',
-  flower: '花朵 表情',
-  photo: '相片 图片 相册',
-  camera: '相机 照相',
-  music: '音乐 乐曲',
-  headphones: '耳机',
-  mic: '麦克风 录音',
-  mute: '静音',
-  crop: '裁剪 剪裁',
-  video: '视频 录像',
-  calendar: '日历 日期',
-  clock: '时钟 时间',
-  edit: '编辑 铅笔',
-  trash: '删除 回收站',
-  lock: '锁定',
-  unlock: '解锁',
-  eye: '查看 显示',
-  'eye-off': '隐藏 不可见'
-}
+let glyphLabels
 
 function glyphs() {
   const names = customElements.get('grow-icon').names.filter((name) => Object.hasOwn(glyphLabels, name))
   return `<section id="symbolLibrary">
-  <grow-stack row spread wrap gap="10"><h2>图标库</h2>
+  <grow-stack row spread wrap gap="10"><h2>兼容图标集</h2>
     <output id="glyphCount" aria-live="polite">${names.length} 枚</output>
   </grow-stack>
   <grow-stack gap="14">
@@ -613,6 +531,7 @@ export function detail(item) {
     ${link('components', `${icon('back', 15)} 返回组件`, 'data-back')}
     <h1>${item.name} <span lang="en">${item.en}</span></h1>
     <p>${item.description}</p>
+    ${item.id === 'icon' ? link('icons', '打开 Grow Icons 图标库 ' + icon('arrow', 16, 'animated'), 'data-all-icons') : ''}
     <grow-card data-demo="${item.id}" data-full>
       <grow-stack center data-stage>${demo(item, true)}</grow-stack>
     </grow-card>

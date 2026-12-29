@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process'
 import { marked } from 'marked'
 import { tokenSheet } from '../src/palette.js'
 import { exportNative } from './native.mjs'
+import { buildIcons } from './icons.mjs'
+import { optimize } from './optimize.mjs'
 
 const libraryOnly = process.argv.includes('--library')
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
@@ -55,6 +57,7 @@ await build({
   },
   outfile: 'dist/all.js',
   bundle: true,
+  plugins: [optimize],
   format: 'esm',
   minify: true,
   target: 'es2022',
@@ -66,6 +69,7 @@ const compilation = await build({
   entryPoints: { ...entryPoints, 'grow-ui': 'src/index.js' },
   outdir: 'dist',
   bundle: true,
+  plugins: [optimize],
   format: 'esm',
   minify: true,
   target: 'es2022',
@@ -88,8 +92,10 @@ const groups = {
 }
 for (const [group, names] of Object.entries(groups))
   await write('dist/' + group + '.d.ts', 'export { ' + names + " } from './grow-ui.js'\n")
+if (libraryOnly) await buildIcons({ ui: true })
 if (!libraryOnly) {
   await mkdir('public', { recursive: true })
+  await buildIcons({ ui: true, website: true, archive: !fast })
   await cp('dist', 'public', { recursive: true })
   await cp('site/assets', 'public/assets', { recursive: true })
   await mkdir('public/examples', { recursive: true })
@@ -141,6 +147,9 @@ if (!libraryOnly) {
     entryPoints: [
       'app.js',
       'motion.js',
+      'icons.js',
+      'icon-native.js',
+      'icons.css',
       'themes.js',
       'snippets.js',
       'guide-code.js',
@@ -170,6 +179,8 @@ if (!libraryOnly) {
     ['start', '快速开始', 'docs/start.md'],
     ['api', '接口手册', 'docs/api.md'],
     ['colors', '主题与颜色变量', 'docs/colors.md'],
+    ['icon-api', 'Grow Icons 接入', 'icons/README.md'],
+    ['icon-motion', '图标语义动效', 'docs/icon-motion.md'],
     ['snippets', '多平台示例', 'docs/snippets.md'],
     ...optional.map((key) => [key, extensions[key][0], 'docs/' + key + '.md']),
     ['platforms', '跨框架与跨端', 'docs/platforms.md'],

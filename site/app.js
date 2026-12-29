@@ -31,15 +31,24 @@ const mobile = $('#mobileNav'),
   finder = $('#finder'),
   search = finder.querySelector('grow-input')
 const themeButton = $('#theme')
+const themeColor = $('meta[name=theme-color]')
+const mobileBar = CSS.supports('-webkit-touch-callout', 'none') && $('body > header')
+let restoreGlass
 
 function syncTheme() {
   const dark = resolvedTheme() === 'dark'
   themeButton.title = dark ? '切换浅色模式' : '切换深色模式'
   themeButton.setAttribute('aria-label', themeButton.title)
   themeButton.querySelector('grow-icon').name = dark ? 'sun' : 'moon'
-  $('meta[name=theme-color]').content = getComputedStyle(document.documentElement)
-    .getPropertyValue('--grow-canvas')
-    .trim()
+  const canvas = getComputedStyle(document.documentElement).getPropertyValue('--grow-canvas').trim()
+  if (mobileBar && themeColor.content !== canvas) {
+    // Mobile Safari can keep the previous status bar tint above a blurred
+    // sticky header. Let it sample the new canvas before restoring the blur.
+    clearTimeout(restoreGlass)
+    mobileBar.setAttribute('data-sync-tint', '')
+    restoreGlass = setTimeout(() => mobileBar.removeAttribute('data-sync-tint'), 120)
+  }
+  themeColor.content = canvas
   const choice = $('#themeChoice')
   if (choice) choice.value = getTheme()
 }
@@ -329,6 +338,7 @@ async function showSearch() {
   const index = await sections()
   searchIndex = [
     ['components', '全部组件', '组件库'],
+    ['icons', '图标库 Grow Icons', '图标 · SVG 导出'],
     ['scenes', '消费场景', '场景'],
     ['themes', '主题配色', '调色与外观'],
     ...[
@@ -375,7 +385,7 @@ function searchResults() {
   if (!query)
     matches = [
       ...searchIndex.filter(([url]) =>
-        ['start', 'components', 'scenes', 'guide', 'motion', 'research'].includes(url)
+        ['start', 'components', 'icons', 'scenes', 'guide', 'motion', 'research'].includes(url)
       )
     ].reverse()
   markedIndex = 0
@@ -421,11 +431,16 @@ search.addEventListener('keydown', (e) => {
 })
 $('#search').addEventListener('click', showSearch)
 window.addEventListener('keydown', (e) => {
-  if (main.dataset.route === 'demo') return
+  if (main.dataset.route === 'demo' || main.querySelector('grow-dialog[open]')) return
   const command = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'
   const slash =
     e.key === '/' &&
     !e.composedPath().find((el) => ['INPUT', 'TEXTAREA'].includes(el.tagName) || el.isContentEditable)
+  if (slash && main.dataset.route === 'icons') {
+    e.preventDefault()
+    main.querySelector('#iconQuery')?.focus()
+    return
+  }
   if (command || slash) {
     e.preventDefault()
     showSearch()
@@ -463,7 +478,7 @@ async function route() {
   }
   const [slug, key] = (location.hash.slice(1) || 'home').split('?')[0].split('/')
   const id = slug === 'components' && key ? slug + '/' + key : slug
-  if (id === pageId && key && focusSection(key, true)) return
+  if (slug !== 'icons' && id === pageId && key && focusSection(key, true)) return
   inPage?.abort()
   inPage = new AbortController()
   const { signal } = inPage
@@ -489,6 +504,11 @@ async function route() {
     await hydrate(entries)
     html = catalog()
     title = '组件'
+  } else if (slug === 'icons') {
+    const library = await import('./icons.js')
+    html = await library.view()
+    title = 'Grow Icons 图标库'
+    after = () => library.connect(main, key, signal)
   } else if (slug === 'themes') {
     html = await editorPage()
     title = '主题配色'
@@ -530,7 +550,7 @@ async function route() {
       html = wrapReading(index, slug, body)
       title = article.title
       active =
-        ['start', 'api', 'colors', 'snippets', 'platforms'].includes(slug) ||
+        ['start', 'api', 'colors', 'snippets', 'platforms', 'icon-api', 'icon-motion'].includes(slug) ||
         entries.some((i) => i.module === slug)
           ? 'start'
           : 'guide'
@@ -565,7 +585,7 @@ async function route() {
         history.back()
       }
     })
-  if (key && slug !== 'components') focusSection(key)
+  if (key && slug !== 'components' && slug !== 'icons') focusSection(key)
 }
 function render() {
   route().catch((e) => {

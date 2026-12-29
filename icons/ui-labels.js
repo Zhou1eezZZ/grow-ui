@@ -1,0 +1,20 @@
+export default [
+  ['chevron-left', '向左', '上一个 折角 previous left'],
+  ['chevron-up', '向上', '收起 折角 collapse up'],
+  ['arrow-up', '上箭头', '返回顶部 上升 back to top increase'],
+  ['arrow-down', '下箭头', '向下 下降 bottom decrease'],
+  ['link', '链接', '网址 超链接 复制地址 hyperlink url chain'],
+  ['backspace', '退格', '键盘 删除 delete keyboard erase'],
+  ['undo', '撤销', '撤回 回退 返回 restore return'],
+  ['inbox', '收件箱', '空状态 暂无内容 邮件 empty mail tray'],
+  ['circle-check', '成功', '完成 确认 通过 success done complete'],
+  ['circle-x', '失败', '错误 取消 error failed cancel'],
+  ['info', '信息', '说明 提示 详情 details hint'],
+  ['alert-circle', '警告', '注意 提醒 感叹号 warning caution'],
+  ['grip-vertical', '拖动手柄', '抓取 排序 六点 drag handle reorder'],
+  ['compare-horizontal', '左右对比', '图像 滑动 比较 before after slider'],
+  ['chevrons-up-down', '双向排序', '上下 升序 降序 sort ascending descending'],
+  ['exclamation', '感叹号', '警示 异常 注意 warning error'],
+  ['upload', '上传', '提交 文件 文件夹 file transfer'],
+  ['megaphone', '公告', '广播 喇叭 通知 announcement broadcast notice']
+]

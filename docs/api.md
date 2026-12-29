@@ -1,4 +1,4 @@
-# grow-ui 接口手册 · v0.3.1
+# grow-ui 接口手册 · v0.4.0
 
 基础入口注册 15 个自定义元素。全库共 114 个标签，按交互任务拆分成独立入口。网页中选择 `auto.js` 根据标签加载，或用 `all.js` 一次注册全部标签。下方基础控件示例默认已引入 `grow-ui.js`，其余组的脚本放在各自手册里。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
 
@@ -77,6 +77,7 @@ import { notify } from './overlays.js'
 | --- | --- |
 | `variant` | 省略为实色主按钮。另有 `secondary`、`accent-secondary`、`neutral`、`soft`、`ghost`、`link`、`danger` |
 | `size`、`block` | 常规最小高度 44 px，`sm` 为 36 px，`lg` 为 50 px。`block` 占满可用宽度 |
+| `skip-tab` | 在有方向键导航的复合控件中，跳过当前子项的 Tab 顺序。保留 `.focus()` 和鼠标操作。普通按钮不需要此属性 |
 | `shape` | 默认圆角矩形。可选 `pill`、`square`、`circle`。后两者适合单个图标 |
 | `disabled`、`loading` | 同名布尔属性可读写。忙碌时保留内容宽度，显示进度标记并阻止激活 |
 | `href`、`target`、`download` | 有 `href` 时使用原生链接。`variant="link"` 只改外观 |
@@ -218,16 +219,20 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 
 ## grow-icon · 图标
 
+[打开 504 枚图标的 Grow Icons 图标中心](https://zhou1eezzz.github.io/grow-ui/#icons) · [单枚引入与 SVG 导出](../icons/README.md) · [动作设计](./icon-motion.md)
+
+Grow Icons 可以独立安装。本节的 36 + 48 枚保留原有名称和入口。图标中心还可导出 SwiftUI 和 Kotlin 静态绘制文件。新图形从独立包引入，例如 `import 'grow-icons/register/coffee'`。组件内部按需编入相同来源的路径，通过 `--grow-icon-stroke`、`--grow-icon-cap` 和 `--grow-icon-join` 同步线条风格。
+
 ```html
 <grow-icon name="sprout" size="24" duotone label="成长中"></grow-icon>
 <grow-button variant="secondary"><grow-icon name="download" animated></grow-icon>下载</grow-button>
 ```
 
-`name` 和 `.name` 选择图标。未知名称留空。`size` 接受正数像素值，未设置时取 `--grow-icon-size` 或 `1.25em`。`filled` 填充第一条路径，`duotone` 用焦点色绘制第二条路径，单路径图标没有第二层。无 `label` 的图标作为装饰隐藏，独立传达信息时提供 `label`。
+`name` 和 `.name` 选择图标。未知名称留空。`size` 接受正数像素值，未设置时取 `--grow-icon-size` 或 `1.25em`。`filled` 填充第一条路径，`duotone` 用 `--grow-icon-accent` 绘制第二条路径，默认沿用 `--grow-secondary-active`，单路径图标没有第二层。无 `label` 的图标作为装饰隐藏，独立传达信息时提供 `label`。
 
-`animated` 在指针移入或焦点进入时描画图标。图标位于 `grow-button` 或 `grow-option` 内时由最近的控件触发。`.play()` 手动播放一次，减少动态时跳过。
+`animated` 在指针移入或焦点进入时播放语义动作。图标位于 `grow-button`、`grow-option`、原生按钮或链接内时由最近的控件触发。`.play()` 手动重播，`.stop()` 立即恢复静态。减少动态时跳过。首次播放才请求 `icons/motion.js`。
 
-从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.3.1 内置以下 36 个名称。
+从 `icon.js` 或主入口导出的 `iconNames` 是只读名称数组。v0.4.0 内置以下 36 个名称。
 
 | 用途 | 名称 |
 | --- | --- |
@@ -237,7 +242,7 @@ const toast = notify('已加入收藏', { tone: 'success', duration: 2400 })
 | 内容与播放 | `book`、`heart`、`volume`、`play`、`pause`、`replay` |
 | 视觉与开发 | `sprout`、`spark`、`bolt`、`grid`、`layers`、`motion`、`cube`、`code`、`terminal` |
 
-**消费产品图标**　[打开可搜索的图标库](https://zhou1eezzz.github.io/grow-ui/#components/icon)，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。`symbols.js` 单独加载也可使用，同时注册基础图标及下列扩展。`symbolNames` 是扩展名称的只读数组，`customElements.get('grow-icon').names` 列出当前已注册的全部名称。
+**消费产品图标**　[查看兼容图标集](https://zhou1eezzz.github.io/grow-ui/#components/icon)，按中文或英文检索、切换尺寸和双色，再复制带模块路径的片段。`symbols.js` 单独加载也可使用，同时注册基础图标及下列扩展。`symbolNames` 是扩展名称的只读数组，`customElements.get('grow-icon').names` 列出当前已注册的全部名称。
 
 | 用途 | 名称 |
 | --- | --- |

@@ -55,6 +55,7 @@ export class GrowButton extends HTMLElement {
     'href',
     'target',
     'download',
+    'skip-tab',
     'disabled',
     'loading',
     'aria-label',
@@ -134,6 +135,8 @@ export class GrowButton extends HTMLElement {
     }
     const node = this.#control
     if (tag === 'button') node.disabled = this.disabled || this.#disabledByForm
+    if (this.hasAttribute('skip-tab')) node.tabIndex = -1
+    else node.removeAttribute('tabindex')
     for (const name of [
       'aria-label',
       'aria-expanded',

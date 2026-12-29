@@ -1,3 +1,5 @@
+import { svg } from '../icons/internal.js'
+import { compareHorizontal } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 import './icon.js'
 
@@ -405,7 +407,7 @@ export class GrowImageCompare extends HTMLElement {
        <img part="after" alt="" loading="lazy">
        <img part="before" alt="" loading="lazy">
        <span></span><span></span>
-       <i aria-hidden="true"></i>
+       <i aria-hidden="true">${svg(compareHorizontal, 22)}</i>
        <input type="range" min="0" max="100">
     </div>`,
       `
@@ -422,9 +424,8 @@ export class GrowImageCompare extends HTMLElement {
       input::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
       input::-moz-range-thumb{width:1px;height:100%}
       i{position:absolute;top:0;bottom:0;left:var(--point);width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 6px #0004}
-      i::before{content:'‹   ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-        display:grid;place-items:center;width:38px;height:38px;background:white;white-space:pre;line-height:1;
-        border-radius:50%;color:#10161b;box-shadow:0 3px 10px #0003;font:600 21px/1 system-ui;transition:scale .15s}
+      i svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:content-box;
+        padding:8px;background:white;border-radius:50%;color:#10161b;box-shadow:0 3px 10px #0003}
       div:has(:focus-visible){outline:3px solid var(--grow-focus);outline-offset:3px}
       :host([disabled]) input{cursor:not-allowed}
     `

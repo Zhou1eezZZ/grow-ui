@@ -11,6 +11,9 @@ import { testConsumer } from './consumer.mjs'
 import { testTouch } from './touch.mjs'
 
 import { testReactions } from './reactions.mjs'
+import { testIconImport, testIconGallery, testIconTouch, testIconGeometry } from './icon-usage.mjs'
+import { testIconMotion } from './icon-motion.mjs'
+import { testIconInternals } from './icon-internals.mjs'
 import { testSymbols } from './symbols.mjs'
 import { testPlatformCode, testStandaloneExamples } from './platforms.mjs'
 import { testCorners, testCornerPress } from './corners.mjs'
@@ -85,6 +88,12 @@ const jobs = {
   testConsumer,
   testReactions,
   testSymbols,
+  testIconMotion,
+  testIconInternals,
+  testIconImport,
+  testIconGallery,
+  testIconGeometry,
+  testIconTouch,
   testSnippets,
   testPlatformCode,
   testStandaloneExamples
@@ -104,7 +113,11 @@ try {
       for (const [title, run] of Object.entries(jobs)) {
         if (process.env.GROW_TEST && !title.toLowerCase().includes(process.env.GROW_TEST)) continue
         const page = await browser.newPage(
-          run === testTouch || run === testFocusTouch || run === testThemeTouch || run === testFirstPaint
+          run === testTouch ||
+            run === testIconTouch ||
+            run === testFocusTouch ||
+            run === testThemeTouch ||
+            run === testFirstPaint
             ? { hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }
             : { viewport: { width: 1240, height: 870 } }
         )

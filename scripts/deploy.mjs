@@ -5,12 +5,22 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { core, extensions, assetNames } from './modules.mjs'
+import { collect } from '../icons/catalog.js'
 const groups = Object.keys(extensions)
 const packages = ['grow-ui', 'all', 'auto', 'bloom', 'symbols', 'colors', ...core, ...groups]
 const nameList = new Set([
   ...packages.flatMap((name) => [name + '.js', name + '.d.ts']),
   ...groups.map((name) => 'examples/' + name + '.js'),
   ...assetNames.map((name) => 'assets/' + name),
+  'icons.js',
+  'icon-native.js',
+  'icons.css',
+  'icons/element.js',
+  'icons/index.js',
+  'icons/motion.js',
+  'icons/svg.js',
+  'icons/catalog.js',
+  'icons/labels.js',
   'collection.css',
   'scenes.css',
   'themes.js',
@@ -27,13 +37,21 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const source = git('rev-parse', 'HEAD')
 const branch = 'refs/heads/gh-pages'
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version
+const iconVersion = JSON.parse(readFileSync('icons/package.json', 'utf8')).version
+const dryRun = process.argv.includes('--dry-run')
 const origin = git('remote', 'get-url', 'origin')
 assert.match(origin, /^(git@github\.com:|https:\/\/github\.com\/)[a-zA-Z0-9_.-]+\/grow-ui(?:\.git)?$/)
-assert.equal(git('status', '--porcelain'), '', 'Commit changes before deploying the release.')
+if (!dryRun) assert.equal(git('status', '--porcelain'), '', 'Commit changes before deploying the release.')
 execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/size.mjs'], { stdio: 'inherit' })
 
+const catalog = await collect()
+for (const { name } of catalog) {
+  for (const folder of ['data', 'register']) nameList.add('icons/' + folder + '/' + name + '.js')
+  nameList.add('icons/svg/' + name + '.svg')
+}
 const allowed = [
+  /^icons\/groups\/\d+\.js$/,
   /^\.nojekyll$/,
   /^index\.html$/,
   /^(?:style|tokens)\.css$/,
@@ -48,7 +66,7 @@ const allowed = [
 // installing with their original lockfile integrity, even after docs-only pushes.
 const head = git('ls-remote', 'origin', branch).split(/\s+/)[0]
 const history = new Map()
-const archive = /^grow-ui-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.tgz$/i
+const archive = /^grow-(?:ui|icons)-[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.-]+)?\.tgz$/i
 if (head) {
   git('fetch', '--quiet', '--no-tags', 'origin', branch)
   for (const row of git('ls-tree', '-r', head).split('\n')) {
@@ -57,7 +75,31 @@ if (head) {
   }
 }
 const current = 'grow-ui-' + version + '.tgz'
+const standalone = 'grow-icons-' + iconVersion + '.tgz'
 const frozen = history.has(current)
+const iconFrozen = history.has(standalone)
+const dirs = new Set([
+  'assets',
+  'native',
+  'reading',
+  'examples',
+  'icons',
+  'icons/svg',
+  'icons/data',
+  'icons/register',
+  'icons/groups'
+])
+// Batch the validated icon paths. Thousands of per-file git child processes
+// are unnecessary for a set of small independent SVG and ES modules.
+const iconFiles = [...nameList].filter((name) => name.startsWith('icons/'))
+const iconHashes = execFileSync('git', ['hash-object', '-w', '--stdin-paths'], {
+  encoding: 'utf8',
+  input: iconFiles.map((f) => 'public/' + f + '\n').join('')
+})
+  .trim()
+  .split('\n')
+assert.equal(iconHashes.length, iconFiles.length)
+const iconIDs = new Map(iconFiles.map((file, i) => [file, iconHashes[i]]))
 function makeTree(dir = '') {
   const lines = []
   if (!dir)
@@ -66,18 +108,21 @@ function makeTree(dir = '') {
     }
   for (const entry of readdirSync(join('public', dir), { withFileTypes: true })) {
     const file = dir + entry.name
-    if (archive.test(file) && (file !== current || frozen)) continue
-    if (entry.isDirectory() && ['assets', 'native', 'reading', 'examples'].includes(file)) {
+    if (archive.test(file) && (![current, standalone].includes(file) || history.has(file))) continue
+    if (entry.isDirectory() && dirs.has(file)) {
       lines.push('040000 tree ' + makeTree(file + '/') + '\t' + entry.name)
     } else if (
       entry.isFile() &&
-      (nameList.has(file) || file === 'grow-ui-' + version + '.tgz' || allowed.some((re) => re.test(file)))
+      (nameList.has(file) || file === current || file === standalone || allowed.some((re) => re.test(file)))
     ) {
-      const id = git('hash-object', '-w', '--', 'public/' + file)
+      const id = iconIDs.get(file) || git('hash-object', '-w', '--', 'public/' + file)
+      if (iconFrozen && /^icons\/(?:data\/|register\/|svg\/|(?:element|index|svg|motion)\.js$)/.test(file))
+        assert.equal(id, history.get(file), 'Bump the Grow Icons version before changing ' + file)
       if (
         frozen &&
         (file === 'tokens.json' ||
           file.startsWith('native/') ||
+          file === 'icons/motion.js' ||
           packages.some((name) => name + '.js' === file || name + '.d.ts' === file) ||
           file === 'events.d.ts' ||
           file === 'tokens.css')
@@ -92,12 +137,20 @@ function makeTree(dir = '') {
 for (const file of [
   'index.html',
   'grow-ui.js',
-  'grow-ui-' + version + '.tgz',
+  current,
+  standalone,
+  'icons/catalog.js',
+  'icons/register/planet.js',
+  'icons/motion.js',
   'reading/guide.html',
   'bloom.js'
 ])
   assert.ok(statSync(join('public', file)).size > 0)
 const tree = makeTree()
+if (dryRun) {
+  console.log('Verified Pages tree', tree, catalog.length, 'icons. No branch updated.')
+  process.exit(0)
+}
 if (head) {
   if (git('rev-parse', head + '^{tree}') === tree) {
     console.log('Already published', head)
@@ -109,7 +162,7 @@ const commit = git(
   tree,
   ...(head ? ['-p', head] : []),
   '-m',
-  'Publish grow-ui ' + version + ' from ' + source.slice(0, 10)
+  'Publish grow-ui ' + version + ' and Grow Icons ' + iconVersion + ' from ' + source.slice(0, 10)
 )
 git('push', 'origin', commit + ':' + branch)
 console.log('Published', commit)

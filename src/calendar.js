@@ -1,3 +1,6 @@
+import { svg } from '../icons/internal.js'
+import { chevron, down } from '../icons/paths/core.js'
+import { chevronLeft } from '../icons/paths/ui.js'
 import { clamp } from './anchor.js'
 import { Picker, action, common, control, number, reflect, setAttr, text } from './picker-core.js'
 
@@ -31,15 +34,14 @@ const shiftMonth = (n, delta) => {
   return result.getTime() / dayMs
 }
 const weekday = (n, first) => (date(n).getUTCDay() - first + 7) % 7
-const previous = action('previous', '上个月', 'M15 5l-7 7 7 7')
-const next = action('next', '下个月', 'M9 5l7 7-7 7')
+const previous = action('previous', '上个月', chevronLeft)
+const next = action('next', '下个月', chevron)
 const cells =
   '<div role="row">' +
   '<div role="gridcell"><button type="button" part="day"></button></div>'.repeat(7) +
   '</div>'
 
-const caret =
-  '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const caret = svg(down, 12)
 const yearOf = (n) => date(n).getUTCFullYear()
 const monthNumber = (n) => date(n).getUTCMonth() + 1
 const monthStart = (y, m) => day(String(y).padStart(4, '0') + '-' + pad(m) + '-01')

@@ -1,3 +1,7 @@
+import { svg, dotStroke } from '../icons/internal.js'
+import { plus, close, dots, check, copy, download } from '../icons/paths/core.js'
+import { edit, camera, photo, chat, bookmark, scan } from '../icons/paths/more.js'
+import { chevronLeft, backspace, link } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 const styles = `
@@ -10,6 +14,7 @@ const styles = `
   button>*{pointer-events:none}
   button:disabled{cursor:not-allowed;opacity:.5}
   svg{flex:none;display:block;pointer-events:none}
+  svg[part=dots]{${dotStroke}}
   button:focus-visible{outline-offset:-3px}
   button.primary{background:var(--grow-accent);color:var(--grow-on-accent);
     box-shadow:inset 0 1px #ffffff35,0 1px 2px #0001;border-color:#0c261f20}
@@ -26,30 +31,25 @@ const styles = `
   }
 `
 const strokes = {
-  back: 'M15.5 4.5 8 12l7.5 7.5',
-  plus: 'M12 4v16M4 12h16',
-  close: 'M5 5l14 14M19 5 5 19',
-  more: 'M4 12h.1m7.9 0h.1m7.9 0h.1',
-  delete: 'M9 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9l-7-8 7-8Zm2.5 5 6 6m0-6-6 6',
-  done: 'm4 12 5 5L20 6',
-  edit: 'm5 14 11-11a1.4 1.4 0 0 1 2 0l3 3a1.4 1.4 0 0 1 0 2L10 19l-6 1 1-6ZM14 5l5 5M4 20h17',
-  camera:
-    'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm12 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
-  photo:
-    'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM3 17l5-5 3 3 5-6 5 5M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z',
-  link: 'M10 6.5 12 4.5a5.3 5.3 0 1 1 7.5 7.5l-2 2M14 17.5 12 19.5A5.3 5.3 0 1 1 4.5 12l2-2M8.5 15.5l7-7',
-  copy: 'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM4 16H3V5a2 2 0 0 1 2-2h11v1',
-  message:
-    'M12 3c5 0 9.5 3.5 9.5 8.5S17 20 12 20a10 10 0 0 1-4-.8L3 21l1.3-4.4A8.4 8.4 0 0 1 2.5 11.5C2.5 6.5 7 3 12 3ZM8 10h8m-8 4h5',
-  save: 'M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4V5Z',
-  download: 'M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5',
-  scan: 'M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4M5 12h14M8 8h5m-5 8h8'
+  back: chevronLeft,
+  plus,
+  close,
+  more: dots,
+  delete: backspace,
+  done: check,
+  edit,
+  camera,
+  photo,
+  link,
+  copy,
+  message: chat,
+  save: bookmark,
+  download,
+  scan
 }
 function glyph(key) {
-  const name = Object.hasOwn(strokes, key) ? key : 'more'
-  return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${name === 'more' ? 3 : 1.8}">
-    <path d="${strokes[name]}"/></svg>`
+  const paths = Object.hasOwn(strokes, key) ? strokes[key] : dots
+  return svg(paths, 21, paths === dots ? 'dots' : '')
 }
 function reflect(Type, strings, flags = []) {
   for (const key of [...strings, ...flags]) {

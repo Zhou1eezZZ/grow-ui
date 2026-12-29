@@ -1,3 +1,5 @@
+import { svg, checkmark } from '../icons/internal.js'
+import { down, chevron, close } from '../icons/paths/core.js'
 import { define, mount, emit } from './core.js'
 import { bounds, clamp, basePlacement, floatingCSS, inAimTriangle, watchLayer } from './anchor.js'
 
@@ -19,9 +21,9 @@ const css =
   [part=trigger] span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   [part=trigger] span:empty{display:none}
   [part=trigger] slot{pointer-events:none}
-  [part=trigger] i{border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);width:8px;height:8px;flex:none;
-    color:var(--grow-muted);transition:transform .18s var(--grow-ease)}
-  :host([open]) [part=trigger] i{transform:translateY(2px) rotate(225deg)}
+  button svg{flex:none}
+  [part=trigger] svg{color:var(--grow-muted);transition:transform .18s var(--grow-ease)}
+  :host([open]) [part=trigger] svg{transform:rotate(180deg)}
   [part=clear]{display:grid;place-items:center;min-width:40px;color:var(--grow-muted);font-size:19px}
   [part=clear]:hover{color:var(--grow-fg)}
   [data-placeholder],[part=empty]{color:var(--grow-muted)}
@@ -40,13 +42,8 @@ const css =
   [part=item][data-branch],[part=item][aria-selected=true],[part=item][aria-checked=true]{
     background:color-mix(in srgb,var(--grow-active) 12%,transparent);color:var(--grow-focus);font-weight:600}
   [part=item][data-danger]{color:var(--grow-danger)}
-  [part=item] i,[part=back] i{width:7px;height:7px;border:solid currentColor;
-    border-width:0 1.5px 1.5px 0;flex:none;transform:rotate(-45deg);margin-inline-end:4px;pointer-events:none}
-  [part=item][data-left] i,[part=back] i{transform:rotate(135deg)}
-  :host(:dir(rtl)) [part=back] i{transform:rotate(-45deg)}
-  [part=item][aria-selected=true]::after,[part=item][aria-checked=true]::after{
-    content:'';display:block;width:6px;height:11px;border:solid currentColor;border-width:0 1.7px 1.7px 0;
-    transform:translateY(-1px) rotate(45deg);margin-inline-end:3px;flex:none}
+  [part=item][data-left] svg,[part=back] svg{transform:scaleX(-1)}
+  :host(:dir(rtl)) [part=back] svg{transform:none}
   [part=back]{color:var(--grow-focus);border-bottom:1px solid var(--grow-line);border-radius:8px;margin-bottom:4px;overflow-wrap:anywhere}
   [part=search]{display:block;border:1px solid transparent;flex:none;padding:8px 10px;width:100%;min-height:40px;font-size:16px;
     color:var(--grow-fg);background:var(--grow-soft);border-radius:10px;margin-bottom:6px;outline-offset:-2px}
@@ -134,9 +131,9 @@ class Choices extends HTMLElement {
       <span part="label" id="caption"></span>
       <div part="frame">
         <button type="button" part="trigger" aria-expanded="false" aria-controls="popup">
-          ${this._menu ? '<slot></slot>' : ''}<span></span><i aria-hidden="true"></i>
+          ${this._menu ? '<slot></slot>' : ''}<span></span>${svg(down, 17)}
         </button>
-        <button part="clear" type="button" aria-label="清空选择" hidden>×</button>
+        <button part="clear" type="button" aria-label="清空选择" hidden>${svg(close, 18)}</button>
       </div>
       <div part="hint" role="status" id="hint" hidden></div>
       <div id="popup" popover="manual" hidden></div>`,
@@ -499,7 +496,7 @@ class Choices extends HTMLElement {
       back.type = 'button'
       back.part.add('back')
       back.textContent = this._trail.at(-1).label
-      back.prepend(doc.createElement('i'))
+      back.insertAdjacentHTML('afterbegin', svg(chevron, 16))
       back.setAttribute('aria-label', '返回上一级，' + this._trail.at(-1).label)
       panel.append(back)
     }
@@ -557,9 +554,12 @@ class Choices extends HTMLElement {
       if (n.children.length) {
         button.setAttribute('aria-haspopup', 'menu')
         button.setAttribute('aria-expanded', 'false')
-        button.append(document.createElement('i'))
-      } else if (!this._menu)
-        button.setAttribute(this._flat ? 'aria-selected' : 'aria-checked', String(this._picked.includes(n)))
+        button.insertAdjacentHTML('beforeend', svg(chevron, 16))
+      } else if (!this._menu) {
+        const selected = this._picked.includes(n)
+        button.setAttribute(this._flat ? 'aria-selected' : 'aria-checked', String(selected))
+        if (selected) checkmark(button, true)
+      }
       list.append(button)
     }
     list.scrollTop = 0
@@ -638,7 +638,9 @@ class Choices extends HTMLElement {
         ? this._picked.filter((n) => n !== node)
         : [...this._picked, node]
       this._requested = { values: this.values }
-      button.setAttribute('aria-selected', String(this._picked.includes(node)))
+      const selected = this._picked.includes(node)
+      button.setAttribute('aria-selected', String(selected))
+      checkmark(button, selected)
     } else {
       this._picked = [node]
       this._requested = { path: this.path }

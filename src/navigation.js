@@ -1,3 +1,6 @@
+import { svg, checkmark, dotStroke } from '../icons/internal.js'
+import { check, chevron, down, dots } from '../icons/paths/core.js'
+import { chevronLeft, exclamation } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 
 const block = `
@@ -9,11 +12,6 @@ const block = `
   @media(hover:hover){button:enabled:hover{background:var(--grow-soft);color:var(--grow-fg)}}
   @media(forced-colors:active){button:disabled{color:GrayText;opacity:1}}
 `
-const arrow = `
-  display:inline-block;box-sizing:border-box;width:8px;height:8px;flex:none;
-  border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(-45deg);
-`
-
 function flags(Type, ...names) {
   for (const name of names)
     Object.defineProperty(Type.prototype, name, {
@@ -272,15 +270,15 @@ export class GrowDisclosure extends HTMLElement {
     const root = mount(
       this,
       `<div role="heading"><button type="button" part="trigger" id="trigger" aria-controls="panel">
-      <slot name="label"></slot><i aria-hidden="true" part="arrow"></i></button></div>
+      <slot name="label"></slot>${svg(down, 18, 'arrow')}</button></div>
       <div part="panel" id="panel" aria-labelledby="trigger" role="region"><div><div part="content"><slot></slot></div></div></div>`,
       block +
         `
       button{display:flex;width:100%;padding:10px 8px;justify-content:space-between;text-align:start;
         align-items:center;gap:12px;overflow-wrap:anywhere;font-weight:550}
       button slot{pointer-events:none}
-      i{${arrow} transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform var(--grow-time-move) var(--grow-ease)}
-      :host([open]) i{transform:translateY(3px) rotate(225deg)}
+      svg{flex:none;transition:transform var(--grow-time-move) var(--grow-ease)}
+      :host([open]) svg{transform:rotate(180deg)}
       [role=region]{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--grow-time-move) var(--grow-ease)}
       :host([open]) [role=region]{grid-template-rows:1fr}
       [role=region]>div{min-height:0;overflow:hidden}
@@ -430,8 +428,8 @@ export class GrowBreadcrumb extends Sequence {
         `
       ol{flex-wrap:wrap;column-gap:10px}
       li{display:flex;align-items:center;gap:10px;min-height:24px}
-      li+li:before{content:'';${arrow}height:6px;width:6px;color:var(--grow-muted)}
-      :host(:dir(rtl)) li+li:before{transform:rotate(135deg)}
+      svg{flex:none;color:var(--grow-muted)}
+      :host(:dir(rtl)) svg{transform:scaleX(-1)}
       li:last-child{color:var(--grow-fg);font-weight:550}
     `
     )
@@ -445,7 +443,9 @@ export class GrowBreadcrumb extends Sequence {
     this.#current = last
     super.sync()
   }
-  paint() {}
+  paint(row, index) {
+    if (index && row.childElementCount === 1) row.insertAdjacentHTML('afterbegin', svg(chevron, 14))
+  }
 }
 define('grow-breadcrumb', GrowBreadcrumb)
 
@@ -513,7 +513,14 @@ export class GrowSteps extends Sequence {
     if (active) row.setAttribute('aria-current', 'step')
     else row.removeAttribute('aria-current')
     row.toggleAttribute('data-done', done)
-    marker.textContent = done ? '✓' : failed ? '!' : String(index + 1)
+    if (done || failed) {
+      // Keep a text equivalent alongside the decorative stroke and the live status.
+      marker.innerHTML = svg(done ? check : exclamation, 18)
+      marker.firstElementChild.insertAdjacentHTML(
+        'afterbegin',
+        done ? '<title>✓</title>' : '<title>!</title>'
+      )
+    } else marker.textContent = String(index + 1)
     status.textContent = done ? '已完成 ' : failed ? '未通过 ' : active ? '当前步骤 ' : '未开始 '
   }
 }
@@ -594,10 +601,10 @@ export class GrowPagination extends HTMLElement {
       this,
       `<nav>
       <div part="controls">
-        <button part="previous" type="button" aria-label="上一页"><i></i></button>
+        <button part="previous" type="button" aria-label="上一页">${svg(chevronLeft, 18)}</button>
         <div part="pages"></div>
         <span part="jump"><input type="number" min="1" inputmode="numeric" aria-label="跳至页码"><span></span></span>
-        <button part="next" type="button" aria-label="下一页"><i></i></button>
+        <button part="next" type="button" aria-label="下一页">${svg(chevron, 18)}</button>
       </div>
       <div part="range" role="status" aria-atomic="true"></div>
     </nav>`,
@@ -613,17 +620,15 @@ export class GrowPagination extends HTMLElement {
          The measured jump field takes over as soon as layout settles. */
       [part=pages]{min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:safe center;overscroll-behavior-x:contain}
       [part=pages] button,[part=pages] span{width:var(--cell);flex:none}
-      [part=pages] span{color:var(--grow-muted)}
+      [part=pages] span{display:grid;place-items:center;color:var(--grow-muted)}
+      [part=pages] svg{${dotStroke}}
       [part=jump]{gap:8px;min-height:44px;min-width:0;color:var(--grow-muted);overflow-wrap:anywhere}
       [part=jump] span{min-width:0}
       input{appearance:textfield;min-width:32px;width:var(--cell);max-width:52%;height:44px;background:var(--grow-surface);
         color:var(--grow-fg);padding:0 4px;text-align:center;border:1px solid var(--grow-border);border-radius:var(--grow-radius-small)}
       input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
       input:disabled{opacity:.5}
-      i{${arrow}pointer-events:none}
-      [part=previous] i{transform:rotate(135deg)}
-      :host(:dir(rtl)) i{transform:rotate(135deg)}
-      :host(:dir(rtl)) [part=previous] i{transform:rotate(-45deg)}
+      :host(:dir(rtl)) svg{transform:scaleX(-1)}
       [part=range]{min-height:1.5em;font-size:var(--grow-type-small);color:var(--grow-muted);margin-top:4px;overflow-wrap:anywhere}
       :host([hide-range]) [part=range]{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
       @media(forced-colors:active){[aria-current=page]{outline:2px solid Highlight;outline-offset:-4px}}
@@ -752,7 +757,7 @@ export class GrowPagination extends HTMLElement {
         el = newCell
       }
       if (number === null) {
-        el.textContent = '…'
+        if (!el.firstChild) el.innerHTML = svg(dots, 17)
         el.setAttribute('aria-hidden', 'true')
       } else {
         el.type = 'button'
@@ -815,15 +820,14 @@ export class GrowTree extends HTMLElement {
         transition:background-color var(--grow-time-press);touch-action:manipulation}
       [part=row]>span{padding-block:8px;min-width:0;overflow-wrap:anywhere}
       i{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--grow-muted)}
-      [aria-expanded]>[part=row] i:before{content:'';${arrow} transition:transform var(--grow-time-move) var(--grow-ease)}
-      :host(:dir(rtl)) [aria-expanded=false]>[part=row] i:before{transform:rotate(135deg)}
-      [aria-expanded=true]>[part=row] i:before{transform:rotate(45deg)}
+      i svg{transition:transform var(--grow-time-move) var(--grow-ease)}
+      :host(:dir(rtl)) [aria-expanded=false]>[part=row] i svg{transform:rotate(180deg)}
+      [aria-expanded=true]>[part=row] i svg{transform:rotate(90deg)}
       li:not([aria-expanded]) i:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
       @media(hover:hover){li:not([aria-disabled])>[part=row]:hover{background:var(--grow-soft)}}
       [aria-selected=true]>[part=row]{background:color-mix(in srgb,var(--grow-accent) 18%,var(--grow-surface));
         box-shadow:inset 0 0 0 1px var(--grow-active);font-weight:550}
-      [aria-selected=true]>[part=row]:after{content:'';display:block;flex:none;width:6px;height:11px;margin-inline-start:auto;
-        border:solid var(--grow-focus);border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+      [part=row]>[part=check]{flex:none;color:var(--grow-focus);margin-inline-start:auto}
       li:focus-visible>[part=row]{outline:2px solid var(--grow-focus);outline-offset:-3px}
       [aria-disabled]>[part=row]{opacity:.5;cursor:not-allowed}
       @media(forced-colors:active){[aria-selected=true]>[part=row]{border:1px solid Highlight}}
@@ -914,6 +918,7 @@ export class GrowTree extends HTMLElement {
         group.setAttribute('role', 'group')
         this.#build(group, item.children, node, depth + 1)
         if (group.childElementCount) {
+          mark.innerHTML = svg(chevron, 17)
           node.group = group
           el.append(group)
           this.#setOpen(node, !disabled && !!item.expanded)
@@ -923,7 +928,10 @@ export class GrowTree extends HTMLElement {
   }
   #select() {
     const next = this.#nodes.get(this.getAttribute('value'))
-    this.#active?.el.setAttribute('aria-selected', 'false')
+    if (this.#active) {
+      this.#active.el.setAttribute('aria-selected', 'false')
+      checkmark(this.#active.row, false)
+    }
     this.#active = null
     if (next && !next.disabled) {
       for (let p = next.parent; p; p = p.parent)
@@ -934,6 +942,7 @@ export class GrowTree extends HTMLElement {
       for (let p = next.parent; p; p = p.parent) this.#setOpen(p, true)
       this.#active = next
       next.el.setAttribute('aria-selected', 'true')
+      checkmark(next.row, true)
     }
     this.#roving()
   }

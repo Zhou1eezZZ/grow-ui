@@ -18,6 +18,13 @@
 - 改动品牌或颜色时先运行 `node --test tests/colors.test.mjs`，核对默认预设、`tokens.json` 与手册表格。通过组件库的颜色工具生成两套变量，验证深浅和局部覆盖。额外测试系统初次打开、手动选择、禁用存储、减弱动态及键盘和触屏交替操作。
 - 给官网添加示例时在详情页依次打开 React、Vue、Svelte、Angular、HTML、Swift 和 Kotlin。修改代码生成器后在 `examples/frameworks` 运行 `npm run test:samples`。原生编译选项见[框架测试说明](./examples/frameworks/README.md)，下载文件与展示的代码应一致。
 
+## 维护 Grow Icons
+
+- 独立包的名称与版本保存在 `icons/package.json`。在 `icons/art/` 按类别维护名称、中文标签、检索词和一至两条路径。原有基础图形放在 `icons/paths/core.js`、`more.js`，需要在原生按钮中直接渲染的新控件图形放进 `icons/paths/ui.js` 并登记到 `icons/ui-labels.js`。单个组件直接导入所用的路径和 `icons/internal.js` 的渲染函数，避免引入图库总表。
+- 确认 `icons/catalog.js` 的名称无碰撞，按[动作设计](./docs/icon-motion.md)登记 `icons/meaning.js`。主轮廓和局部标记分别核对 16、24、32 px。测试直角帽、极值笔宽、暗色背景、动态中断与减少动态。涉及导出器时同步检查路径与原生绘制结果。
+- `npm run build:icons` 单独输出 `icons/dist`。根目录 `npm run build` 会生成两个可独立安装的归档和网站预览分块。搜索索引、原生代码生成器和预览图只用于官网或文档。更新发布版本时，请同步 README、快速开始、接口与变更记录中的链接。运行 `node scripts/deploy.mjs --dry-run` 可以对比发布树，不会推送。
+- `npm run test:package` 在两个独立空目录中安装归档，为单枚 JS 数据、静态 SVG、Web 注册和声明文件检查路径与体积。框架验证使用 `npm --prefix examples/frameworks run test:icons`。原生验证可运行 `GROW_BROWSERS=chromium,webkit,firefox node scripts/check-native-icons.mjs`，有 SDK 时设置 `GROW_IOS=1`、`ANDROID_JAR` 和 `KOTLINC`。用 Chrome 和 ffmpeg 运行 `node scripts/record-icons.mjs` 可重录文档动图。
+
 ## 检查与发布
 
 1. 在干净工作区运行 `npm ci`、`npm test`、`npm run size`。发布前在 Chrome、Firefox、WebKit 分别跑浏览器用例，选择需要的框架与原生样例复测。发布归档只包含 README、包信息、原始参数和分发目录。

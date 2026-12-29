@@ -1,3 +1,6 @@
+import { svg, setIcon } from '../icons/internal.js'
+import { close, pause, play } from '../icons/paths/core.js'
+import { circleCheck, circleX, alertCircle, info, inbox, megaphone } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 import { insetAction } from './field-frame.js'
 
@@ -19,17 +22,9 @@ const base = `
   :host([data-grow-idle]) *,:host([data-grow-idle]) *:after{animation-play-state:paused!important}
   @media(forced-colors:active){button{border:1px solid ButtonText}}
 `
-const paths = {
-  success: 'M5 12.5 10 17 19 7',
-  error: 'M7 7 17 17M7 17 17 7',
-  warning: 'M12 6v7m0 4v.1',
-  info: 'M12 11v6m0-10v.1'
-}
-const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
-const statusIcon = icon + '<circle cx="12" cy="12" r="10.25"></circle><path></path></svg>'
-const emptyIcon =
-  icon +
-  `<path d="m3 12 3-6h12l3 6v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 12h5l2 3h4l2-3h5"/><path d="M9 9h6" opacity=".5"/></svg>`
+const paths = { success: circleCheck, error: circleX, warning: alertCircle, info }
+const statusIcon = svg(info)
+const emptyIcon = svg(inbox)
 const box = `
   border:1px solid var(--grow-line);border-radius:var(--grow-radius-control);
   background:color-mix(in srgb,var(--tone) 5%,var(--grow-surface));
@@ -85,7 +80,8 @@ class Message extends HTMLElement {
     const text = this.heading || fallback
     if (heading.textContent !== text) heading.textContent = text
     heading.hidden = !text
-    root.querySelector('[part=icon] path')?.setAttribute('d', paths[this.tone])
+    const node = root.querySelector('[part=icon] svg')
+    if (node) setIcon(node, paths[this.tone])
   }
 }
 
@@ -99,7 +95,7 @@ export class GrowAlert extends Message {
       <div part="icon">${statusIcon}</div>
       <div part="body"><div part="message" role="status"><strong part="heading"></strong><slot></slot></div>
         <slot name="action"></slot></div>
-      <button part="close" type="button" aria-label="关闭提示" hidden>${icon}<path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <button part="close" type="button" aria-label="关闭提示" hidden>${svg(close, 18)}</button>
     </div>`,
       base +
         `
@@ -155,14 +151,14 @@ class Outcome extends Message {
       [part=base]>*{max-width:100%}
       [part=art]{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
         background:color-mix(in srgb,var(--tone) 9%,var(--grow-surface));margin-bottom:12px}
-      svg{width:30px;height:30px;stroke-width:1.6}
+      svg{width:30px;height:30px}
       :host(grow-empty) [part=art]{background:var(--grow-soft)}
       :host(grow-empty) svg{color:var(--grow-muted)}
       [part=heading]{font-size:var(--grow-type-body);font-weight:600}
       [part=description]{color:var(--grow-muted);margin-top:4px;max-width:40ch}
       ::slotted([slot=action]){margin-block-start:16px;max-width:100%}
       @media(prefers-reduced-motion:no-preference){
-        [part=icon] path{stroke-dasharray:32;animation:draw var(--grow-time-spring) var(--grow-enter)}
+        [part=icon] path:last-child{stroke-dasharray:32;animation:draw var(--grow-time-spring) var(--grow-enter)}
         @keyframes draw{from{stroke-dashoffset:32}}
       }
     `
@@ -452,9 +448,9 @@ export class GrowNoticeBar extends Activity {
     const root = mount(
       this,
       `<div role="region" part="base">
-      ${icon}<path d="M4 10v4h4l10 5V5L8 10zM8 14l2 6h3l-1-4M21 10v4"/></svg>
+      ${svg(megaphone)}
       <div part="track"><div part="viewport"><div part="message"><slot></slot></div></div>
-        <button part="toggle" type="button" hidden><i aria-hidden="true"></i></button></div>
+        <button part="toggle" type="button" hidden>${svg(pause)}</button></div>
       <slot name="action"></slot>
     </div>`,
       base +
@@ -467,9 +463,8 @@ export class GrowNoticeBar extends Activity {
       [data-scroll] [part=message]{animation:marquee var(--duration) linear infinite alternate}
       :host([paused]) [part=message],[part=viewport]:hover [part=message],[part=viewport]:focus-within [part=message]{
         animation-play-state:paused}
-      button i{border-inline:3px solid currentColor;width:11px;height:13px}
-      :host([paused]) button i{border:7px solid transparent;border-inline-start:11px solid currentColor;
-        border-inline-end:none;width:0;height:0}
+      button svg{color:inherit;width:20px;height:20px}
+      :host(:dir(rtl)[paused]) button svg{transform:scaleX(-1)}
       ::slotted([slot=action]){max-width:40%}
       :host(:dir(rtl)) [part=track]{--direction:-1}
       @keyframes marquee{0%,8%{transform:translateX(0)}92%,100%{transform:translateX(calc(var(--shift)*var(--direction,1)))}}
@@ -515,6 +510,7 @@ export class GrowNoticeBar extends Activity {
   }
   sync() {
     this.#bar.setAttribute('aria-label', this.label || this.getAttribute('aria-label') || '公告')
+    setIcon(this.#button.querySelector('svg'), this.paused ? play : pause)
     this.#button.setAttribute('aria-label', this.paused ? '继续滚动' : '暂停滚动')
     this.#measure()
   }

@@ -4,6 +4,8 @@
 
 [多平台示例](./snippets.md)说明七种可复制代码、下载文件和独立预览地址，也提供 Flutter、React Native 与小程序的容器用法。
 
+**单枚原生图标**　在 [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons/planet) 的代码面板中选择 Swift 或 Kotlin，按当前尺寸、边角、颜色和粗细导出静态原生代码。SwiftUI 直接用 Canvas，Android 使用 Drawable。组件示例中的 WebView 可继续播放交互动效。参见[导出与接入](../icons/README.md)。
+
 ## 选一条接入路径
 
 | 宿主 | 可复用范围 | 接入成本与边界 |

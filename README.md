@@ -2,13 +2,15 @@
 
 **会生长的 UI 组件库。** 用一个标签表达一次操作。交互有来处，切换能打断，关闭动画后仍然读得懂。
 
-[官网](https://zhou1eezzz.github.io/grow-ui/) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
+[官网](https://zhou1eezzz.github.io/grow-ui/) · [Grow Icons](https://zhou1eezzz.github.io/grow-ui/#icons) · [主题配色](https://zhou1eezzz.github.io/grow-ui/#themes) · [110 组可交互示例](https://zhou1eezzz.github.io/grow-ui/#components) · [六个消费场景](https://zhou1eezzz.github.io/grow-ui/#scenes) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [动效实验室](https://zhou1eezzz.github.io/grow-ui/#motion) · [逐期笔记](https://zhou1eezzz.github.io/grow-ui/#research)
 
 [![grow-ui 浅色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
 
 [浅色移动版预览](./docs/assets/mobile.png) · [更新验收](./design-qa.md) · [原片、文章与笔记对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)
 
 ## 近期更新
+
+- v0.4.0 配套发布独立的 [Grow Icons 0.1.0](https://zhou1eezzz.github.io/grow-ui/#icons)。504 枚图标覆盖 19 个分类，配有 102 种语义动作。导航栏选择「图标」进入检索、调节笔画与边角、双色预览、复制代码和 SVG 下载。
 
 - v0.3.1 修复输入框悬停时色块覆盖圆角的问题。清空、加减和显隐等图标保留原有点击范围，按住边缘再松手仍可触发。[查看悬停对照](./design-qa.md)与[日期示例](https://zhou1eezzz.github.io/grow-ui/#components/date-picker)。
 - [主题编辑器](https://zhou1eezzz.github.io/grow-ui/#themes)提供六套可单独改色的预设。用一个 HEX 生成明暗各 19 个颜色角色，也可锁定辅助色、改中性色和状态色、微调单项并导出 CSS、JS 或 JSON。官网初次访问跟随系统，没有深色偏好时用浅色。
@@ -42,7 +44,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.3.1.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-0.4.0.tgz
 ```
 
 ```js
@@ -63,11 +65,29 @@ import { applyPalette } from 'grow-ui/colors'
 applyPalette('#6854df')
 ```
 
-只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。
+只需按钮可单独用 `import 'grow-ui/button'`。组件运行在浏览器里，服务端渲染项目请在客户端注册。静态文件也可从 [grow-ui.js](https://zhou1eezzz.github.io/grow-ui/grow-ui.js) 下载后自行托管。播放图标动效时还需保留同级 `icons/motion.js`。
 
-## v0.3.1 的组件
+## 单独使用 Grow Icons
 
-114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。另有 84 枚图标，可切换描边、尺寸与双色。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
+[![Grow Icons 图标中心，按中文或英文查找图标，切换笔宽、边角和双色](./docs/assets/icons.png)](https://zhou1eezzz.github.io/grow-ui/#icons)
+
+```sh
+npm install https://zhou1eezzz.github.io/grow-ui/grow-icons-0.1.0.tgz
+```
+
+```js
+import 'grow-icons/register/cart'
+```
+
+```html
+<grow-icon name="cart" size="24" label="购物车" animated duotone></grow-icon>
+```
+
+只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
+
+## v0.4.0 的组件
+
+114 个自定义元素，110 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 
 | 方向 | 可用组件举例 |
 | --- | --- |
@@ -79,7 +99,7 @@ applyPalette('#6854df')
 | 媒体和创作 | [音频、视频、双图对比](./docs/media.md)、[裁剪、手写与揭晓卡片](./docs/canvas.md) |
 | 自然动效 | [波形光卡片](./docs/light.md)、[翻书、排序、环形画廊和流式文字](./docs/effects.md)、[实时生长曲面](./docs/api.md) |
 
-**入口体积**　`grow-ui/auto` 约 1.7 KiB gzip，按标签再加载对应分组。`grow-ui` 保留原有 15 个基础标签，约 16 KiB。单独的 `grow-ui/button` 约 3.6 KiB，`grow-ui/choices` 约 11.0 KiB。颜色工具约 4.1 KiB。需要预先注册所有标签时可使用 `grow-ui/all`。组件自带样式和系统主题，官网演示图片、音乐、影片、字体和文档都在运行包之外。使用 `npm run size` 查看准确字节和预算。
+**入口体积**　`grow-ui/auto` 约 1.8 KiB gzip，按标签再加载对应分组。`grow-ui` 保留原有 15 个基础标签，约 16 KiB。单独的 `grow-ui/button` 约 3.4 KiB，`grow-ui/choices` 约 11.0 KiB。颜色工具约 4.4 KiB。需要预先注册所有标签时可使用 `grow-ui/all`。组件自带样式和系统主题，官网演示图片、音乐、影片、字体和文档都在运行包之外。使用 `npm run size` 查看准确字节和预算。
 
 ## 可以运行的消费场景
 
@@ -93,7 +113,7 @@ applyPalette('#6854df')
 
 HTML、React DOM 19、Vue 3、Svelte 5、Angular 20 共用相同的 Web Components。[开关](./docs/platforms.md)和[级联选择器](./examples/frameworks/README.md)已在 Chrome、Firefox、WebKit 运行。WebView 依赖内核与宿主设置，原生视图需要各平台的渲染实现。
 
-[设计参数](./tokens.json) 同源生成 CSS、Swift、Kotlin、Dart 常量。仓库提供 [SwiftUI 开关示例](./examples/ios/GrowSwitch.swift)，尚未发布原生组件包。详见[平台边界与验证](./docs/platforms.md)。
+[设计参数](./tokens.json) 同源生成 CSS、Swift、Kotlin、Dart 常量。仓库提供 [SwiftUI 开关示例](./examples/ios/GrowSwitch.swift)，图标中心可以逐枚导出离线绘制的 Swift 和 Kotlin 代码，尚未发布整套原生组件包。详见[平台边界与验证](./docs/platforms.md)。
 
 ## 设计依据
 
@@ -118,7 +138,7 @@ npx playwright install chromium webkit firefox
 GROW_BROWSERS=chromium,webkit,firefox npm test
 ```
 
-已有 Chrome 可用 `GROW_BROWSER_CHANNEL=chrome npm test`。框架与原生端的独立复测命令在[跨端文档](./docs/platforms.md)。构建产物分为可分发的 `dist/` 和包含整个官网的 `public/`。发布说明与兼容范围见[维护手册](./CONTRIBUTING.md)。
+已有 Chrome 可用 `GROW_BROWSER_CHANNEL=chrome npm test`。框架与原生端的独立复测命令在[跨端文档](./docs/platforms.md)。构建分别生成组件包 `dist/`、图标包 `icons/dist/` 和官网 `public/`。发布说明与兼容范围见[维护手册](./CONTRIBUTING.md)。
 
 ## 授权与来源
 

@@ -1,0 +1,41 @@
+{
+  "name": "grow-icons",
+  "version": "0.1.0",
+  "description": "Grow Icons · 单枚引入、有语义动效的 24 单位 SVG 图标",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zhou1eezZZ/grow-ui.git",
+    "directory": "icons"
+  },
+  "homepage": "https://zhou1eezzz.github.io/grow-ui/#icons",
+  "sideEffects": [
+    "./dist/register/*.js"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./svg/*.svg": "./dist/svg/*.svg",
+    "./register/*": {
+      "types": "./dist/data/*.d.ts",
+      "default": "./dist/register/*.js"
+    },
+    "./*": {
+      "types": "./dist/data/*.d.ts",
+      "default": "./dist/data/*.js"
+    }
+  },
+  "scripts": {
+    "build": "cd .. && node scripts/icons.mjs",
+    "prepack": "npm run build"
+  }
+}

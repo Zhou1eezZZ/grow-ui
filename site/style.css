@@ -95,6 +95,11 @@ header {
   -webkit-backdrop-filter: blur(22px);
   border-bottom: 1px solid color-mix(in srgb, var(--grow-line) 75%, transparent);
 }
+header[data-sync-tint] {
+  background: var(--grow-canvas);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 #bar {
   margin: auto;
   width: var(--site-width);
@@ -203,7 +208,7 @@ footer grow-stack [data-sprout] {
 nav {
   display: flex;
   align-items: center;
-  gap: clamp(21px, 2.7vw, 40px);
+  gap: clamp(18px, 2.25vw, 36px);
   margin-inline: auto;
   color: var(--grow-muted);
   font-weight: 550;
@@ -912,7 +917,7 @@ article [data-back] {
     color: var(--grow-muted);
     margin: 0 0 20px -10px;
   }
-  aside {
+  [data-reading] aside {
     display: none;
   }
   #resources grow-grid {

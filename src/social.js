@@ -1,3 +1,6 @@
+import { svg, setIcon } from '../icons/internal.js'
+import { heart, close, down, chevron, check } from '../icons/paths/core.js'
+import { bookmark, person, photo } from '../icons/paths/more.js'
 import { playMotion, define, emit, mount, reduced } from './core.js'
 
 const base = `
@@ -13,8 +16,6 @@ const base = `
   @media(hover:hover){button:enabled:hover,a[href]:hover{background-color:var(--grow-soft)}}
   @media(forced-colors:active){button{border:1px solid ButtonText}}
 `
-const glyph = (d) =>
-  `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${d}"/></svg>`
 const reflect = (Type, strings = [], flags = []) => {
   for (const key of [...strings, ...flags]) {
     const boolean = flags.includes(key)
@@ -122,7 +123,7 @@ export class GrowAvatar extends Asset {
     mount(
       this,
       `<span part="base"><span part="frame"><span part="initials"></span>
-      ${glyph('M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21c0-9 16-9 16 0')}</span>
+      ${svg(person)}</span>
       <span part="status" aria-hidden="true"></span></span>`,
       base +
         `
@@ -445,8 +446,6 @@ export class GrowNumber extends Component {
 reflect(GrowNumber, ['locale'], ['compact', 'quiet'])
 define('grow-number', GrowNumber)
 
-const heart = 'M12 20.5 4.5 13C-1 7.5 6.8.7 12 6c5.2-5.3 13 1.5 7.5 7z'
-const bookmark = 'M6 3h12a1 1 0 0 1 1 1v16a.5.5 0 0 1-.8.4L12 16l-6.2 4.4A.5.5 0 0 1 5 20V4a1 1 0 0 1 1-1Z'
 export class GrowFavorite extends Component {
   static observedAttributes = ['label', 'aria-label', 'checked', 'count', 'disabled', 'icon']
   #button
@@ -456,7 +455,7 @@ export class GrowFavorite extends Component {
     const root = mount(
       this,
       `<button type="button" part="button">
-      <span part="mark">${glyph(heart)}${glyph(heart)}</span><span part="label"></span>
+      <span part="mark">${svg(heart)}${svg(heart)}</span><span part="label"></span>
       <grow-number part="count" aria-hidden="true" hidden quiet duration="340"></grow-number></button>`,
       base +
         `
@@ -467,6 +466,7 @@ export class GrowFavorite extends Component {
       button[aria-pressed=true] [part=mark]{color:var(--grow-danger)}
       :host([icon=bookmark]) button[aria-pressed=true] [part=mark]{color:var(--grow-active)}
       button[aria-pressed=true] svg:first-child{fill:currentColor}
+      button[aria-pressed=true] svg:first-child path+path{stroke:var(--grow-surface)}
       svg+svg{position:absolute;inset:0;opacity:0}
       @media(prefers-reduced-motion:no-preference){button:enabled:active [part=mark]{scale:.9}}
       @media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
@@ -521,24 +521,26 @@ export class GrowFavorite extends Component {
         { duration: checked ? 420 : 240, easing: 'ease-out' }
       )
     )
-    if (checked)
+    if (checked) {
+      const width = parseFloat(getComputedStyle(mark).strokeWidth)
       this.#animation.push(
         playMotion(
           outline,
           [
-            { transform: 'scale(1)', opacity: 0.72, strokeWidth: 1.8 },
-            { transform: 'scale(2.1)', opacity: 0, strokeWidth: 0.6 }
+            { transform: 'scale(1)', opacity: 0.72, strokeWidth: width },
+            { transform: 'scale(2.1)', opacity: 0, strokeWidth: width / 3 }
           ],
           { duration: 590, easing: 'ease-out' }
         )
       )
+    }
   }
   sync() {
     const saved = this.icon === 'bookmark'
     this.#button.disabled = this.disabled
     this.#button.setAttribute('aria-pressed', String(this.checked))
     const label = this.label || this.getAttribute('aria-label') || (saved ? '收藏' : '喜欢')
-    for (const path of this.#button.querySelectorAll('path')) path.setAttribute('d', saved ? bookmark : heart)
+    for (const node of this.#button.querySelectorAll('svg')) setIcon(node, saved ? bookmark : heart)
     const text = this.#button.querySelector('[part=label]')
     text.textContent = this.label
     text.hidden = !this.label
@@ -572,7 +574,7 @@ export class GrowChip extends Component {
     const root = mount(
       this,
       `<div part="base"><slot></slot>
-      <button part="remove" type="button">${glyph('m6 6 12 12M6 18 18 6')}</button></div>`,
+      <button part="remove" type="button">${svg(close)}</button></div>`,
       base +
         `
       :host{display:inline-flex;vertical-align:middle}
@@ -585,8 +587,8 @@ export class GrowChip extends Component {
       [part=base] button:hover{background:color-mix(in srgb,var(--grow-fg) 6%,transparent)}
       :host([selected]) [part=base]{background:color-mix(in srgb,var(--grow-accent) 18%,var(--grow-surface));
         box-shadow:inset 0 0 0 1px var(--grow-active)}
-      :host([selected]) [part=label]:before{content:'';flex:none;width:5px;height:10px;margin-inline:3px;
-        border:solid var(--grow-focus);border-width:0 1.7px 1.7px 0;transform:translateY(-1px) rotate(45deg)}
+      [part=label] svg{color:var(--grow-focus)}
+      :host(:not([selected])) [part=label] svg{display:none}
       :host([removable]) [part=label]{padding-inline-end:3px}
       [part=remove]{color:var(--grow-muted)}
       [part=remove] svg{width:16px;height:16px}
@@ -638,6 +640,7 @@ export class GrowChip extends Component {
       this.#text?.remove()
       this.#text = document.createElement(type)
       this.#text.part.add('label')
+      this.#text.innerHTML = svg(check, 17)
       this.#text.append(slot)
       this.#body.prepend(this.#text)
       if (this.selectable) {
@@ -789,7 +792,7 @@ export class GrowReadMore extends Component {
     const root = mount(
       this,
       `<div part="viewport" id="content"><div part="content"><slot></slot></div></div>
-      <button part="toggle" type="button" aria-controls="content"><span></span>${glyph('m6 9 6 6 6-6')}</button>`,
+      <button part="toggle" type="button" aria-controls="content"><span></span>${svg(down)}</button>`,
       base +
         `
       :host{line-height:1.7;width:100%}
@@ -881,7 +884,7 @@ export class GrowImage extends Asset {
     const root = mount(
       this,
       `<div part="frame">
-      <span part="placeholder" aria-hidden="true">${glyph('M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-1 13 6-6 4 4 2-2 5 5M15 8h.1')}</span>
+      <span part="placeholder" aria-hidden="true">${svg(photo)}</span>
       <div part="error" hidden><span role="status"></span>
         <button type="button" part="retry">重试</button></div>
     </div>`,
@@ -956,7 +959,7 @@ export class GrowCell extends Component {
       <slot name="leading"></slot>
       <span part="body"><span part="label"><slot></slot><span data-label></span></span><span part="description"></span></span>
       <span part="trailing"><slot name="trailing"></slot></span>
-      <span part="arrow" aria-hidden="true">${glyph('m9 6 6 6-6 6')}</span>
+      <span part="arrow" aria-hidden="true">${svg(chevron)}</span>
     </div>`,
       base +
         `

@@ -88,6 +88,7 @@ export declare class GrowIcon extends HTMLElement {
   static register(items: Readonly<Record<string, readonly [string, string?]>>): void
   name: string
   play(): void
+  stop(): void
 }
 declare global {
   interface HTMLElementTagNameMap {

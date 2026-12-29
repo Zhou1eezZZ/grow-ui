@@ -68,6 +68,7 @@ export async function testSite(page, base) {
     return [
       'home',
       'components',
+      'icons',
       'motion',
       'themes',
       'scenes',

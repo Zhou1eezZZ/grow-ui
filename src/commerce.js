@@ -1,3 +1,6 @@
+import { svg } from '../icons/internal.js'
+import { check } from '../icons/paths/core.js'
+import { edit } from '../icons/paths/more.js'
 import { playMotion, define, emit, mount, reduced } from './core.js'
 
 const shared = `
@@ -92,8 +95,6 @@ function caption(node, value) {
   node.hidden = !value
 }
 const action = `<button part="action" type="button" class="primary"><span></span></button>`
-const icon = (path) => `<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 
 class Commerce extends HTMLElement {
   constructor(body, css) {
@@ -789,7 +790,7 @@ export class GrowAddressCard extends Commerce {
         <p part="address"></p>
       </div>
       <button part="edit" type="button" aria-label="编辑收货地址">
-        ${icon('M14.5 5.5l4 4M4 20l4.5-1L21 6.5a1.4 1.4 0 0 0 0-2l-1.5-1.5a1.4 1.4 0 0 0-2 0L5 15.5 4 20Z')}
+        ${svg(edit, 19)}
       </button>
     </article>`,
       `
@@ -879,7 +880,7 @@ export class GrowOrderStatus extends Commerce {
     const nodes = this._rows.map((step) => {
       const row = document.createElement('li')
       row.part.add('step')
-      row.innerHTML = `<span aria-hidden="true" part="marker">${icon('M5 12l4 4L19 6')}</span>
+      row.innerHTML = `<span aria-hidden="true" part="marker">${svg(check, 19)}</span>
         <h3><span class="sr"></span><span part="title"></span><span class="muted" part="time"></span></h3>
         <p class="muted" part="description"></p>`
       for (const key of ['title', 'time', 'description'])

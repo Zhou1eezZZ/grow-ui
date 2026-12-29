@@ -1,3 +1,6 @@
+import { svg } from '../icons/internal.js'
+import { chevron, down, check, close } from '../icons/paths/core.js'
+import { chevronLeft, chevronUp, gripVertical } from '../icons/paths/ui.js'
 import { define, emit, mount, reduced } from './core.js'
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
@@ -15,15 +18,8 @@ const make = (root, tag, part) => {
   root.append(el)
   return el
 }
-const paths = {
-  left: 'M15 5l-7 7 7 7',
-  right: 'M9 5l7 7-7 7',
-  up: 'M5 15l7-7 7 7',
-  down: 'M5 9l7 7 7-7',
-  grip: 'M9 6h.1M15 6h.1M9 12h.1M15 12h.1M9 18h.1M15 18h.1'
-}
-const icon = (key) =>
-  `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${key === 'grip' ? 3 : 1.8}" aria-hidden="true"><path d="${paths[key]}"/></svg>`
+const paths = { left: chevronLeft, right: chevron, up: chevronUp, down, grip: gripVertical }
+const icon = (key) => svg(paths[key], 19)
 const common = `
   :host{display:block;min-inline-size:0;max-inline-size:100%;color:var(--grow-fg);font-size:14px;line-height:1.45}
   button,a{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;
@@ -1162,7 +1158,8 @@ export class GrowLoader extends HTMLElement {
       <span part="status" role="status" aria-atomic="true">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <g><path part="track" opacity=".24" stroke-width="2.8"/><path part="head" pathLength="1" stroke-width="5.2" stroke-dasharray=".22 .78"/></g>
-          <path part="result" stroke-width="5.2" pathLength="1" stroke-dasharray="1"/>
+          <path part="result" data-grow-icon transform="translate(2 2) scale(2.5)" stroke-width="var(--grow-icon-stroke,1.75)"
+            stroke-linecap="var(--grow-icon-cap,round)" stroke-linejoin="var(--grow-icon-join,round)" stroke-miterlimit="2" pathLength="1" stroke-dasharray="1"/>
         </svg>
         <span part="label"></span>
       </span>`,
@@ -1240,7 +1237,7 @@ export class GrowLoader extends HTMLElement {
     this.#terminal = state === 'done' || state === 'error'
     if (this.#terminal) {
       if (changed) this.#finish = wasTerminal ? 0.24 : 0
-      this.#result.setAttribute('d', state === 'done' ? 'M12 33l13 13 27-29' : 'M17 17L47 47M47 17L17 47')
+      this.#result.setAttribute('d', (state === 'done' ? check : close)[0])
     } else {
       this.#speed = { thinking: 60, working: 96, waiting: 26 }[state]
       const next = curve(this.shape, { thinking: 3, working: 5, waiting: 4 }[state])

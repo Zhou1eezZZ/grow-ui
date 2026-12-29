@@ -1,3 +1,6 @@
+import { setIcon } from '../icons/internal.js'
+import { copy, close } from '../icons/paths/core.js'
+import { eye, eyeOff } from '../icons/paths/more.js'
 import { define, emit } from './core.js'
 import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
 import { Picker, action, common, control, number, reflect, setAttr, text } from './picker-core.js'
@@ -274,7 +277,6 @@ const list = (value) => {
   }
 }
 const defaults = ['#39E6BE', '#56AEFF', '#A38BFA', '#FF818B', '#FFB648', '#121920']
-const copyPath = 'M8 8h13v13H8zM16 5V3H3v13h2'
 const editing = (e) => e.isComposing || e.keyCode === 229
 
 export class GrowColorPicker extends Picker {
@@ -289,7 +291,7 @@ export class GrowColorPicker extends Picker {
         <label part="swatch"><input type="color" aria-label="系统取色器"></label>
         <input ${control} class="text" type="text" spellcheck="false" autocomplete="off"
           autocapitalize="characters" placeholder="#RRGGBB" value="#39E6BE">
-        ${action('copy', '复制 HEX', copyPath)}
+        ${action('copy', '复制 HEX', copy)}
       </div>
       <div part="presets" role="group" aria-label="预设颜色"></div>
       <span class="muted" part="status" role="status"></span>`,
@@ -505,7 +507,6 @@ class TextPicker extends Picker {
 }
 reflect(TextPicker, ['placeholder', 'autocomplete', 'pattern'])
 
-const eye = 'M2 12C5 6 9 4 12 4s7 2 10 8c-3 6-7 8-10 8S5 18 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z'
 export class GrowPassword extends TextPicker {
   static observedAttributes = [...inputAttrs, 'strength']
   constructor() {
@@ -552,7 +553,7 @@ export class GrowPassword extends TextPicker {
     c.type = enabled ? 'text' : 'password'
     c.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
     this._toggle.setAttribute('aria-label', enabled ? '隐藏密码' : '显示密码')
-    this._toggle.querySelector('path').setAttribute('d', enabled ? eye + ' M3 3l18 18' : eye)
+    setIcon(this._toggle.querySelector('svg'), enabled ? eyeOff : eye)
   }
   get score() {
     const chars = Array.from(this.value)
@@ -609,7 +610,7 @@ export class GrowAutocomplete extends TextPicker {
       <div class="frame" part="frame">
         <input ${control} class="text" type="text" autocomplete="off" role="combobox"
           aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
-        ${action('clear', '清空输入', 'M5 5l14 14M19 5L5 19')}
+        ${action('clear', '清空输入', close)}
       </div>
       <div popover="manual" hidden>
         <div part="panel">

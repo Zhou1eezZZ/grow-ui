@@ -1,3 +1,5 @@
+import { svg } from '../icons/internal.js'
+import { check } from '../icons/paths/core.js'
 import { define, emit, mount, focusByInput } from './core.js'
 
 const common = `
@@ -350,7 +352,7 @@ export class GrowCheckbox extends Choice {
   constructor() {
     super(
       'checkbox',
-      '<svg part="mark" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="m3.2 8.4 3.1 3.1 6.5-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      svg(check, 15, 'mark'),
       `
       [part=track] { width:21px; height:21px; border-radius:6px; background:var(--grow-surface) }
       input:enabled:active + [part=track] { scale:.92; transition-duration:80ms }

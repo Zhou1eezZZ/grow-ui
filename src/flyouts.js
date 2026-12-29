@@ -1,3 +1,5 @@
+import { svg } from '../icons/internal.js'
+import { close } from '../icons/paths/core.js'
 import { playMotion, define, emit, mount } from './core.js'
 import { bounds, basePlacement, clamp, floatingCSS, watchLayer } from './anchor.js'
 
@@ -346,7 +348,7 @@ export class GrowInbox extends HTMLElement {
       [part=items][data-stacked='2']::after{display:none}
       section>div{min-width:0;flex:1;overflow-wrap:anywhere}
       p{margin:3px 0 0;font-size:13px;color:var(--grow-muted)}
-      [part=close]{color:var(--grow-muted);min-width:42px;font-size:18px}
+      [part=close]{color:var(--grow-muted);min-width:42px;display:grid;place-items:center}
       [part=action]{font-size:13px;margin-top:4px}
       [part=empty]{font-size:13px;text-align:center;color:var(--grow-muted);padding:18px}
       #toggle{display:block;text-align:center;width:100%;margin-top:6px;font-size:13px}
@@ -459,8 +461,7 @@ export class GrowInbox extends HTMLElement {
         node.setAttribute('role', 'listitem')
         node.setAttribute('part', 'item')
         node.dataset.id = item.id
-        node.innerHTML =
-          '<div><b></b><p></p><button type="button" part="action"></button></div><button type="button" part="close">×</button>'
+        node.innerHTML = `<div><b></b><p></p><button type="button" part="action"></button></div><button type="button" part="close">${svg(close, 18)}</button>`
       }
       node.toggleAttribute('data-read', Boolean(item.read))
       node.querySelector('b').textContent = item.title ?? ''

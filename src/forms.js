@@ -1,3 +1,7 @@
+import { svg } from '../icons/internal.js'
+import { plus as add, close, search, minus } from '../icons/paths/core.js'
+import { calendar, star as rating } from '../icons/paths/more.js'
+import { upload } from '../icons/paths/ui.js'
 import { define, emit, mount } from './core.js'
 import { fieldActions, fieldFrame } from './field-frame.js'
 import { basePlacement, bounds, clamp, floatingCSS, watchLayer } from './anchor.js'
@@ -38,10 +42,8 @@ const frame = `
 `
 
 // Only constant paths and copy enter the templates. User content always uses native values or textContent.
-const glyph = (path) => `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
-  stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`
-const plus = glyph('M5 12h14M12 5v14')
-const remove = glyph('M6 6l12 12M18 6L6 18')
+const plus = svg(add, 19)
+const remove = svg(close, 19)
 const clearButton = `<button type="button" part="clear" aria-label="清空" hidden>${remove}</button>`
 const native = 'id="field" part="control" aria-describedby="help"'
 const input = (type, extra = '') => `<input ${native} type="${type}" ${extra}>`
@@ -401,7 +403,7 @@ export class GrowSearch extends TextField {
       box(
         input('search', 'class="text" enterkeyhint="search"') +
           clearButton +
-          `<button type="button" part="search" aria-label="搜索">${glyph('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5')}</button>`
+          `<button type="button" part="search" aria-label="搜索">${svg(search, 19)}</button>`
       ),
       `
         input::-webkit-search-cancel-button{appearance:none;display:none}
@@ -477,7 +479,7 @@ export class GrowStepper extends Numeric {
     super(
       '数量',
       box(`
-      <button type="button" part="decrement" aria-label="减少数量">${glyph('M5 12h14')}</button>
+      <button type="button" part="decrement" aria-label="减少数量">${svg(minus, 19)}</button>
       ${input('number', 'class="text" inputmode="decimal" min="0" step="1" value="1"')}
       <button type="button" part="increment" aria-label="增加数量">${plus}</button>`),
       `
@@ -612,7 +614,7 @@ export class GrowDatePicker extends Numeric {
       '日期',
       box(`<button ${native} type="button" role="combobox" aria-haspopup="dialog"
         aria-expanded="false" aria-controls="date-panel" aria-describedby="date-text help">
-        <span part="value" id="date-text"></span>${glyph('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4M17 3v4M3 10h18M8 15h3')}
+        <span part="value" id="date-text"></span>${svg(calendar, 19)}
       </button>${clearButton}`) +
         `<div popover="manual" hidden>
         <div part="panel" id="date-panel" role="dialog" aria-label="选择日期"></div>
@@ -1112,9 +1114,7 @@ export class GrowRadioGroup extends FormField {
 }
 reflect(GrowRadioGroup, [], ['row'])
 
-const star = `<svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true">
-  <path stroke-linejoin="round" stroke-width="1.45" d="m12 2.4 3.05 6.16 6.8.99-4.93 4.8 1.17 6.78L12 17.92l-6.09 3.21 1.17-6.78-4.93-4.8 6.8-.99Z"/>
-</svg>`
+const star = svg(rating, 27)
 
 export class GrowRating extends Editable {
   static observedAttributes = [...editable, 'max', 'clearable']
@@ -1614,7 +1614,7 @@ export class GrowFilePicker extends FormField {
       '选择文件',
       `<label part="frame" class="frame drop">
       ${input('file')}
-      ${glyph('M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3M6 9l6-6 6 6')}
+      ${svg(upload, 19)}
       <span>点击选择或拖入文件</span>
     </label><ul part="files" hidden></ul>`,
       `
