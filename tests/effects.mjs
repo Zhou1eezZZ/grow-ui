@@ -38,6 +38,14 @@ async function drag(page, el, dx, dy, cancel = false) {
   await page.mouse.up()
 }
 
+async function preference(page, mode) {
+  await page.emulateMedia({ reducedMotion: mode })
+  await page.waitForFunction(
+    (value) => matchMedia('(prefers-reduced-motion: reduce)').matches === (value === 'reduce'),
+    mode
+  )
+}
+
 export async function testEffects(page, base) {
   await page.goto(base + 'fixture.html')
   await page.evaluate(() => import('./effects.js').then(() => undefined))
@@ -87,7 +95,7 @@ export async function testEffects(page, base) {
       ['change', false],
       ['change', true]
     ])
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await preference(page, 'reduce')
     await page.waitForFunction(() =>
       document
         .querySelector('grow-tilt-card')
@@ -106,7 +114,7 @@ export async function testEffects(page, base) {
       [true, 'pearl']
     )
 
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await preference(page, 'no-preference')
     await render(page, '<grow-book-card variant="linen">海岸手记</grow-book-card><p id="next">下一章</p>')
     const book = page.locator('grow-book-card')
     const anchor = await page.locator('#next').boundingBox()
@@ -156,7 +164,7 @@ export async function testEffects(page, base) {
     await ring.evaluate((el) => {
       el.mode = 'inside'
     })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await preference(page, 'reduce')
     await ring.evaluate((el) => el.goTo(0))
     assert.deepEqual(await ring.evaluate((el) => Array.from(el.children, (n) => n.inert)), [
       false,
@@ -179,7 +187,7 @@ export async function testEffects(page, base) {
       ]
     )
 
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await preference(page, 'no-preference')
     await render(page, sortable)
     const list = page.locator('grow-sortable')
     const order = () => list.evaluate((el) => el.items.map((item) => item.textContent).join(''))
@@ -284,7 +292,7 @@ export async function testEffects(page, base) {
       0
     ])
     assert.deepEqual(await events(), [['cancel', partial]])
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await preference(page, 'reduce')
     assert.deepEqual(
       await stream.evaluate((el) => {
         el.reset()
@@ -295,7 +303,7 @@ export async function testEffects(page, base) {
       ['🌊', false]
     )
 
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await preference(page, 'no-preference')
     await render(page, '<grow-loader state="thinking" size="36"></grow-loader>')
     const loader = page.locator('grow-loader')
     const head = loader.locator('[part=head]')
@@ -337,7 +345,7 @@ export async function testEffects(page, base) {
         ) === 0
     )
     assert.equal((await loader.getByRole('status').textContent()).trim(), '已完成')
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await preference(page, 'reduce')
     const stop = await loader.evaluate((el) => {
       el.state = 'error'
       const mark = el.shadowRoot.querySelector('[part=result]')

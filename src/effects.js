@@ -76,7 +76,9 @@ function frames(host, render) {
   }
   function wake() {
     if (!active || !host.isConnected) return
-    if (!visible || host.ownerDocument.hidden || media.matches) {
+    // WebKit may deliver the existing MediaQueryList's change event later
+    // than the system change. Read the current preference on new input.
+    if (!visible || host.ownerDocument.hidden || reduced()) {
       stop()
       render(0, true)
     } else if (!frame) frame = requestAnimationFrame(tick)
