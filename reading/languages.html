@@ -1,0 +1,79 @@
+<h1>界面语言与书写方向</h1>
+<p>已有中文项目可以继续沿用原来的导入方式。需要英文或运行时切换语言时，在浏览器入口增加一次 <code>grow-ui/i18n</code>。语言包独立提供中英文默认文案，导入它不会注册组件。先导入语言包能让首次渲染直接使用页面语言，也可以等用户需要时再导入，已挂载的控件会随之更新。</p>
+<h2 id="s1">开启中英文界面</h2>
+<p>以下示例中，生日面板的按钮使用英文，月份和星期按英国习惯显示。配送地区的选项由应用提供。标签和值可以分别使用展示文字与稳定的业务标识。</p>
+<pre><code class="language-html">&lt;section id=&quot;account&quot; lang=&quot;en-GB&quot;&gt;
+  &lt;grow-date-picker label=&quot;Birthday&quot; name=&quot;birthday&quot;&gt;&lt;/grow-date-picker&gt;
+  &lt;grow-cascader label=&quot;Delivery region&quot; name=&quot;area&quot; searchable clearable&gt;&lt;/grow-cascader&gt;
+  &lt;grow-price currency=&quot;EUR&quot; locale=&quot;de-DE&quot; amount=&quot;12.99&quot;&gt;&lt;/grow-price&gt;
+&lt;/section&gt;
+</code></pre>
+<pre><code class="language-js">import &#39;grow-ui/i18n&#39;
+import &#39;grow-ui/forms&#39;
+import &#39;grow-ui/choices&#39;
+import &#39;grow-ui/commerce&#39;
+
+const area = document.querySelector(&#39;#account grow-cascader&#39;)
+area.options = [
+  { label: &#39;Europe&#39;, value: &#39;eu&#39;, children: [
+    { label: &#39;Paris&#39;, value: &#39;par&#39; },
+    { label: &#39;Rome&#39;, value: &#39;rom&#39; }
+  ] }
+]
+</code></pre>
+<p>使用静态发行文件时，把对应的导入路径改为同一版本的 <code>./i18n.js</code>、<code>./forms.js</code>、<code>./choices.js</code> 和 <code>./commerce.js</code>。</p>
+<h2 id="s2">决定哪一层使用什么语言</h2>
+<p>语言包读取控件自身及最近祖先的 <code>lang</code>，并跨过 Shadow DOM 继续检查宿主。页面、某个业务区或单个标签都可以独立指定。<code>en</code> 和 <code>en-*</code> 使用英文。中文、未指定或尚未提供翻译的语言使用简体中文。删除局部 <code>lang</code> 可以恢复上层设置。</p>
+<pre><code class="language-js">import { setLanguage } from &#39;grow-ui/i18n&#39;
+
+const account = document.querySelector(&#39;#account&#39;)
+setLanguage(&#39;zh-CN&#39;)              // 当前文档的根元素
+setLanguage(&#39;en-GB&#39;, account)     // 仅这个区域
+setLanguage(null, account)        // 恢复继承
+</code></pre>
+<p><code>setLanguage(language, scope?)</code> 接受有效的语言标签。<code>scope</code> 可以是元素或文档，默认是当前页面的根元素。传入 <code>null</code> 或空字符串会移除这个作用域的 <code>lang</code>。函数直接更新标准 HTML 属性，并让相关组件刷新文案。也可以直接写 <code>element.lang = &#39;en&#39;</code>，语言包通过属性观察器在本次同步代码结束后更新已有控件。</p>
+<p>语言切换不会写入本地存储，不会把日期草稿提交进表单，也不会触发新的业务选择。应用可自行决定是否保存偏好。服务端可安全导入语言包，在没有文档时调用设置函数没有效果。需要在客户端入口也导入一次。</p>
+<h2 id="s3">区分界面文案与业务内容</h2>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>控制方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上个月、清空、播放、重试等内置操作，读屏名称，默认校验提示</td>
+<td>语言包与最近的 <code>lang</code></td>
+</tr>
+<tr>
+<td>日期、货币、数字和排序规则</td>
+<td>支持 <code>locale</code> 的组件优先采用显式 <code>locale</code>。缺省时使用作用域语言，地区格式由浏览器 <code>Intl</code> 提供</td>
+</tr>
+<tr>
+<td>货币种类、金额、日期值和选项路径</td>
+<td>原有 <code>currency</code>、<code>amount</code>、<code>value</code>、<code>path</code> 等属性</td>
+</tr>
+<tr>
+<td>自定义标题、占位符、选项、文件名、插槽、服务端错误和 <code>setCustomValidity()</code> 文本</td>
+<td>由应用自行翻译</td>
+</tr>
+<tr>
+<td>系统时间选择器、文件选择窗口和浏览器原生提示外观</td>
+<td>由浏览器或操作系统决定</td>
+</tr>
+</tbody></table></div>
+<p>例如在上面的订单中，将页面按钮切换成中文时，<code>locale=&quot;de-DE&quot;</code> 仍让价格按德国格式出现，金额和欧元币种保持不变。日期的提交值仍为 <code>YYYY-MM-DD</code>，范围使用 <code>start/end</code>。若产品需要在不同语言下保持同一排序结果，也应固定表格的 <code>locale</code>。</p>
+<h2 id="s4">从右向左布局</h2>
+<p>显式设置 <code>dir=&quot;rtl&quot;</code> 即可使用从右向左的布局。<code>dir</code> 和 <code>lang</code> 分别控制方向和文字，切换语言不会替应用改动方向。可将下面的片段放入已导入 <code>grow-ui/i18n</code>、<code>grow-ui/pickers</code>、<code>grow-ui/choices</code> 与 <code>grow-ui/appbar</code> 的页面。</p>
+<pre><code class="language-html">&lt;section dir=&quot;rtl&quot; lang=&quot;en&quot;&gt;
+  &lt;grow-calendar month=&quot;2028-02&quot; value=&quot;2028-02-14&quot;&gt;&lt;/grow-calendar&gt;
+  &lt;grow-menu label=&quot;Move to&quot; options=&#39;[{&quot;label&quot;:&quot;Trips&quot;,&quot;value&quot;:&quot;trips&quot;,&quot;children&quot;:[&quot;Paris&quot;,&quot;Rome&quot;]}]&#39;&gt;&lt;/grow-menu&gt;
+  &lt;grow-keypad label=&quot;Amount&quot; precision=&quot;2&quot; value=&quot;12.50&quot;&gt;&lt;/grow-keypad&gt;
+&lt;/section&gt;
+</code></pre>
+<p>月历按左右方向键移动到视觉相邻日期。级联菜单在右向布局中按左键进入子级，按右键返回。数字键盘保持数字顺序，代码、媒体时间和列表范围保留从左向右的数字阅读顺序。右向布局可以与中英文同时使用，其他语言的业务文案仍由应用提供。</p>
+<h2 id="s5">验收切换行为</h2>
+<p>在表单、日期面板或菜单打开时切换语言，检查输入焦点、光标选区、已展开分支和未提交的日期。再用键盘完成选择，检查 <code>FormData</code>。表格排序、已选行和消息提示也应保持各自的状态。</p>
+<p>仓库中的 <a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/tests/i18n.mjs">浏览器测试</a> 从构建后的组件清单获取全部标签，检查默认界面、无障碍属性、语言包先后加载、嵌套作用域以及运行中切换语言。构建官网后可用以下命令复现。</p>
+<pre><code class="language-sh">GROW_TEST=i18n GROW_BROWSERS=chromium,webkit,firefox node tests/browser.mjs
+</code></pre>

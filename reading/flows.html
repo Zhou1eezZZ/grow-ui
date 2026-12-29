@@ -1,0 +1,66 @@
+<h1>校验、上传与确认</h1>
+<p>三个控件可以单独注册，也可用 <code>import &#39;grow-ui/flows&#39;</code> 组合使用。页面通过 <a href="#languages">i18n</a> 引入可选的中英文案。</p>
+<h2 id="form-summary">grow-form-summary · 回到待修改的位置</h2>
+<pre><code class="language-html">&lt;form id=&quot;delivery&quot;&gt;
+  &lt;grow-form-summary&gt;&lt;/grow-form-summary&gt;
+  &lt;grow-input name=&quot;recipient&quot; required label=&quot;收件人&quot;&gt;&lt;/grow-input&gt;
+  &lt;grow-button type=&quot;submit&quot;&gt;保存&lt;/grow-button&gt;
+&lt;/form&gt;
+</code></pre>
+<p>默认在捕获表单控件的 <code>invalid</code> 事件后显示。<code>always</code> 从首次挂载就列出问题，<code>heading</code> 可替换标题。放在表单外时通过 <code>for</code> 指定同一 DOM 树内的表单 ID。内部使用原生约束状态，不重复触发校验。输入后刷新，不改动字段值。</p>
+<ul>
+<li><code>.show()</code> 显示并返回问题数。<code>.refresh()</code> 在程序修改值后更新当前状态。<code>.clear()</code> 恢复初始状态。<code>.focusInvalid(index = 0)</code> 定位到指定字段。</li>
+<li><code>.issues</code> 包含控件、展示名和校验消息。问题列表改变时发出 <code>grow-errors</code>，不要把含隐私的校验文本写入日志。</li>
+<li>开关类原生输入和表单关联的 grow-ui 控件都可以使用。只有服务端知道的问题通过业务字段的 <code>error</code> 或 <code>setCustomValidity()</code> 写回。</li>
+</ul>
+<h2 id="uploader">grow-uploader · 文件上传队列</h2>
+<pre><code class="language-js">import &#39;grow-ui/register/uploader&#39;
+const queue = document.querySelector(&#39;grow-uploader&#39;)
+queue.upload = async (file, { signal, progress }) =&gt; {
+  const body = new FormData()
+  body.append(&#39;file&#39;, file)
+  const response = await fetch(&#39;/uploads&#39;, { method: &#39;POST&#39;, body, signal })
+  if (!response.ok) throw new Error(&#39;请稍后重试&#39;)
+  const receipt = await response.json()
+  progress(1)
+  return receipt
+}
+</code></pre>
+<p>组件没有内置请求地址。没有提供 <code>upload</code> 时只保留本地文件。上传适配器自行决定请求和错误提示，精确进度由宿主报告。已收到的进度不会倒退，成功仅在 Promise 完成时发生。业务端还需验证文件内容和用户权限。</p>
+<div data-table tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>multiple</code>、<code>accept</code>、<code>limit</code>、<code>max-bytes</code></td>
+<td>允许多选、文件后缀或 MIME、总个数和单文件字节上限。默认一次选择一个，队列上限 8，字节上限 0 表示不设限制</td>
+</tr>
+<tr>
+<td><code>concurrency</code>、<code>auto</code>、<code>disabled</code></td>
+<td>默认同时处理 2 个，支持 1 到 8 个。auto 在提供处理函数后自动执行，禁用时不再启动新任务</td>
+</tr>
+<tr>
+<td><code>.add(files)</code>、<code>.start()</code>、<code>.items</code></td>
+<td>加入文件返回 ID，启动排队任务，读取状态快照。文件本体只保留在页面内</td>
+</tr>
+<tr>
+<td><code>.cancel(id)</code>、<code>.retry(id)</code>、<code>.removeFile(id)</code>、<code>.clear()</code></td>
+<td>取消、重试、移除、清空。取消会通知原处理器，旧回执不再覆写新任务。卸载也会取消传输</td>
+</tr>
+<tr>
+<td><code>grow-queue-change</code></td>
+<td>添加、移除、重试或清空后发送，提供 <code>reason</code>、变动的 <code>ids</code> 和 <code>items</code> 快照。清空只发一次，便于同步图片预览。</td>
+</tr>
+<tr>
+<td><code>grow-upload</code>、<code>grow-reject</code></td>
+<td>前者提供最终状态，后者提供未加入的文件和 type、size 或 limit 原因</td>
+</tr>
+</tbody></table></div>
+<h2 id="hold-confirm">grow-hold-confirm · 松开时确认</h2>
+<pre><code class="language-html">&lt;grow-hold-confirm label=&quot;长按结束专注&quot; duration=&quot;850&quot;&gt;&lt;/grow-hold-confirm&gt;
+</code></pre>
+<p>按压时间默认 850 ms，可以调节到 350–5000 ms。达到阈值后，在按钮内松手才派发一次 <code>confirm</code>。手指移出、失焦、按 Esc 或切到后台时取消。键盘和辅助技术连续激活两次也可完成，间隔上限 4 秒。减少动态时直接显示状态提示。</p>
+<p><code>event.detail.via</code> 是 <code>hold</code> 或 <code>activate</code>。<code>.confirmed</code> 表示操作已被用户确认，业务请求仍要独立处理。<code>.cancel()</code> 取消当前按压，<code>.reset()</code> 恢复可再次确认的状态。用 <code>done-label</code> 指定确认后的文案。优先用于确实需要预防误触的操作，普通提交用按钮即可。</p>

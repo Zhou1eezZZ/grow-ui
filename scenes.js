@@ -1,3 +1,4 @@
+let checkoutSource
 import { entries, icon, link } from './catalog.js'
 import { destinations } from './examples/choices.js'
 import { notify } from './grow-ui.js'
@@ -27,6 +28,7 @@ const photos = [
 ]
 const photoMarkup = () => photos.map((p) => `<img src="./assets/${p.file}.webp" alt="${p.title}">`).join('')
 const demos = {
+  checkout: { name: '下单' },
   shop: {
     name: '购物',
     title: '选规格到结算',
@@ -527,11 +529,13 @@ function exampleFile(key, modules) {
   const demo = demos[key]
   const base = new URL('.', import.meta.url).href
   const globals =
-    key === 'shop'
-      ? 'const destinations = ' + JSON.stringify(destinations, null, 2)
-      : key === 'album'
-        ? 'const photos = ' + JSON.stringify(photos, null, 2)
-        : ''
+    key === 'checkout'
+      ? checkoutSource()
+      : key === 'shop'
+        ? 'const destinations = ' + JSON.stringify(destinations, null, 2)
+        : key === 'album'
+          ? 'const photos = ' + JSON.stringify(photos, null, 2)
+          : ''
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -577,6 +581,11 @@ const groups = (used) => [...new Set(used.map((x) => x.module).filter(Boolean))]
 const lookup = (demo) => demo.used.map((id) => entries.find((x) => x.id === id)).filter(Boolean)
 export async function view(key) {
   const name = current(key)
+  if (name === 'checkout' && !checkoutSource) {
+    const module = await import('./checkout.js')
+    checkoutSource = module.checkoutSource
+    demos.checkout = module.checkoutScene
+  }
   const demo = demos[name]
   const used = lookup(demo)
   const modules = groups(used)
