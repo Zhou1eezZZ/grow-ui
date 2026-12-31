@@ -6,6 +6,7 @@ import type {
   Choice,
   CompletionOption,
   GrowReaction,
+  GrowSidebarItem,
   NumberEffect,
   OrderStep,
   SkuOption,
@@ -121,6 +122,12 @@ type Options = {
   'grow-pagination': Label
   'grow-steps': Label
   'grow-tree': Label
+  'grow-sidebar': {
+    items?: readonly GrowSidebarItem[]
+    'detail-open'?: boolean
+    'detail-label'?: string
+    'min-main'?: Numeric
+  }
   'grow-fab': { actions?: readonly AppbarAction[] | string }
   'grow-share-sheet': { actions?: readonly AppbarAction[] | string }
   'grow-number': { 'min-digits'?: Numeric; effect?: NumberEffect }

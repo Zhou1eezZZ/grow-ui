@@ -4,7 +4,7 @@
 
 ## 设计资料
 
-1. 阅读[更新流程](./docs/research/UPDATING.md)，运行 `npm run docs:check -- --online` 对照作者站；通过 `npm run docs:check -- --douyin links.json` 核对从作者主页整理的新作品地址。
+1. 阅读[更新流程](./docs/research/UPDATING.md)，运行 `npm run docs:check -- --online` 对照作者站目录，或用 `npm run docs:check -- --articles` 进一步检查同标题修订。通过 `npm run docs:check -- --douyin links.json` 核对从作者主页整理的新作品地址。
 2. 确认作者、媒体和日期。每期在二级标题保留三位期号，写明两版时间与配套文章。新篇章加入 `scripts/build.mjs` 的文档目录。整理记录时不上传原片、短链里的个人跟踪信息、截图、Cookie 或带签名的播放地址。
 3. 更新 `docs/design/`、受影响的接口与示例。新建议与现有默认值不同，用实际任务、性能和可访问性决定是否调整。没有应用的创意留在分期笔记里。
 
@@ -34,7 +34,7 @@
 - `scripts/esm.mjs` 生成保留依赖关系的 ESM 与单标签的浏览器脚本。工程归档排除官网浏览器包。类型声明、可选 React 类型和组件清单必须通过实际消费项目检查。单个控件在全新页面构造，防止其他测试提前注册依赖。
 - 提交前确认 `npm --prefix examples/frameworks run test:tsx`、`npm --prefix examples/frameworks run test:delivery` 与 `npm --prefix examples/frameworks run test:contracts` 通过。CI 在拉取请求和手动触发时运行独立浏览器检查，不包含发布权限。发布前另在本机复查触屏、原生导出和减弱动态。
 - `npm run test:package` 还会用 `scripts/check-api.mjs` 对比 `tests/v1-api.json`，检查入口、组件成员、事件、变量、图标名和独立动效函数是否被移除。新增 API 不会使历史检查失败，签名和行为另由严格类型与浏览器测试覆盖。确定新基线时才运行 `node scripts/check-api.mjs --write` 并审核差异。
-- 每个阶段用 Git 标签记录 API 和已知边界。发新版后检查原有归档摘要。自研代码和原创图标使用 MIT。1.0.0 在 GitHub 发版，不执行 npm 注册表发布。
+- 每个阶段用 Git 标签记录 API 和已知边界。发新版后检查原有归档摘要。自研代码和原创图标使用 MIT。在 GitHub 发版，不执行 npm 注册表发布。
 
 ## 检查与发布
 
@@ -42,5 +42,5 @@
 2. 版本更新时同步 `package.json`、锁文件、安装命令和变更记录。在全新目录安装生成的归档，验证 ESM、分组路径、TS 声明与无运行时依赖。构建后可用 `GROW_TSC=/path/to/tsc npm run test:package` 复测，编译器在 PATH 中时直接运行 `npm run test:package`。该检查使用空目录和离线安装，分别按 NodeNext 与 Bundler 严格编译。
 3. 提交源码并推送 `main`。首次使用在 GitHub Pages 设置中选取 `gh-pages` 根目录作为[分支发布来源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。首次分支可先运行下一步创建。
 4. 在仓库根目录运行 `npm run release:files`，从刚刚验证的构建中组装 GitHub 发行件，并检查输出的 `SHA256SUMS`。该命令在临时目录中准备文件，只做本地操作。使用 Swift 或 Kotlin 示例时运行对应的轨迹测试。说明见 [Swift](./examples/ios/README.md) 和 [Kotlin](./examples/android/README.md)。
-5. 明确执行 `npm run deploy` 时，脚本重新构建，检查体积，从 `public/` 取许可列表中的成品，并将新提交追加到 `origin/gh-pages`。已发布的带版本号归档从原分支原样保留，项目使用的锁文件继续有效。同一版本的公开模块有变化时脚本会提示升级版本，只有文档变化时保留原归档。文件树没有变化就跳过，分支推进冲突时不会强推。GitHub Pages 收到分支更新后发布。
-5. 核对线上静态资源、示例、单文件模块、归档和指南，等待部署状态成功。若需要回退，从已验证的源码版本重新发布，保留分支历史。
+5. 明确执行 `npm run deploy` 时，脚本重新构建，检查体积，从 `public/` 取许可列表中的成品，并将新提交追加到 `origin/gh-pages`。部署时从校验过的发行件加入浏览器 ZIP、图标 ZIP 和带版本号的校验清单，不会扫描本地的其他压缩包。已发布的带版本号归档从原分支原样保留，项目使用的锁文件继续有效。同一版本的公开模块有变化时脚本会提示升级版本，只有文档变化时保留原归档。文件树没有变化就跳过，分支推进冲突时不会强推。GitHub Pages 收到分支更新后发布。
+6. 核对线上静态资源、示例、单文件模块、归档和指南，等待部署状态成功。若需要回退，从已验证的源码版本重新发布，保留分支历史。

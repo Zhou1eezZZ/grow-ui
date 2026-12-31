@@ -305,17 +305,6 @@ function setupArticle(slug) {
     panel.setAttribute('language', (el.className.replace('language-', '') || 'code').toUpperCase())
     el.parentElement.replaceWith(panel)
   })
-  if (slug === 'research') {
-    const filter = $('#sourceChoice')
-    filter.addEventListener('change', () => {
-      let total = 0
-      for (const item of main.querySelectorAll('[data-reference]')) {
-        item.hidden = filter.value !== 'all' && item.dataset.reference !== filter.value
-        if (!item.hidden) total++
-      }
-      $('#recordCount').textContent = total + ' 项'
-    })
-  }
   if (slug === 'start') {
     main.querySelector('article h1').insertAdjacentHTML('afterend', appearance())
     $('#themeChoice').addEventListener('change', (e) => chooseTheme(e.target.value, e))
@@ -507,6 +496,7 @@ async function route() {
   let html,
     title,
     active = slug,
+    restoreIndex,
     after
   if (slug === 'demo') {
     const item = entries.find((entry) => entry.id === key)
@@ -576,7 +566,8 @@ async function route() {
         body = body.replace('</p>', '</p>' + demo.languagePreview())
       }
       if (slug === 'research') {
-        const { sourcesView } = await import('./sources.js')
+        const { sourcesView, connectSources } = await import('./sources.js')
+        restoreIndex = () => connectSources(main, signal)
         const data = await fetch('./reading/sources.json', { signal }).then((r) => r.json())
         body = body.replace(
           /<h2 id="s1">作品对照表<\/h2>\s*<p>[\s\S]*?<\/p>/,
@@ -648,7 +639,7 @@ async function route() {
         history.back()
       }
     })
-  if (key && !['components', 'icons', 'blocks'].includes(slug)) focusSection(key)
+  if (!restoreIndex?.() && key && !['components', 'icons', 'blocks'].includes(slug)) focusSection(key)
 }
 function render() {
   const view = route()

@@ -7,6 +7,7 @@ import {
   define,
   emit,
   mount,
+  layoutParent,
   reduced,
   bindLanguage,
   message as msg,
@@ -866,6 +867,26 @@ export class GrowTyping extends Component {
 reflect(GrowTyping, ['label'], ['paused', 'dots'])
 define('grow-typing', GrowTyping)
 
+function readingPosition(el) {
+  const page = el.ownerDocument.scrollingElement
+  const containers = []
+  const offset = (node) =>
+    el.getBoundingClientRect().top - (node === page ? 0 : node.getBoundingClientRect().top)
+  for (let node = layoutParent(el); node; node = layoutParent(node)) {
+    if (node === page || /auto|scroll|overlay/.test(getComputedStyle(node).overflowY))
+      containers.push([node, offset(node)])
+    if (node === page) break
+  }
+  // Restore from the inside out. A child may have grown since expansion,
+  // so an old absolute scrollTop is not the position of this paragraph.
+  return () => {
+    for (const [node, top] of containers) {
+      const delta = offset(node) - top
+      if (delta < -0.5) node.scrollBy({ top: delta, behavior: 'instant' })
+    }
+  }
+}
+
 export class GrowReadMore extends Component {
   static observedAttributes = ['lines', 'expanded', 'more-label', 'less-label']
   #body
@@ -897,17 +918,10 @@ export class GrowReadMore extends Component {
     this.#content = root.querySelector('[part=content]')
     this.#button = root.querySelector('button')
     this.#button.onclick = () => {
-      if (!this.expanded) {
-        let scroller = this.parentElement
-        while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY))
-          scroller = scroller.parentElement
-        scroller ??= this.ownerDocument.scrollingElement
-        this.#where = { scroller, top: scroller.scrollTop }
-      }
+      if (!this.expanded) this.#where = readingPosition(this)
       this.expanded = !this.expanded
-      if (!this.expanded && this.#where) {
-        const { scroller, top } = this.#where
-        if (scroller.scrollTop > top) scroller.scrollTop = top
+      if (!this.expanded) {
+        this.#where?.()
         this.#where = null
       }
       emit(this, 'toggle', { expanded: this.expanded })

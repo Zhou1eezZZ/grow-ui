@@ -2,13 +2,15 @@
 
 **会生长的 UI 组件库。** grow 有两层含义。我们持续从枯白啃设计的公开作品和文章中吸收新观察，把验证过的做法写进指南。动作也从真实的接触、施力、惯性和阻尼出发，让手指随时能接住运动中的物体。
 
-[官网](https://zhou1eezzz.github.io/grow-ui/) · [组件目录](https://zhou1eezzz.github.io/grow-ui/#components) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [GitHub 下载](https://github.com/Zhou1eezZZ/grow-ui/releases/tag/v1.0.0) · [版本与兼容性](./docs/compatibility.md) · [MIT](./LICENSE)
+[官网](https://zhou1eezzz.github.io/grow-ui/) · [组件目录](https://zhou1eezzz.github.io/grow-ui/#components) · [设计指南](https://zhou1eezzz.github.io/grow-ui/#guide) · [v1.1.0 源码](https://github.com/Zhou1eezZZ/grow-ui/tree/v1.1.0) · [版本与兼容性](./docs/compatibility.md) · [MIT](./LICENSE)
 
-117 个自定义元素，113 组可操作示例。Web Components 可在原生 HTML、React、Vue、Svelte 和 Angular 中使用。零第三方运行时依赖，无需拼接工具类。默认跟随系统明暗模式，支持单独导入一个标签。
+118 个自定义元素，114 组可操作示例。Web Components 可在原生 HTML、React、Vue、Svelte 和 Angular 中使用。零第三方运行时依赖，无需拼接工具类。默认跟随系统明暗模式，支持单独导入一个标签。
 
 [![grow-ui 浅色首页，带有实时生长的线框叶片和交互控件](./docs/assets/home.png)](https://zhou1eezzz.github.io/grow-ui/)
 
-[移动版预览](./docs/assets/mobile.png) · [设计验收](./design-qa.md) · [变更记录](./CHANGELOG.md) · [自托管浏览器文件](https://github.com/Zhou1eezZZ/grow-ui/releases/download/v1.0.0/grow-ui-web-1.0.0.zip) · [SVG 图标集](https://github.com/Zhou1eezZZ/grow-ui/releases/download/v1.0.0/grow-icons-svg-1.0.0.zip)
+[移动版预览](./docs/assets/mobile.png) · [设计验收](./design-qa.md) · [变更记录](./CHANGELOG.md) · [自托管浏览器文件](https://zhou1eezzz.github.io/grow-ui/grow-ui-web-1.1.0.zip) · [SVG 图标集](https://zhou1eezzz.github.io/grow-ui/grow-icons-svg-1.0.0.zip)
+
+**1.1 新示例**　[光影相册](https://zhou1eezzz.github.io/grow-ui/#components/sidebar)展示分割、悬浮、内嵌三种侧栏和手机菜单。打开详情再关闭，观察导航是否按原先的选择恢复。[作品对照表](https://zhou1eezzz.github.io/grow-ui/#research/s1)可试验从笔记返回原行，[加载更多](https://zhou1eezzz.github.io/grow-ui/#components/infinite-list)可检查自动追加两批后能否点到页脚。
 
 ## 直接用
 
@@ -28,7 +30,7 @@
 固定版本可以用 npm 安装 GitHub Pages 上的归档。这个发行包没有发布到 npm 公共注册表。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.1.0.tgz
 ```
 
 ```js
@@ -88,15 +90,15 @@ import 'grow-icons/register/cart'
 
 只要图形数据时用 `import cart from 'grow-icons/cart'`。主入口的 `toSVG()` 可在 Node 中运行。图标中心和搜索数据留在官网，单枚注册文件在首次请求动效时才加载动画。代码面板还可下载 SwiftUI Canvas 与 Android Drawable 的原生静态绘制代码。[观看 8 枚真实图标的动效演示](./docs/assets/icons-motion.gif)。详见[独立包手册](./icons/README.md)、[动作设计](./docs/icon-motion.md)和[安装与验收](./design-qa.md)。
 
-## v1.0.0 的组件
+## v1.1.0 的组件
 
-117 个自定义元素，113 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
+118 个自定义元素，114 组独立可运行示例。`grow-option`、`grow-radio`、`grow-tab`、`grow-disclosure` 分别随父控件演示。原有 36 枚基础图标与额外 48 枚扩展图标沿用旧入口，完整 504 枚可按名称引入。[接口索引](./docs/api.md)和[快速开始](./docs/start.md)列出每个分组的入口。
 
 | 方向 | 可用组件举例 |
 | --- | --- |
 | 基础与输入 | [按钮、布局与图标](./docs/api.md)、[搜索、验证码、评分、文件选择](./docs/forms.md)、[日历、颜色、密码和自动补全](./docs/pickers.md) |
 | 选择与反馈 | [下拉、级联和多级菜单](./docs/choices.md)、[气泡与通知](./docs/flyouts.md)、[进度、骨架与空状态](./docs/feedback.md) |
-| 导航与阅读 | [标签、分页、步骤、树](./docs/navigation.md)、[文字省略与章节定位](./docs/reading.md)、[索引和虚拟列表](./docs/lists.md)、[表格、时间线和瀑布流](./docs/data.md) |
+| 导航与阅读 | [响应式侧栏](./docs/sidebar.md)、[标签、分页、步骤、树](./docs/navigation.md)、[文字省略与章节定位](./docs/reading.md)、[索引和虚拟列表](./docs/lists.md)、[表格、时间线和瀑布流](./docs/data.md) |
 | 移动交互 | [轮播、侧滑、刷新、底部面板、图片查看器](./docs/mobile.md)、[导航栏、分享面板和数字键盘](./docs/appbar.md) |
 | 商品和内容 | [商品、规格、优惠、地址和订单](./docs/commerce.md)、[头像、喜欢、气泡与数字](./docs/social.md)、[表情回应](./docs/reactions.md) |
 | 媒体和创作 | [音频、视频、双图对比](./docs/media.md)、[裁剪、手写与揭晓卡片](./docs/canvas.md) |
@@ -126,7 +128,7 @@ HTML、React DOM 19、Vue 3、Svelte 5、Angular 20 共用相同的 Web Componen
 
 [从观察到组件](./docs/design/decisions.md)记录了翻书延迟、抬手位置、浮层与草稿焦点的实际问题和回归方法。
 
-[研究笔记](./docs/research/README.md)以 2026-12-29 的公开内容为基线，覆盖枯白啃设计的 38 件抖音作品与作者站 37 期文章及演示。交集为 35 期。保留原片链接、对照时间和作者参数，在每章分别注明观察与项目取舍。原始媒体不入库。
+[研究笔记](./docs/research/README.md)于 2026-12-31 复核，覆盖枯白啃设计的 40 件抖音作品与作者站 37 期文章及演示。第 001–037 期均有双版对照，另收录 3 条图标短片。保留原片链接、对照时间和作者参数，在每章分别注明观察与项目取舍。原始媒体不入库。
 
 更新资料时使用[增量核对流程](./docs/research/UPDATING.md)，将来源、结论、代码和验收留在同一次变更中。官网从 Markdown 构建，无需维护两套文字。
 
@@ -141,6 +143,7 @@ npm run size
 npm run test:package
 npm run docs:check
 npm run docs:check -- --online
+npm run docs:check -- --articles
 npx playwright install chromium webkit firefox
 GROW_BROWSERS=chromium,webkit,firefox npm test
 ```

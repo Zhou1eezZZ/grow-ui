@@ -22,6 +22,7 @@ export function packageExports() {
 
 // These are dependencies of the rendered control, not demo or layout imports.
 export const needs = {
+  sidebar: ['dialog', 'icon'],
   'date-picker': ['calendar'],
   segmented: ['option'],
   'radio-group': ['radio'],

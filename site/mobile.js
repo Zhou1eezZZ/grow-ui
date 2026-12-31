@@ -213,13 +213,24 @@ export default [
     name: '加载更多',
     en: 'Infinite List',
     description: '保留已读内容，在列表末尾追加下一批，并给页脚留出位置。',
-    html: `<grow-infinite-list batch-size="2" style="width:100%;max-width:320px">
-  <grow-card pad="12">01　湖上日出</grow-card>
-  <grow-card pad="12">02　风吹麦田</grow-card>
-</grow-infinite-list>`,
+    html: `<section aria-label="旅行照片" tabindex="0"
+  style="width:min(100%,360px);height:218px;overflow:auto;overscroll-behavior:contain;padding:4px">
+  <grow-infinite-list batch-size="2" distance="48">
+    <grow-card pad="12">01　湖上日出</grow-card>
+    <grow-card pad="12">02　风吹麦田</grow-card>
+    <grow-card pad="12">03　北地极光</grow-card>
+    <grow-card pad="12">04　潮水漫过礁石</grow-card>
+    <grow-card pad="12">05　沙丘的阴影</grow-card>
+    <grow-card pad="12">06　山谷入夜</grow-card>
+  </grow-infinite-list>
+  <grow-stack gap="6" center>
+    <grow-button data-footnote variant="link">拍摄说明</grow-button>
+    <output hidden>拍摄于冬至前后，按时间排序。</output>
+  </grow-stack>
+</section>`,
     setup: function (root) {
       const list = root.querySelector('grow-infinite-list')
-      const names = ['03　北地极光', '04　潮水漫过礁石', '05　沙丘的阴影', '06　山谷入夜']
+      const names = ['07　落雪', '08　灯塔', '09　山间雾气', '10　旧车站', '11　回程', '12　家门口']
       list.addEventListener('load', (event) => {
         for (const name of names.splice(0, 2)) {
           const row = document.createElement('grow-card')
@@ -229,9 +240,18 @@ export default [
         }
         event.detail.finish({ done: names.length === 0 })
       })
+      list.autoLimit = 2
+      const footnote = root.querySelector('[data-footnote]')
+      const output = root.querySelector('output')
+      footnote.setAttribute('aria-expanded', 'false')
+      footnote.addEventListener('click', () => {
+        output.hidden = !output.hidden
+        footnote.setAttribute('aria-expanded', String(!output.hidden))
+        if (!output.hidden) output.scrollIntoView({ block: 'nearest' })
+      })
     },
     preview: `<grow-stack center gap="8"><grow-badge dot>已浏览 2 条</grow-badge><grow-icon name="down"></grow-icon>加载下一组</grow-stack>`,
-    note: '默认点按才加载。auto-limit="2" 自动追加两批后停在按钮处。只有下方没有页脚的纯信息流才考虑 -1。',
+    note: '往下滚，自动追加两批后停在第 10 张。此时可以点页脚的「拍摄说明」，也可以主动加载最后两张。组件默认仅点按加载。',
     guide: 'notes-34/037'
   },
   {

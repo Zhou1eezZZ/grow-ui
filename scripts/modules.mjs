@@ -9,6 +9,7 @@ export const extensions = {
   reading: ['文字与阅读', '数据', 11],
   lists: ['长列表与滚动', '数据', 13],
   navigation: ['导航与布局', '导航', 12],
+  sidebar: ['响应式侧栏', '导航', 13],
   mobile: ['移动端交互', '移动', 21],
   appbar: ['移动导航与操作', '移动', 15],
   commerce: ['购物与订单', '购物', 13],

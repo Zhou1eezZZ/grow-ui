@@ -7,6 +7,7 @@
 ```sh
 node scripts/check-sources.mjs
 node scripts/check-sources.mjs --online
+node scripts/check-sources.mjs --articles
 node scripts/check-sources.mjs --douyin links.json
 node --test tests/check-sources.test.mjs
 ```
@@ -14,19 +15,26 @@ node --test tests/check-sources.test.mjs
 - 默认离线检查字段、ID、期号、链接和交叉引用，显示已登记数量和缺口。
 - `--online` 只读取[作者站中文索引](https://vibedesign.tips/api/search?list=1&lang=zh)，列出新增、未再出现、改题及改址的期次。标题不变时，正文或视频仍可能更新。
 - `--douyin` 只比对本地整理的作品长链接。重复链接按作品 ID 合并，忽略分享参数。短链接请先在浏览器打开，复制对应作品页地址。清单可以只列新发现的几件。
-- 两个选项可同时使用。工具不下载视频、不改写文件。退出码 `0` 表示检查通过且未发现新增差异，`1` 表示输入、网络或校验异常，`2` 表示发现待核对的变化。已知缺口不触发失败。
+- `--articles` 会先核对中文目录，再依次读取清单里已有的中文页面，与[修订基线](./revisions.json)比对。记录标题、正文和示例文字的摘要，以及公开演示地址路径、上传时间、标称时长的摘要。忽略相邻文章、热度和临时播放参数。遇到网页结构变化或请求失败会报错，不把缺失当成修订。
+- 站点核查可和抖音清单一起运行。默认不下载视频、不改写文件。退出码 `0` 表示检查通过且未发现新增差异，`1` 表示输入、网络或校验异常，`2` 表示发现待核对的变化。已知缺口不触发失败。
 
 `links.json` 可直接写成 URL 数组，也可带当次主页作品数。以下用两条已登记的作品示范。
 
 ```json
 {
-  "reportedCount": 36,
+  "reportedCount": 40,
   "items": [
-    "https://www.douyin.com/video/7721496066662599999",
-    "https://www.douyin.com/video/7721709783346138419"
+    "https://www.douyin.com/video/7724775892655951155",
+    "https://www.douyin.com/video/7724775274029550883"
   ]
 }
 ```
+
+## 同标题修订怎么查
+
+2026-12-31 首次建立 37 期指纹基线。它能帮助发现之后的同标题修订，不能反推没有旧指纹时的正文差异。地址与日期都不变时替换视频文件、仅修改交互演示的代码或视觉排版，仍需人工复看。指纹不同只表示值得复核，不自动改写设计规则。
+
+新增期次先核对作者和原文，登记在 `sources.json`。如要保存候选指纹，用尚不存在的路径执行 `node scripts/check-sources.mjs --articles --snapshot /tmp/grow-review.json`。指定的文件只保存期号与两项摘要，不包含原文、会话数据或播放地址。检查差异后只合并已确认的条目，再运行 `--articles`。请保留原文件以便对照，有差异时退出码仍为 2。
 
 ## 留下一次生长的记录
 

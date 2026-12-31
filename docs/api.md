@@ -1,6 +1,6 @@
-# grow-ui 接口手册 · v1.0.0
+# grow-ui 接口手册 · v1.1.0
 
-基础入口注册 15 个自定义元素。全库共 117 个标签，按交互任务拆分成独立入口。网页中选择 `auto.js` 根据标签加载，或用 `all.js` 一次注册全部标签。下方基础控件示例默认已引入 `grow-ui.js`，其余组的脚本放在各自手册里。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
+基础入口注册 15 个自定义元素。全库共 118 个标签，按交互任务拆分成独立入口。网页中选择 `auto.js` 根据标签加载，或用 `all.js` 一次注册全部标签。下方基础控件示例默认已引入 `grow-ui.js`，其余组的脚本放在各自手册里。框架和原生平台的接入方式见[跨框架与跨端](./platforms.md)。
 
 单组件可以用 `grow-ui/register/` 加去掉 `grow-` 前缀的标签名，如 `grow-ui/register/date-picker`。详情见[单组件、类型和服务端接管](./delivery.md)。
 
@@ -17,6 +17,7 @@
 | [状态与反馈](./feedback.md) | 提醒、进度、加载、骨架、空结果和公告 | `grow-ui/feedback` |
 | [长列表与滚动](./lists.md) | 段落标记、通讯录索引、定高虚拟列表 | `grow-ui/lists` |
 | [文字与阅读](./reading.md) | 长文件名、复制、阅读进度、锚点 | `grow-ui/reading` |
+| [响应式侧栏](./sidebar.md) | 桌面三种层级、移动菜单与按需出现的详情栏 | `grow-ui/sidebar` |
 | [导航与布局](./navigation.md) | 标签页、手风琴、面包屑、分页、步骤、树和分隔线 | `grow-ui/navigation` |
 | [移动端交互](./mobile.md) | 轮播、侧滑、下拉刷新、底部面板、标签栏、图片预览、滚轮和加载更多 | `grow-ui/mobile` |
 | [移动导航与操作](./appbar.md) | 顶部导航、悬浮操作、分享面板和数字键盘 | `grow-ui/appbar` |

@@ -37,7 +37,15 @@ const domNames = {
   minlength: 'minLength'
 }
 function styleObject(el) {
-  const entries = Array.from(el.style).map((key) => {
+  // A shorthand containing var() can expose empty longhands until computed
+  // value time. Keep the authored shorthand instead of emitting empty styles.
+  const names = new Set()
+  for (let key of el.style) {
+    while (!el.style.getPropertyValue(key) && key.lastIndexOf('-') > 0)
+      key = key.slice(0, key.lastIndexOf('-'))
+    if (el.style.getPropertyValue(key)) names.add(key)
+  }
+  const entries = Array.from(names).map((key) => {
     const prop = key.startsWith('--')
       ? JSON.stringify(key)
       : key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
@@ -116,6 +124,10 @@ function read(html, id, lang) {
         else if (lang === 'vue') props.push(':' + key + '="true"')
         else if (lang === 'svelte' && !key.includes('-')) props.push(key + '={true}')
         else props.push(key)
+        continue
+      }
+      if (lang === 'react' && key === 'tabindex') {
+        props.push('tabIndex={' + Number(value) + '}')
         continue
       }
       if (lang === 'react' && !name.startsWith('grow-')) prop = domNames[key] ?? key

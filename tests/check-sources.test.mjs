@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { articleState, compareArticles } from '../scripts/article-state.mjs'
 import { compareDouyin, compareTips, validate } from '../scripts/check-sources.mjs'
 
 const file = new URL('../docs/research/sources.json', import.meta.url)
@@ -23,14 +24,20 @@ test('真实目录的站点、关联数和主页缺口分别统计', () => {
   })
 })
 
-test('来源清单保留 001 至 035 期的抖音记录、三条独立图标短片及作者站 37 期', () => {
+test('前 37 期保留双版对照，另外三条图标短片单独登记', () => {
   const issues = new Set(catalog.douyin.items.map((item) => item.issue))
   const demos = new Set(catalog.tips.items.map((item) => item.issue))
   const clips = new Set(catalog.douyin.items.filter((item) => item.issue === null).map((item) => item.id))
   for (let num = 1; num <= 37; num++) {
     const issue = String(num).padStart(3, '0')
     assert(demos.has(issue), `遗漏作者站第 ${issue} 期`)
-    if (num <= 35) assert(issues.has(issue), `遗漏抖音第 ${issue} 期`)
+    assert(issues.has(issue), `遗漏抖音第 ${issue} 期`)
+  }
+  for (const [issue, id] of [
+    ['036', '7724775274029550883'],
+    ['037', '7724775892655951155']
+  ]) {
+    assert.equal(catalog.douyin.items.find((item) => item.issue === issue)?.id, id)
   }
   for (const id of ['7722515933339684123', '7722577323249159458', '7723963141012702927']) {
     assert(clips.has(id), `遗漏或误关联图标短片 ${id}`)
@@ -138,4 +145,37 @@ test('手工长链接按字符串 ID 去重，候选链接不计入已核对作�
   ]) {
     assert.throws(() => compareDouyin(dy, [bad]), /长链接/)
   }
+})
+
+test('每期都有正文和演示指纹，仓库不保留作者的整篇文章', async () => {
+  const saved = JSON.parse(
+    await readFile(new URL('../docs/research/revisions.json', import.meta.url), 'utf8')
+  )
+  assert.deepEqual(Object.keys(saved).sort(), catalog.tips.items.map((t) => t.issue).sort())
+  for (const v of Object.values(saved)) {
+    assert.deepEqual(Object.keys(v), ['article', 'demo'])
+    for (const digest of Object.values(v)) assert.match(digest, /^[0-9a-f]{64}$/)
+  }
+})
+
+test('正文、示例和演示可以分开发现变化，忽略播放查询参数、热度和相邻期号', () => {
+  const tip = site[0]
+  const fixture = `<script type="application/ld+json">{"@graph":[{"@type":"TechArticle","headline":"例","url":"${tip.url}"},{"@type":"VideoObject","contentUrl":"https://vibedesign.tips/_app/film.mp4?session=test","uploadDate":"2026-01-01","duration":"PT25S"}]}</script>
+  <article><div>12 次阅读</div><section class="sheet-notes"><p>保留<span>位置</span></p></section>
+  <section><pre>width: 20px</pre></section><nav>上一篇</nav></article>`
+  const current = (html) => ({ [tip.issue]: articleState(tip, html) })
+  const old = current(fixture)
+  const diff = (html) => compareArticles([tip], old, current(html))
+  assert.deepEqual(
+    diff(fixture.replace('12 次', '25 次').replace('上一篇', '下一篇').replace('session=test', 'updated=1')),
+    []
+  )
+  assert.match(diff(fixture.replace('位置', '形状'))[0], /正文/)
+  assert.match(diff(fixture.replace('20px', '30px'))[0], /示例/)
+  assert.match(diff(fixture.replace('film.mp4', 'clip.mp4'))[0], /演示/)
+  assert.match(diff(fixture.replace('PT25S', 'PT27S'))[0], /时长/)
+  assert.throws(() => current(fixture.replace('sheet-notes', 'changed')), /正文/)
+  assert.throws(() => current(fixture.replace(tip.url, 'https://example.org')), /页面与期号/)
+  assert.throws(() => current(fixture.replace('VideoObject', 'NewObject')), /演示元数据/)
+  assert.match(compareArticles([tip], {}, old)[0], /未记录/)
 })

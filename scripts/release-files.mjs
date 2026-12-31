@@ -28,7 +28,7 @@ assert.deepEqual(
 )
 assert.match(license, /^MIT License\n/)
 assert.equal(await read('public/LICENSE.txt'), license)
-const output = await mkdtemp(join(tmpdir(), 'grow-ui-release-'))
+export const output = await mkdtemp(join(tmpdir(), 'grow-ui-release-'))
 const tree = await mkdtemp(join(tmpdir(), 'grow-ui-web-'))
 const artifacts = []
 const record = async (file) => {
@@ -180,7 +180,11 @@ try {
     )
     assert.ok((await stat(join(output, name))).isFile())
   }
-  console.log('Verified GitHub release assets at ' + output)
+  console.log(
+    process.argv[1]?.endsWith('deploy.mjs')
+      ? 'Verified Pages downloads'
+      : 'Verified GitHub release assets at ' + output
+  )
 } catch (error) {
   await rm(output, { recursive: true, force: true })
   throw error

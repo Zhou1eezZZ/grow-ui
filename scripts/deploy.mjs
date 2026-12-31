@@ -1,7 +1,7 @@
 // Run explicitly with npm run deploy. The user's checkout, index, and current
 // branch are never switched or replaced. Only whitelisted build files go live.
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { core, extensions, assetNames } from './modules.mjs'
@@ -108,6 +108,30 @@ const archives = [current, standalone, motionArchive]
 const motionFrozen = history.has(motionArchive)
 const frozen = history.has(current)
 const iconFrozen = history.has(standalone)
+// Pages serves the same five verified downloads as release:files. Never
+// glob the working directory for archives or replace an already pinned file.
+const webZip = 'grow-ui-web-' + version + '.zip'
+const svgZip = 'grow-icons-svg-' + iconVersion + '.zip'
+const sums = 'grow-ui-' + version + '-SHA256SUMS.txt'
+const versionedDownload =
+  /^(?:grow-(?:ui-web|icons-svg)-\d+\.\d+\.\d+(?:-[\w.-]+)?\.zip|grow-ui-\d+\.\d+\.\d+(?:-[\w.-]+)?-SHA256SUMS\.txt)$/
+const downloads = new Map([...history].filter(([file]) => versionedDownload.test(file)))
+if (!downloads.has(sums)) {
+  const { output } = await import('./release-files.mjs')
+  try {
+    for (const name of [...archives, webZip, svgZip]) {
+      const id = git('hash-object', '-w', '--', join(output, name))
+      if (history.has(name))
+        assert.equal(id, history.get(name), 'Refusing to replace a published download: ' + name)
+      if (name === webZip || name === svgZip) downloads.set(name, id)
+    }
+    downloads.set(sums, git('hash-object', '-w', '--', join(output, 'SHA256SUMS')))
+  } finally {
+    rmSync(output, { recursive: true })
+  }
+}
+for (const name of [webZip, svgZip, sums]) assert(downloads.has(name), 'Missing download ' + name)
+
 const dirs = new Set([
   'assets',
   'blocks',
@@ -135,10 +159,12 @@ assert.equal(iconHashes.length, iconFiles.length)
 const iconIDs = new Map(iconFiles.map((file, i) => [file, iconHashes[i]]))
 function makeTree(dir = '') {
   const lines = []
-  if (!dir)
+  if (!dir) {
+    for (const [file, id] of downloads) lines.push('100644 blob ' + id + '\t' + file)
     for (const [file, id] of history) {
       if (archive.test(file)) lines.push('100644 blob ' + id + '\t' + file)
     }
+  }
   for (const entry of readdirSync(join('public', dir), { withFileTypes: true })) {
     const file = dir + entry.name
     if (archive.test(file) && (!archives.includes(file) || history.has(file))) continue

@@ -41,7 +41,7 @@ function compileDefinitions(id, source, entries) {
     if (ts.isImportDeclaration(n) && !n.importClause) {
       // Registration-only dependencies move to the specific user of a tag.
       assert.ok(
-        ['./button.js', './icon.js', './symbols.js'].includes(n.moduleSpecifier.text),
+        ['./button.js', './icon.js', './symbols.js', './overlays.js'].includes(n.moduleSpecifier.text),
         id + ' side effect'
       )
       drop.add(n)

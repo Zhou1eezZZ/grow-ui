@@ -5,7 +5,7 @@
 ## 只使用一个组件
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.1.0.tgz
 ```
 
 ```js
@@ -17,6 +17,8 @@ import 'grow-ui/register/date-picker'
 <grow-stepper label="入住人数" min="1" max="6" value="2"></grow-stepper>
 <grow-date-picker label="入住日期"></grow-date-picker>
 ```
+
+需要侧栏时引入 `grow-ui/register/sidebar`，会同时注册侧栏使用的对话框和图标。其他标签不会因此加载侧栏。普通 HTML 也可以使用 [register/sidebar.js](https://zhou1eezzz.github.io/grow-ui/register/sidebar.js)。
 
 每个标签都对应一个 `grow-ui/register/` 路径，名称去掉 `grow-` 前缀。日期输入框自动注册日历。步进器不需要下载日历。分段选择、单选组和标签页自动注册相应子项。打包时保留 ESM 和代码拆分即可共享内部逻辑。
 

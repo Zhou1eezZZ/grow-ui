@@ -27,6 +27,10 @@ export function upgradeProps(el, keys) {
   }
 }
 
+// A slotted element scrolls with its assigned slot's ancestors, even when
+// the light DOM and the viewport belong to different shadow trees.
+export const layoutParent = (el) => el.assignedSlot || el.parentElement || el.getRootNode().host
+
 // Only static component templates belong here. Dynamic content uses textContent and slots.
 const base = `
   :host{box-sizing:border-box;font-family:var(--grow-font,inherit);-webkit-tap-highlight-color:transparent}

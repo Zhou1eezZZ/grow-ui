@@ -1,14 +1,30 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-29",
+  "checkedOn": "2026-12-31",
   "author": {
     "name": "枯白啃设计",
     "handle": "kubai087"
   },
   "douyin": {
     "profile": "https://www.douyin.com/user/MS4wLjABAAAAY6n-fNMbIQlTQAyFIpcANJ0foSc5OD1jkw63JGsXSfk",
-    "reportedCount": 38,
+    "reportedCount": 40,
     "items": [
+      {
+        "id": "7724775892655951155",
+        "issue": "037",
+        "title": "长内容一屏放不下？3 种处理方式",
+        "url": "https://www.douyin.com/video/7724775892655951155",
+        "publishedAt": "2026-12-30T12:00:00+08:00",
+        "durationSeconds": 57
+      },
+      {
+        "id": "7724775274029550883",
+        "issue": "036",
+        "title": "侧边栏该用哪种样式？",
+        "url": "https://www.douyin.com/video/7724775274029550883",
+        "publishedAt": "2026-12-30T08:30:00+08:00",
+        "durationSeconds": 41.6
+      },
       {
         "id": "7722157095960841523",
         "issue": "035",

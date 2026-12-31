@@ -43,8 +43,9 @@ export default [
     en: 'Pagination',
     description: '逐页核对长列表，保留当前范围、总数和跳页入口。',
     html: `<grow-stack gap="12" style="width: min(100%, 560px)">
-  <grow-stack role="list" aria-label="旅行底片" gap="8"></grow-stack>
-  <grow-pagination page="2" page-size="3" total="29" label="底片分页"></grow-pagination>
+  <grow-stack role="list" aria-label="旅行底片" tabindex="0" gap="8"
+    style="height:172px;overflow:auto;overscroll-behavior:contain;padding:6px"></grow-stack>
+  <grow-pagination page="1" page-size="25" total="238" label="底片分页"></grow-pagination>
 </grow-stack>`,
     preview: '<grow-pagination page="2" page-size="10" total="96" label="相册分页"></grow-pagination>',
     setup: function (root) {
@@ -56,15 +57,16 @@ export default [
           const row = document.createElement('span')
           row.setAttribute('role', 'listitem')
           row.textContent =
-            '底片 ' + String(i).padStart(2, '0') + ' · ' + ['湖畔', '巷口', '山顶'][(i - 1) % 3]
+            '底片 ' + String(i).padStart(3, '0') + ' · ' + ['湖畔', '巷口', '山顶'][(i - 1) % 3]
           rows.push(row)
         }
         list.replaceChildren(...rows)
+        list.scrollTop = 0
       }
       pager.addEventListener('change', render)
       render()
     },
-    note: '页码从 1 开始。宽度不足时改用数字输入。真实请求期间保留原列表，只让最后一次翻页的结果更新页面。',
+    note: '在小窗内滚动底片，页码栏留在下方。每页 25 张，翻页后从首行开始。整页长表可以把分页器放在最后一行之后。',
     guide: 'notes-34/037'
   },
   {

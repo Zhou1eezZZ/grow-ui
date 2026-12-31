@@ -27,7 +27,7 @@ grow-ui 是面向消费产品的 Web Components。浏览器原生注册标签，
 当前提供可安装的 npm 格式压缩包。将下行命令放进自己的项目，npm 会在锁文件中记录内容摘要。也可[下载基础入口](https://zhou1eezzz.github.io/grow-ui/grow-ui.js)，放进静态资源目录。需要图标动画时，在它旁边保留 [icons/motion.js](https://zhou1eezzz.github.io/grow-ui/icons/motion.js) 的相对路径。
 
 ```sh
-npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz
+npm install https://zhou1eezzz.github.io/grow-ui/grow-ui-1.1.0.tgz
 ```
 
 ```js
@@ -57,6 +57,7 @@ document.querySelector('#save').addEventListener('click', () => {
 | 单色生成、预设、局部换肤、导出 | `colors.js` | `grow-ui/colors` |
 | 级联选择、下拉与动作菜单 | `choices.js` | `grow-ui/choices` |
 | 表单汇总、上传队列和长按确认 | `flows.js` | `grow-ui/flows` |
+| [侧栏折叠、窄屏菜单、详情面板](./sidebar.md) | `sidebar.js` | `grow-ui/sidebar` |
 | [中英文与书写方向](./i18n.md) | `i18n.js` | `grow-ui/i18n` |
 | 基础图标和额外 48 枚图标 | `symbols.js` | `grow-ui/symbols` |
 | 全部标签一次注册 | `all.js` | `grow-ui/all` |

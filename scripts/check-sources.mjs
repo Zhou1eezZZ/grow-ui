@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
+import { checkArticles, compareArticles } from './article-state.mjs'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -144,14 +145,17 @@ async function main() {
   const { values } = parseArgs({
     options: {
       online: { type: 'boolean' },
+      articles: { type: 'boolean' },
+      snapshot: { type: 'string' },
       douyin: { type: 'string' },
       help: { type: 'boolean', short: 'h' }
     }
   })
   if (values.help)
     return console.log(
-      'node scripts/check-sources.mjs [--online] [--douyin links.json]\n默认离线核对。--online 只读作者站中文目录。--douyin 只比对本地长链接。'
+      'node scripts/check-sources.mjs [--online] [--douyin links.json] [--articles [--snapshot 新文件.json]]\n默认离线核对。--online 只读作者站中文目录。--douyin 只比对本地长链接。--articles 逐页比对正文与演示元数据。--snapshot 另存候选指纹。'
     )
+  assert(values.snapshot === undefined || values.articles, '--snapshot 需要同时指定 --articles')
   const data = await readJson(sources)
   const { known, gap, site, linked, standalone } = validate(data)
   console.log(`${data.checkedOn} · ${data.author.name} @${data.author.handle}`)
@@ -172,12 +176,24 @@ async function main() {
       )
     changed = diff.fresh.length > 0 || diff.reported !== data.douyin.reportedCount
   }
-  if (values.online) {
+  if (values.online || values.articles) {
     const res = await fetch(index, { redirect: 'error', signal: AbortSignal.timeout(20000) })
     assert(res.ok, `作者站请求失败，HTTP ${res.status}`)
     const changes = compareTips(data.tips.items, await res.json())
     for (const line of changes) console.log(line)
     if (!changes.length) console.log('作者站期号、标题、链接均未变化。')
+    changed ||= changes.length > 0
+  }
+  if (values.articles) {
+    const saved = await readJson(new URL('../docs/research/revisions.json', import.meta.url))
+    const current = await checkArticles(data.tips.items)
+    const changes = compareArticles(data.tips.items, saved, current)
+    for (const line of changes) console.log(line)
+    if (!changes.length) console.log('作者站 ' + site + ' 期正文、示例与演示元数据均与指纹记录一致。')
+    if (values.snapshot !== undefined) {
+      await writeFile(values.snapshot, JSON.stringify(current, null, 2) + '\n', { flag: 'wx' })
+      console.log('候选指纹已写入 ' + values.snapshot + '，核对原文与演示后再更新基线。')
+    }
     changed ||= changes.length > 0
   }
   if (changed) process.exitCode = 2

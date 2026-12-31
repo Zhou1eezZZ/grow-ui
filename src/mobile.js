@@ -3,7 +3,7 @@ import { tracker } from '../motion/src/gesture.js'
 import { svg, setIcon, dotStroke } from '../icons/internal.js'
 import { chevron, pause, play, dots, replay, minus, plus, close } from '../icons/paths/core.js'
 import { chevronLeft, arrowUp } from '../icons/paths/ui.js'
-import { define, emit, mount, reduced, bindLanguage, message as msg } from './core.js'
+import { define, emit, mount, layoutParent, reduced, bindLanguage, message as msg } from './core.js'
 import { GrowDialog } from './overlays.js'
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
@@ -680,7 +680,7 @@ export class GrowSwipeAction extends HTMLElement {
 define('grow-swipe-action', GrowSwipeAction)
 
 function scrollContainer(start) {
-  for (let el = start; el; el = el.parentElement || el.getRootNode().host)
+  for (let el = start; el; el = layoutParent(el))
     if (/auto|scroll|overlay/.test(getComputedStyle(el).overflowY)) return el
   return start.ownerDocument.scrollingElement
 }
@@ -879,7 +879,13 @@ export class GrowInfiniteList extends GrowRequest {
       [part=status]:not([data-error]){color:var(--grow-muted)}
     `
     )
-    this._button.onclick = () => this.load()
+    this._button.onclick = () => {
+      if (this.loading || this.disabled || this.done) return
+      // Safari does not always focus a button on pointer activation. Claim
+      // the focus here so the response can tell if the reader moved on.
+      this._button.focus({ preventScroll: true })
+      this.load()
+    }
   }
   get done() {
     return this.hasAttribute('done')
@@ -935,7 +941,7 @@ export class GrowInfiniteList extends GrowRequest {
     if (this.done || this.loading || this.disabled || !this.isConnected) return false
     this.#observer?.disconnect()
     this.#before = this.childElementCount
-    this.#manual = manual
+    this.#manual = manual && this.shadowRoot.activeElement === this._button
     if (!manual) this.#automatic++
     return this._start('load', manual)
   }
@@ -968,9 +974,7 @@ export class GrowInfiniteList extends GrowRequest {
   _settled(done) {
     if (this.error) return
     const count = this.childElementCount - this.#before
-    const focused =
-      this.shadowRoot.activeElement === this._button ||
-      this.ownerDocument.activeElement === this.ownerDocument.body
+    const focused = this.shadowRoot.activeElement === this._button
     if (done) this.done = true
     if (count > 0) {
       this.#added = count

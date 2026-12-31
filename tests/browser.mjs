@@ -29,6 +29,8 @@ import { testAppbar } from './appbar.mjs'
 import { testCanvas } from './canvas.mjs'
 import { testReading } from './reading.mjs'
 import { testContents } from './contents.mjs'
+import { testResearch } from './research.mjs'
+import { testLongContent } from './long-content.mjs'
 import { testDownloads } from './downloads.mjs'
 import { testI18n } from './i18n.mjs'
 import { testStudioBlocks } from './studio-blocks.mjs'
@@ -48,6 +50,7 @@ import { testNumberMotion } from './number-motion.mjs'
 import { testSocial } from './social.mjs'
 import { testMobile } from './mobile.mjs'
 import { testNavigation } from './navigation.mjs'
+import { testSidebar } from './sidebar.mjs'
 import { testFeedback } from './feedback.mjs'
 import { testData } from './data.mjs'
 import { testPhysicsLab } from './physics-lab.mjs'
@@ -82,6 +85,7 @@ const jobs = {
   testNumberMotion,
   testMobile,
   testNavigation,
+  testSidebar,
   testFeedback,
   testData,
   testLists,
@@ -108,6 +112,8 @@ const jobs = {
   testPaths,
   testSite,
   testContents,
+  testResearch,
+  testLongContent,
   testAppbar,
   testReading,
   testCanvas,

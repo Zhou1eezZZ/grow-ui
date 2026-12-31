@@ -100,6 +100,8 @@ shelf.value = 'saved'
 
 ## grow-pagination · 分页
 
+[试用底片小窗](https://zhou1eezzz.github.io/grow-ui/#components/pagination)。向下滚到底片 025，页码栏始终在列表下方。切到第 2 页，首行应当是底片 026。切换筛选时回到第 1 页，翻页中途撤销请求时保留旧行。
+
 适合订单、成员、账单等需要逐行核对或分享页码的位置。小模块将页码栏放在独立滚动区域下方。整页列表则将它放到列表末尾。页码栏不负责加载、排序或改写地址。
 
 ```html
@@ -143,7 +145,7 @@ shelf.value = 'saved'
 
 ## grow-tree · 树形目录
 
-树适合需要频繁展开、收起、定位和选择多个层级的场景。只有一组简单链接时使用普通导航即可。参考 [WAI-ARIA 单选树](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)与[第 036 期侧栏导航](./research/34-37.md)。
+树适合需要频繁展开、收起、定位和选择多个层级的场景。只有一层入口、需要导航和详情相互让位时，可以用[响应式侧栏](./sidebar.md)。只有一组简单链接时使用普通导航即可。参考 [WAI-ARIA 单选树](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)与[第 036 期侧栏导航](./research/34-37.md)。
 
 ```html
 <grow-tree label="素材目录" value="summer"></grow-tree>

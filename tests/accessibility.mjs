@@ -20,6 +20,9 @@ const paths = [
   'decisions',
   'notices',
   'guide',
+  'research',
+  'notes-34',
+  'sidebar',
   'icons'
 ]
 const server = await serve()
@@ -36,7 +39,7 @@ try {
   const detailPages = await page.evaluate(async () =>
     (await import('./catalog.js')).entries.map((e) => 'components/' + e.id)
   )
-  assert.ok(detailPages.length >= 113)
+  assert.ok(detailPages.length >= 114)
   const pages = [...paths, ...detailPages]
   for (const [colorScheme, width] of [
     ['light', 1240],
