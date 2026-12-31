@@ -1,16 +1,16 @@
-const d=(t,n=2)=>t.split(`
-`).map(e=>e?" ".repeat(n)+e:"").join(`
-`),M=t=>"Grow"+t.split("-").map(n=>n[0].toUpperCase()+n.slice(1)).join("")+"Example",C=t=>{const n=t.replace(/^\s*\n/,"").trimEnd().split(`
-`),e=Math.min(...n.filter(r=>r.trim()).map(r=>r.match(/^ */)[0].length));return n.map(r=>r.slice(e)).join(`
-`)},L=t=>{const n=t.split("/").at(-1).replace(/\.js$/,"");return n==="grow-ui"?"grow-ui":"grow-ui/"+n},N=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"),z=t=>N(t).replaceAll('"',"&quot;");function q(t){return t.replaceAll("{","&#123;").replaceAll("}","&#125;").replaceAll("@","&#64;")}const D={class:"className",for:"htmlFor",tabindex:"tabIndex",maxlength:"maxLength",minlength:"minLength"};function R(t){return"style={{ "+Array.from(t.style).map(e=>(e.startsWith("--")?JSON.stringify(e):e.replace(/-([a-z])/g,(c,s)=>s.toUpperCase()))+": "+JSON.stringify(t.style.getPropertyValue(e).trim())).join(", ")+" }}"}function j(t,n=0){const e=JSON.stringify(t);if(!t||typeof t!="object"||e.length+n*2<=82)return e;const r=Array.isArray(t),c=Object.entries(t).map(([s,o])=>"  ".repeat(n+1)+(r?"":JSON.stringify(s)+": ")+j(o,n+1));return(r?"[":"{")+`
+const d=(r,n=2)=>r.split(`
+`).map(t=>t?" ".repeat(n)+t:"").join(`
+`),M=r=>"Grow"+r.split("-").map(n=>n[0].toUpperCase()+n.slice(1)).join("")+"Example",C=r=>{const n=r.replace(/^\s*\n/,"").trimEnd().split(`
+`),t=Math.min(...n.filter(e=>e.trim()).map(e=>e.match(/^ */)[0].length));return n.map(e=>e.slice(t)).join(`
+`)},L=r=>{const n=r.split("/").at(-1).replace(/\.js$/,"");return n==="grow-ui"?"grow-ui":"grow-ui/"+n},N=r=>r.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"),z=r=>N(r).replaceAll('"',"&quot;");function q(r){return r.replaceAll("{","&#123;").replaceAll("}","&#125;").replaceAll("@","&#64;")}const D={class:"className",for:"htmlFor",tabindex:"tabIndex",maxlength:"maxLength",minlength:"minLength"};function R(r){const n=new Set;for(let e of r.style){for(;!r.style.getPropertyValue(e)&&e.lastIndexOf("-")>0;)e=e.slice(0,e.lastIndexOf("-"));r.style.getPropertyValue(e)&&n.add(e)}return"style={{ "+Array.from(n).map(e=>(e.startsWith("--")?JSON.stringify(e):e.replace(/-([a-z])/g,(s,o)=>o.toUpperCase()))+": "+JSON.stringify(r.style.getPropertyValue(e).trim())).join(", ")+" }}"}function j(r,n=0){const t=JSON.stringify(r);if(!r||typeof r!="object"||t.length+n*2<=82)return t;const e=Array.isArray(r),c=Object.entries(r).map(([s,o])=>"  ".repeat(n+1)+(e?"":JSON.stringify(s)+": ")+j(o,n+1));return(e?"[":"{")+`
 `+c.join(`,
 `)+`
-`+"  ".repeat(n)+(r?"]":"}")}function B(t,n){const e=/^;\(function\s*\(root\)\s*\{([\s\S]+)\}\)\(document\.querySelector\([\s\S]+\)\)$/;let r=t.match(e)?.[1]??t;r=C(r).replaceAll("document.querySelector","root.querySelector").replace(/document\.getElementById\((\w+)\)/g,"root.querySelector('#' + $1)");const c=r.match(/\nreturn (reset|stop)$/)?.[1];return c&&(r=r.slice(0,r.lastIndexOf(`
-return `))),n==="stream"&&(r+=`
-return () => clearTimeout(timer)`),{script:r,disposer:c}}function K(t,n,e){const r=e==="tsx";r&&(e="react");const c=document.createElement("template");c.innerHTML=t;let s=c.content;const o=new Map;let a="";for(const l of s.querySelectorAll("script"))l.src&&o.set(L(l.src),""),a+=l.textContent.replace(/^[ \t]*import\s+(?:(\{[^}]+\})\s+from\s+)?['"]([^'"]+)['"];?[ \t]*$/gm,(g,m,b)=>(o.set(L(b),m||""),""))+`
-`,l.remove();s.firstElementChild?.hasAttribute("data-grow-example")&&(s=s.firstElementChild);const u=[];function p(l){if(l.nodeType===3){const i=N(l.data);return e==="angular"||e==="svelte"?q(i):i}if(l.nodeType!==1)return"";const g=l.localName,m=[];for(const{name:i,value:$}of l.attributes){if(e==="react"&&i==="style"){m.push(R(l));continue}let w=i;if(e!=="angular"&&/^\s*[\[{]/.test($)){const V=JSON.parse($);i==="value"&&g==="grow-select"&&(w="values");const T=w.replace(/-([a-z])/g,(E,_)=>_.toUpperCase())+"Data",A=u.some(E=>E.label===T)?T+u.length:T;u.push({label:A,json:V,name:g,prop:w}),m.push(e==="vue"?":"+w+'.prop="'+A+'"':w+"={"+A+"}");continue}if(!$&&i!=="alt"&&!i.startsWith("data-")){e==="vue"&&i.includes("-")?m.push(i):e==="vue"?m.push(":"+i+'="true"'):e==="svelte"&&!i.includes("-")?m.push(i+"={true}"):m.push(i);continue}if(e==="react"&&!g.startsWith("grow-")&&(w=D[i]??i),r&&!g.startsWith("grow-")&&["minLength","maxLength","tabIndex"].includes(w)){m.push(w+"={"+Number($)+"}");continue}let S=z($);(e==="svelte"||e==="angular")&&(S=q(S)),m.push(w+'="'+S+'"')}const b="<"+g+(m.length?" "+m.join(" "):"");return g==="img"?b+" />":b+">"+[...l.childNodes].map(p).join("")+"</"+g+">"}const f=C([...s.childNodes].map(p).join(""));for(const[l,g]of o)g?l==="grow-ui"&&g.trim()==="{ notify }"&&(o.delete(l),o.set("grow-ui/overlays",g)):o.delete(l);const v=l=>o.set("grow-ui/register/"+l.slice(5),"");for(const l of s.querySelectorAll("*"))l.localName.startsWith("grow-")&&v(l.localName);for(const[,l]of a.matchAll(/(?:<|createElement\(['"])(grow-[a-z-]+)/g))v(l);const h=[...o].map(([l,g])=>"import "+(g?g+" from ":"")+"'"+l+"'").join(`
-`),y=u.map(({label:l,json:g,name:m,prop:b})=>{const i=r?` satisfies GrowProps<'${m}'>['${b}']`:"";return"const "+l+" = "+j(g)+i}).join(`
-`),{script:k,disposer:U}=B(a.trim(),n);return{source:h,markup:f,declarations:y,script:r&&k?F(k,s):k,disposer:U,name:M(n),id:n,typed:r}}const x={button:`  const [following, setFollowing] = useState(false)
+`+"  ".repeat(n)+(e?"]":"}")}function B(r,n){const t=/^;\(function\s*\(root\)\s*\{([\s\S]+)\}\)\(document\.querySelector\([\s\S]+\)\)$/;let e=r.match(t)?.[1]??r;e=C(e).replaceAll("document.querySelector","root.querySelector").replace(/document\.getElementById\((\w+)\)/g,"root.querySelector('#' + $1)");const c=e.match(/\nreturn (reset|stop)$/)?.[1];return c&&(e=e.slice(0,e.lastIndexOf(`
+return `))),n==="stream"&&(e+=`
+return () => clearTimeout(timer)`),{script:e,disposer:c}}function K(r,n,t){const e=t==="tsx";e&&(t="react");const c=document.createElement("template");c.innerHTML=r;let s=c.content;const o=new Map;let a="";for(const l of s.querySelectorAll("script"))l.src&&o.set(L(l.src),""),a+=l.textContent.replace(/^[ \t]*import\s+(?:(\{[^}]+\})\s+from\s+)?['"]([^'"]+)['"];?[ \t]*$/gm,(g,m,b)=>(o.set(L(b),m||""),""))+`
+`,l.remove();s.firstElementChild?.hasAttribute("data-grow-example")&&(s=s.firstElementChild);const u=[];function p(l){if(l.nodeType===3){const i=N(l.data);return t==="angular"||t==="svelte"?q(i):i}if(l.nodeType!==1)return"";const g=l.localName,m=[];for(const{name:i,value:y}of l.attributes){if(t==="react"&&i==="style"){m.push(R(l));continue}let w=i;if(t!=="angular"&&/^\s*[\[{]/.test(y)){const U=JSON.parse(y);i==="value"&&g==="grow-select"&&(w="values");const T=w.replace(/-([a-z])/g,(E,_)=>_.toUpperCase())+"Data",A=u.some(E=>E.label===T)?T+u.length:T;u.push({label:A,json:U,name:g,prop:w}),m.push(t==="vue"?":"+w+'.prop="'+A+'"':w+"={"+A+"}");continue}if(!y&&i!=="alt"&&!i.startsWith("data-")){t==="vue"&&i.includes("-")?m.push(i):t==="vue"?m.push(":"+i+'="true"'):t==="svelte"&&!i.includes("-")?m.push(i+"={true}"):m.push(i);continue}if(t==="react"&&i==="tabindex"){m.push("tabIndex={"+Number(y)+"}");continue}if(t==="react"&&!g.startsWith("grow-")&&(w=D[i]??i),e&&!g.startsWith("grow-")&&["minLength","maxLength","tabIndex"].includes(w)){m.push(w+"={"+Number(y)+"}");continue}let S=z(y);(t==="svelte"||t==="angular")&&(S=q(S)),m.push(w+'="'+S+'"')}const b="<"+g+(m.length?" "+m.join(" "):"");return g==="img"?b+" />":b+">"+[...l.childNodes].map(p).join("")+"</"+g+">"}const f=C([...s.childNodes].map(p).join(""));for(const[l,g]of o)g?l==="grow-ui"&&g.trim()==="{ notify }"&&(o.delete(l),o.set("grow-ui/overlays",g)):o.delete(l);const v=l=>o.set("grow-ui/register/"+l.slice(5),"");for(const l of s.querySelectorAll("*"))l.localName.startsWith("grow-")&&v(l.localName);for(const[,l]of a.matchAll(/(?:<|createElement\(['"])(grow-[a-z-]+)/g))v(l);const h=[...o].map(([l,g])=>"import "+(g?g+" from ":"")+"'"+l+"'").join(`
+`),$=u.map(({label:l,json:g,name:m,prop:b})=>{const i=e?` satisfies GrowProps<'${m}'>['${b}']`:"";return"const "+l+" = "+j(g)+i}).join(`
+`),{script:k,disposer:W}=B(a.trim(),n);return{source:h,markup:f,declarations:$,script:e&&k?F(k,s):k,disposer:W,name:M(n),id:n,typed:e}}const x={button:`  const [following, setFollowing] = useState(false)
   const [liked, setLiked] = useState(false)
 
   return (
@@ -130,15 +130,15 @@ const sound = ref(false)`,`<grow-stack row gap="26">
     @change="messages = $event.currentTarget.checked"></grow-switch>
   <grow-switch aria-label="声音提醒" :checked="sound"
     @change="sound = $event.currentTarget.checked"></grow-switch>
-</grow-stack>`]},J=`function element<K extends keyof HTMLElementTagNameMap>(
+</grow-stack>`]},P=`function element<K extends keyof HTMLElementTagNameMap>(
   scope: ParentNode, tag: K, selector: string = tag
 ) {
   const node = scope.querySelector<HTMLElementTagNameMap[K]>(selector)
   if (!node || node.localName !== tag) throw new Error('找不到 ' + selector)
   return node
-}`;function P(t){const n=new Set;return t.split(`
-`).map(e=>{const r=e.search(/\S/);if(e.includes(".addEventListener(")){if(e.endsWith("{"))return n.add(r),e}else if(e.trim()!=="})"||!n.delete(r))return e;return e.endsWith("{ once: true })")?e.replace("{ once: true })","{ once: true, signal: task.signal })"):e.replace(/\)$/,", { signal: task.signal })")}).join(`
-`)}function O(t){return t.includes("const modes = {")?t.replace("const modes = {","const modes: Record<string, [number, string, HTMLElementTagNameMap['grow-number']['effect'], string, string]> = {").replace("function cycle(step)","function cycle(step: number)").replace("const list = choose.options","const list: HTMLElementTagNameMap['grow-option'][] = choose.options"):t}function F(t,n){const e=[["calendar.mode","mode.value","grow-option","value"],["image.shape","shape.value","grow-option","value"],["orbit.mode","side.value","grow-option","value"],["stream.effect","effect.value","grow-option","value"],["card.tone","control.value","grow-option","value"],["loader.state","choice.dataset.state","[data-state]","data-state"],["sheet.placement","trigger.dataset.edge","[data-edge]","data-edge"]];t=O(t).replace(/^( *)root\.querySelector\('([^']+)'\)\.(onchange|oninput) = \(e\) => (\{[^}]*\}|[^\n]+)/gm,(r,c,s,o,a)=>{const u=s==="grow-segmented"?"control":s.replace(/^\[data-|\]$/g,"").replace(/-(\w)/g,(p,f)=>f.toUpperCase());return`${c}const ${u} = root.querySelector('${s}')
+}`;function J(r){const n=new Set;return r.split(`
+`).map(t=>{const e=t.search(/\S/);if(t.includes(".addEventListener(")){if(t.endsWith("{"))return n.add(e),t}else if(t.trim()!=="})"||!n.delete(e))return t;return t.endsWith("{ once: true })")?t.replace("{ once: true })","{ once: true, signal: task.signal })"):t.replace(/\)$/,", { signal: task.signal })")}).join(`
+`)}function O(r){return r.includes("const modes = {")?r.replace("const modes = {","const modes: Record<string, [number, string, HTMLElementTagNameMap['grow-number']['effect'], string, string]> = {").replace("function cycle(step)","function cycle(step: number)").replace("const list = choose.options","const list: HTMLElementTagNameMap['grow-option'][] = choose.options"):r}function F(r,n){const t=[["calendar.mode","mode.value","grow-option","value"],["image.shape","shape.value","grow-option","value"],["orbit.mode","side.value","grow-option","value"],["stream.effect","effect.value","grow-option","value"],["card.tone","control.value","grow-option","value"],["loader.state","choice.dataset.state","[data-state]","data-state"],["sheet.placement","trigger.dataset.edge","[data-edge]","data-edge"]];r=O(r).replace(/^( *)root\.querySelector\('([^']+)'\)\.(onchange|oninput) = \(e\) => (\{[^}]*\}|[^\n]+)/gm,(e,c,s,o,a)=>{const u=s==="grow-segmented"?"control":s.replace(/^\[data-|\]$/g,"").replace(/-(\w)/g,(p,f)=>f.toUpperCase());return`${c}const ${u} = root.querySelector('${s}')
 ${c}${u}.${o} = () => ${a.replaceAll("e.target.",u+".")}`}).replace(`root.querySelector('grow-segmented').addEventListener('change', (e) => {
   price.locale = e.currentTarget.value`,`const format = root.querySelector('grow-segmented')
 format.addEventListener('change', () => {
@@ -149,48 +149,48 @@ function close() {`).replace("const sources = [","const sources: [string, string
   const [src, alt] = source`).replace("title: titles[i],","title: titles[i] ?? '通知',").replace(`][i],
     action:`,`][i] ?? '',
     action:`).replaceAll("][screen]","][screen] ?? ''").replace("function update(screen)","function update(screen: number)").replace("let url,","let url = '',").replace(/\blet timer$/m,"let timer: number | undefined").replace(/timer = set(Timeout|Interval)\(/g,"timer = window.set$1(").replace("const results = { save:","const results: Record<string, string> = { save:").replace("results[event.detail.value]","results[event.detail.value] ?? ''").replace("Array.from(picker.children)","Array.from(picker.querySelectorAll('option'))").replace("trigger.querySelector('span').textContent = active.label","if (active) trigger.querySelector('span').textContent = active.label").replace("save.lastChild.data =","if (save.lastChild instanceof Text) save.lastChild.data =").replace("like.count++","like.count = (like.count ?? 0) + 1").replace("place.append(chip)","place?.append(chip)").replace("const editor = card.nextElementSibling",`if (!(card.nextElementSibling instanceof HTMLElement)) return
-const editor = card.nextElementSibling`);for(const[r,c,s,o]of e){const a=r+" = "+c;if(!t.includes(a))continue;const u=Array.from(n.querySelectorAll(s),p=>"value === "+JSON.stringify(p.getAttribute(o))).join(" || ");t=t.split(`
-`).map(p=>{if(p.trim()!==a)return p;const f=p.slice(0,p.indexOf(r));return`${f}const value = ${c}
-${f}if (${u}) ${r} = value`}).join(`
-`)}return t.replace(/(\w+)\.querySelector(All)?\('([^']+)'\)/g,(r,c,s,o)=>{const a=n.querySelector(o)?.localName;if(!a)throw new Error("Missing example element: "+o);return s?a===o?r:`${c}.querySelectorAll<HTMLElementTagNameMap['${a}']>('${o}')`:`element(${c}, '${a}'${a===o?"":", '"+o+"'"})`})}function W({name:t,source:n,declarations:e,script:r,disposer:c,markup:s,id:o,typed:a}){if(a&&(n=`import type {${e?" GrowProps ":""}} from 'grow-ui/react-types'
+const editor = card.nextElementSibling`);for(const[e,c,s,o]of t){const a=e+" = "+c;if(!r.includes(a))continue;const u=Array.from(n.querySelectorAll(s),p=>"value === "+JSON.stringify(p.getAttribute(o))).join(" || ");r=r.split(`
+`).map(p=>{if(p.trim()!==a)return p;const f=p.slice(0,p.indexOf(e));return`${f}const value = ${c}
+${f}if (${u}) ${e} = value`}).join(`
+`)}return r.replace(/(\w+)\.querySelector(All)?\('([^']+)'\)/g,(e,c,s,o)=>{const a=n.querySelector(o)?.localName;if(!a)throw new Error("Missing example element: "+o);return s?a===o?e:`${c}.querySelectorAll<HTMLElementTagNameMap['${a}']>('${o}')`:`element(${c}, '${a}'${a===o?"":", '"+o+"'"})`})}function I({name:r,source:n,declarations:t,script:e,disposer:c,markup:s,id:o,typed:a}){if(a&&(n=`import type {${t?" GrowProps ":""}} from 'grow-ui/react-types'
 `+n),x[o])return`import { useState } from 'react'
 ${n}
 
-export default function ${t}() {
+export default function ${r}() {
 ${a?x[o].replace("useState([])","useState<string[]>([])").replace("useState(76)","useState<number | null>(76)").replace(/aria-pressed=\{String\((\w+)\)\}/g,"aria-pressed={$1 ? 'true' : 'false'}"):x[o]}
-}${e?`
+}${t?`
 
-`+e:""}`;let u="";if(r){const p=a?P(r):r.replace(/\b([A-Za-z_$][\w$]*(?:\.querySelector(?:All)?\([^()]+\))?)\.addEventListener\(/g,"listen($1, "),f=p.includes(a?".addEventListener(":"listen("),v=f?a?`    const task = new AbortController()
+`+t:""}`;let u="";if(e){const p=a?J(e):e.replace(/\b([A-Za-z_$][\w$]*(?:\.querySelector(?:All)?\([^()]+\))?)\.addEventListener\(/g,"listen($1, "),f=p.includes(a?".addEventListener(":"listen("),v=f?a?`    const task = new AbortController()
 `:`    const task = new AbortController()
     const listen = (node, type, handler, options) =>
       node.addEventListener(type, handler, { ...options, signal: task.signal })
-`:"",h=[f?"      task.abort()":"",c?"      "+c+"()":""].filter(Boolean),y=p.replace(/\nreturn \(\) => clearTimeout\(timer\)$/,()=>(h.push("      clearTimeout(timer)"),""));u=`  const host = useRef${a?"<HTMLDivElement>":""}(null)
+`:"",h=[f?"      task.abort()":"",c?"      "+c+"()":""].filter(Boolean),$=p.replace(/\nreturn \(\) => clearTimeout\(timer\)$/,()=>(h.push("      clearTimeout(timer)"),""));u=`  const host = useRef${a?"<HTMLDivElement>":""}(null)
   useEffect(() => {
 ${a?`    if (!host.current) return
 `:""}    const root = host.current
-${v}${d(y,4)}
+${v}${d($,4)}
 ${h.length?`    return () => {
 `+h.join(`
 `)+`
     }
 `:""}  }, [])
 
-`}return(r?`import { useEffect, useRef } from 'react'
+`}return(e?`import { useEffect, useRef } from 'react'
 `:"")+n+`
 
-`+(a&&r&&r.includes("element(")?J+`
+`+(a&&e&&e.includes("element(")?P+`
 
-`:"")+(e?e+`
+`:"")+(t?t+`
 
-`:"")+`export default function ${t}() {
+`:"")+`export default function ${r}() {
 ${u}  return (
-    <div${r?" ref={host}":""}>
+    <div${e?" ref={host}":""}>
 ${d(s,6)}
     </div>
   )
-}`}function G({source:t,declarations:n,script:e,disposer:r,markup:c,id:s}){if(H[s]){const[p,f]=H[s];return`<script setup>
+}`}function G({source:r,declarations:n,script:t,disposer:e,markup:c,id:s}){if(H[s]){const[p,f]=H[s];return`<script setup>
 import { ref } from 'vue'
-${t}
+${r}
 
 ${p}${n?`
 
@@ -199,12 +199,12 @@ ${p}${n?`
 
 <template>
 ${d(f)}
-</template>`}const o=e,a=r||o.includes("return () => clearTimeout"),u=e?`
+</template>`}const o=t,a=e||o.includes("return () => clearTimeout"),u=t?`
 const host = ref(null)
 ${a?`let dispose
 function connect(root) {
 ${d(o)}
-${r?"  return "+r+`
+${e?"  return "+e+`
 `:""}}
 onMounted(() => { dispose = connect(host.value) })
 onBeforeUnmount(() => dispose?.())`:`onMounted(() => {
@@ -212,33 +212,33 @@ onBeforeUnmount(() => dispose?.())`:`onMounted(() => {
 ${d(o)}
 })`}
 `:"";return`<script setup>
-${e?"import { ref, onMounted"+(a?", onBeforeUnmount":"")+` } from 'vue'
-`:""}${t}
+${t?"import { ref, onMounted"+(a?", onBeforeUnmount":"")+` } from 'vue'
+`:""}${r}
 ${n?`
 `+n+`
 `:""}${u}<\/script>
 
 <template>
-  <div${e?' ref="host"':""}>
+  <div${t?' ref="host"':""}>
 ${d(c,4)}
   </div>
-</template>`}function Z({source:t,declarations:n,script:e,disposer:r,markup:c}){const s=[e?"import { onMount } from 'svelte'":"",t,n?`
-`+n:""];return e&&s.push(`
+</template>`}function Z({source:r,declarations:n,script:t,disposer:e,markup:c}){const s=[t?"import { onMount } from 'svelte'":"",r,n?`
+`+n:""];return t&&s.push(`
 let root
 onMount(() => {
-${d(e)}
-${r?"  return "+r+`
+${d(t)}
+${e?"  return "+e+`
 `:""}})`),`<script>
 ${d(s.filter(Boolean).join(`
 `))}
 <\/script>
 
-<div${e?" bind:this={root}":""}>
+<div${t?" bind:this={root}":""}>
 ${d(c)}
-</div>`}function Q({source:t,script:n,disposer:e,markup:r,name:c,id:s}){const o=n?", ElementRef, inject, AfterViewInit, OnDestroy":"",a=O(n).replace(/const queue\s*=\s*root\.querySelector\('grow-uploader'\)/,`const queue: HTMLElementTagNameMap['grow-uploader'] | null = root.querySelector('grow-uploader')
+</div>`}function Q({source:r,script:n,disposer:t,markup:e,name:c,id:s}){const o=n?", ElementRef, inject, AfterViewInit, OnDestroy":"",a=O(n).replace(/const queue\s*=\s*root\.querySelector\('grow-uploader'\)/,`const queue: HTMLElementTagNameMap['grow-uploader'] | null = root.querySelector('grow-uploader')
 if (!queue) return`).replace(/function (\w+)\((delta|screen)\)/g,"function $1($2: number)").replace(/(^|\s)(el|event) =>/g,"$1($2: any) =>").replace(/\((e|el|event|item|i)(, index)?\) =>/g,(f,v,h)=>"("+v+": any"+(h?", index: number":"")+") =>").replace(`let timer
 `,`let timer: ReturnType<typeof setTimeout> | undefined
-`).replace("let url,","let url = '',").replace("const results = {","const results: Record<string, string> = {").replace("Array.from(root.querySelectorAll('grow-card'))","Array.from<HTMLElement>(root.querySelectorAll('grow-card'))").replaceAll(".textContent.includes(",".textContent?.includes(").replace("Array.from(picker.children)","Array.from<HTMLOptionElement>(picker.children)").replace(" = active.label"," = active?.label ?? ''").replace(".forEach(el =>",".forEach((el: HTMLElementTagNameMap['grow-switch']) =>"),u=e||a.includes("return () => clearTimeout"),p=n?` implements AfterViewInit, OnDestroy {
+`).replace("let url,","let url = '',").replace("const results = {","const results: Record<string, string> = {").replace("Array.from(root.querySelectorAll('grow-card'))","Array.from<HTMLElement>(root.querySelectorAll('grow-card'))").replaceAll(".textContent.includes(",".textContent?.includes(").replace("Array.from(picker.children)","Array.from<HTMLOptionElement>(picker.children)").replace(" = active.label"," = active?.label ?? ''").replace(".forEach(el =>",".forEach((el: HTMLElementTagNameMap['grow-switch']) =>"),u=t||a.includes("return () => clearTimeout"),p=n?` implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>)
   private dispose?: () => void
 
@@ -248,7 +248,7 @@ ${u?`    this.dispose = this.connect(this.host.nativeElement)
 
   private connect(root: any) {
 ${d(a,4)}
-${e?"    return "+e+`
+${t?"    return "+t+`
 `:""}`:`    const root = this.host.nativeElement
 `+d(a,4)+`
 `}  }
@@ -257,17 +257,17 @@ ${e?"    return "+e+`
     this.dispose?.()
   }
 }`:" {}";return`import { Component, CUSTOM_ELEMENTS_SCHEMA${o} } from '@angular/core'
-${t}
+${r}
 
 @Component({
   selector: 'example-${s}',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
-${d(r.replaceAll("\\","\\\\").replaceAll("`","\\`").replaceAll("${","\\${"),4)}
+${d(e.replaceAll("\\","\\\\").replaceAll("`","\\`").replaceAll("${","\\${"),4)}
   \`
 })
-export class ${c}${p}`}function I(t,n){return`<!doctype html>
+export class ${c}${p}`}function V(r,n){return`<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -282,10 +282,10 @@ export class ${c}${p}`}function I(t,n){return`<!doctype html>
 </head>
 <body>
 <main>
-${t}
+${r}
 </main>
 </body>
-</html>`}function X(t,n){const e=I(t,n);return`import SwiftUI
+</html>`}function X(r,n){const t=V(r,n);return`import SwiftUI
 import WebKit
 
 struct ${M(n)}: UIViewRepresentable {
@@ -294,7 +294,7 @@ struct ${M(n)}: UIViewRepresentable {
         view.isOpaque = false
         view.backgroundColor = .clear
         let html = #"""
-${d(e,8)}
+${d(t,8)}
         """#
         view.loadHTMLString(html, baseURL: nil)
         return view
@@ -305,4 +305,4 @@ ${d(e,8)}
     static func dismantleUIView(_ view: WKWebView, coordinator: ()) {
         view.stopLoading()
     }
-}`}function Y(t,n,e){if(e==="html")return I(t,n);if(e==="swift")return X(t,n);const r={react:W,tsx:W,vue:G,svelte:Z,angular:Q}[e];if(!r)throw new TypeError("Unknown example language");return r(K(t,n,e))}export{Y as sampleCode,I as standaloneHTML};
+}`}function Y(r,n,t){if(t==="html")return V(r,n);if(t==="swift")return X(r,n);const e={react:I,tsx:I,vue:G,svelte:Z,angular:Q}[t];if(!e)throw new TypeError("Unknown example language");return e(K(r,n,t))}export{Y as sampleCode,V as standaloneHTML};

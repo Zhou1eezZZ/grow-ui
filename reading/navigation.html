@@ -98,6 +98,7 @@ shelf.value = &#39;saved&#39;
 <p>按从上级到当前页的顺序放入直接子元素。使用正常链接保留新标签页打开、复制地址等浏览器能力。最后一项自动带 <code>aria-current=&quot;page&quot;</code>，动态添加节点后标记也会更新。组件使用子元素的 <code>slot</code> 分配位置，并管理末项的 <code>aria-current</code>。<code>label</code> 或 <code>aria-label</code> 为导航区域命名，<code>part</code> 有 <code>list</code> 和 <code>item</code>。</p>
 <p>层级过长时允许换行。将当前位置写成完整文字，避免截掉区分版本的信息。分隔箭头只作装饰，阅读方向改变时镜像。相关模式见 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/" target="_blank" rel="noopener noreferrer">WAI-ARIA 面包屑</a>和<a href="#notes-01">第 008 期文档布局</a>。</p>
 <h2 id="pagination">grow-pagination · 分页</h2>
+<p><a href="#components/pagination">试用底片小窗</a>。向下滚到底片 025，页码栏始终在列表下方。切到第 2 页，首行应当是底片 026。切换筛选时回到第 1 页，翻页中途撤销请求时保留旧行。</p>
 <p>适合订单、成员、账单等需要逐行核对或分享页码的位置。小模块将页码栏放在独立滚动区域下方。整页列表则将它放到列表末尾。页码栏不负责加载、排序或改写地址。</p>
 <pre><code class="language-html">&lt;grow-pagination label=&quot;订单分页&quot; total=&quot;238&quot; page-size=&quot;25&quot; page=&quot;3&quot;&gt;&lt;/grow-pagination&gt;
 &lt;script type=&quot;module&quot;&gt;
@@ -161,7 +162,7 @@ shelf.value = &#39;saved&#39;
 <p><code>current</code> 从 1 开始，默认第一步，超出时取最后一步。<code>complete</code> 把全部标为完成，<code>error</code> 给未完成的当前步标记错误，<code>vertical</code> 改为竖排。<code>label</code> 或 <code>aria-label</code> 为整组命名。每个直接子元素代表一步，组件管理它的 <code>slot</code>。可定制的 <code>part</code> 有 <code>list</code>、<code>item</code>、<code>marker</code>。</p>
 <p>步骤条只描述进度。业务校验成功后再递增 <code>current</code>，失败时保留原位置并给出如何修复的说明。允许回看的步骤可放真实链接。当前步使用 <code>aria-current=&quot;step&quot;</code>，各步另有文字状态，已完成步骤不持续闪烁。对应<a href="#notes-27">第 031 期分步骤反馈</a>。</p>
 <h2 id="tree">grow-tree · 树形目录</h2>
-<p>树适合需要频繁展开、收起、定位和选择多个层级的场景。只有一组简单链接时使用普通导航即可。参考 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/treeview/" target="_blank" rel="noopener noreferrer">WAI-ARIA 单选树</a>与<a href="#notes-34">第 036 期侧栏导航</a>。</p>
+<p>树适合需要频繁展开、收起、定位和选择多个层级的场景。只有一层入口、需要导航和详情相互让位时，可以用<a href="#sidebar">响应式侧栏</a>。只有一组简单链接时使用普通导航即可。参考 <a href="https://www.w3.org/WAI/ARIA/apg/patterns/treeview/" target="_blank" rel="noopener noreferrer">WAI-ARIA 单选树</a>与<a href="#notes-34">第 036 期侧栏导航</a>。</p>
 <pre><code class="language-html">&lt;grow-tree label=&quot;素材目录&quot; value=&quot;summer&quot;&gt;&lt;/grow-tree&gt;
 &lt;script type=&quot;module&quot;&gt;
   const tree = document.querySelector(&#39;grow-tree&#39;)

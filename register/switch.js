@@ -4,7 +4,7 @@ var l=()=>':where(:root){--grow-ease:cubic-bezier(0.22,0.8,0.3,1);--grow-enter:c
       <span part="label">${E}</span>
     </label>`,T+e)}get checked(){return this._input.checked}set checked(o){this._input.checked=!!o,this._sync(!0)}},k=(()=>{class t extends d{constructor(){super("switch",'<span part="thumb"></span>',"[part=track]{width:46px;height:28px;border-radius:30px;background:var(--grow-line)}[part=thumb]{position:absolute;inset-inline-start:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #11242390,0 1px 3px #0002;transition:transform var(--grow-time-spring) var(--grow-spring),scale 140ms var(--grow-ease)}input:checked+span [part=thumb]{transform:translateX(18px)}:host(:dir(rtl)) input:checked+span [part=thumb]{transform:translateX(-18px)}input:enabled:active+span [part=thumb]{scale:.93;transition-duration:240ms,80ms}@media(forced-colors:active){[part=thumb]{background:ButtonText;top:2px;inset-inline-start:2px;forced-color-adjust:none}input:checked+span [part=thumb]{background:HighlightText}}")}}return t})();var y="height:7px; border:0; background:transparent",x=`appearance:none; box-sizing:border-box; width:22px; height:22px; border-radius:50%;
   border:1px solid var(--grow-border); background:white; box-shadow:0 1px 3px #0002;
-  transition:scale 130ms var(--grow-ease)`,j=`
+  transition:scale 130ms var(--grow-ease)`,R=`
   input::-webkit-slider-runnable-track { ${y} }
   input::-moz-range-track { ${y} }
   input::-webkit-slider-thumb { ${x}; margin-top:-7.5px }

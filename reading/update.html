@@ -3,6 +3,7 @@
 <h2 id="s1">在仓库根目录使用 Node.js 22 运行</h2>
 <pre><code class="language-sh">node scripts/check-sources.mjs
 node scripts/check-sources.mjs --online
+node scripts/check-sources.mjs --articles
 node scripts/check-sources.mjs --douyin links.json
 node --test tests/check-sources.test.mjs
 </code></pre>
@@ -10,18 +11,22 @@ node --test tests/check-sources.test.mjs
 <li>默认离线检查字段、ID、期号、链接和交叉引用，显示已登记数量和缺口。</li>
 <li><code>--online</code> 只读取<a href="https://vibedesign.tips/api/search?list=1&amp;lang=zh" target="_blank" rel="noopener noreferrer">作者站中文索引</a>，列出新增、未再出现、改题及改址的期次。标题不变时，正文或视频仍可能更新。</li>
 <li><code>--douyin</code> 只比对本地整理的作品长链接。重复链接按作品 ID 合并，忽略分享参数。短链接请先在浏览器打开，复制对应作品页地址。清单可以只列新发现的几件。</li>
-<li>两个选项可同时使用。工具不下载视频、不改写文件。退出码 <code>0</code> 表示检查通过且未发现新增差异，<code>1</code> 表示输入、网络或校验异常，<code>2</code> 表示发现待核对的变化。已知缺口不触发失败。</li>
+<li><code>--articles</code> 会先核对中文目录，再依次读取清单里已有的中文页面，与<a href="https://github.com/Zhou1eezZZ/grow-ui/blob/main/docs/research/revisions.json">修订基线</a>比对。记录标题、正文和示例文字的摘要，以及公开演示地址路径、上传时间、标称时长的摘要。忽略相邻文章、热度和临时播放参数。遇到网页结构变化或请求失败会报错，不把缺失当成修订。</li>
+<li>站点核查可和抖音清单一起运行。默认不下载视频、不改写文件。退出码 <code>0</code> 表示检查通过且未发现新增差异，<code>1</code> 表示输入、网络或校验异常，<code>2</code> 表示发现待核对的变化。已知缺口不触发失败。</li>
 </ul>
 <p><code>links.json</code> 可直接写成 URL 数组，也可带当次主页作品数。以下用两条已登记的作品示范。</p>
 <pre><code class="language-json">{
-  &quot;reportedCount&quot;: 36,
+  &quot;reportedCount&quot;: 40,
   &quot;items&quot;: [
-    &quot;https://www.douyin.com/video/7721496066662599999&quot;,
-    &quot;https://www.douyin.com/video/7721709783346138419&quot;
+    &quot;https://www.douyin.com/video/7724775892655951155&quot;,
+    &quot;https://www.douyin.com/video/7724775274029550883&quot;
   ]
 }
 </code></pre>
-<h2 id="s2">留下一次生长的记录</h2>
+<h2 id="s2">同标题修订怎么查</h2>
+<p>2026-12-31 首次建立 37 期指纹基线。它能帮助发现之后的同标题修订，不能反推没有旧指纹时的正文差异。地址与日期都不变时替换视频文件、仅修改交互演示的代码或视觉排版，仍需人工复看。指纹不同只表示值得复核，不自动改写设计规则。</p>
+<p>新增期次先核对作者和原文，登记在 <code>sources.json</code>。如要保存候选指纹，用尚不存在的路径执行 <code>node scripts/check-sources.mjs --articles --snapshot /tmp/grow-review.json</code>。指定的文件只保存期号与两项摘要，不包含原文、会话数据或播放地址。检查差异后只合并已确认的条目，再运行 <code>--articles</code>。请保留原文件以便对照，有差异时退出码仍为 2。</p>
+<h2 id="s3">留下一次生长的记录</h2>
 <p><a href="#decisions">查看 1.0 的实际记录</a>。每次更新把下面六项放在同一条记录里。若新作品没有可复用的做法，说明判断，允许只增加研究笔记。</p>
 <div data-table tabindex="0"><table>
 <thead>
@@ -56,7 +61,7 @@ node --test tests/check-sources.test.mjs
 </tr>
 </tbody></table></div>
 <p>网站索引可直接对照。抖音主页作品和原片需要结合实际可见内容复核，标题一致不能代替复看。记录缺口时保留上次确认日期。</p>
-<h2 id="s3">发现变化后</h2>
+<h2 id="s4">发现变化后</h2>
 <ol>
 <li>打开作品页核对作者、标题、发布时间、时长和期号。记录首尾及关键转折的时间点，区分作者给出的参数、画面观察与 grow-ui 的设计取舍。遇到缺页先核实可见范围，保留历史依据。</li>
 <li>更新 <code>sources.json</code>。抖音 <code>id</code> 使用字符串，<code>issue</code> 保留三位期号，独立作品写 <code>null</code>。抖音 <code>durationSeconds</code> 用详情页毫秒数除以 1000。作者站 <code>publishedAt</code> 取页面的 <code>VideoObject.uploadDate</code>，时长取该页演示视频容器的秒数。只保留公开页面地址。</li>

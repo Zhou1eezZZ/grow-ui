@@ -11,6 +11,7 @@ export { type GrowMessageTone, GrowAlert, GrowProgress, GrowSpinner, GrowSkeleto
 export { GrowEllipsis, GrowCopy, GrowReadingProgress, GrowAnchor } from './reading.js'
 export { type GrowListEntry, type GrowListItem, type GrowIndexGroup, type GrowListRange, type GrowListChange, GrowScrollArea, GrowIndexList, GrowVirtualList } from './lists.js'
 export { GrowTab, GrowTabs, GrowDisclosure, GrowAccordion, GrowBreadcrumb, type GrowPageChange, GrowPagination, GrowSteps, type GrowTreeItem, GrowTree, GrowDivider } from './navigation.js'
+export { type GrowSidebarItem, GrowSidebar } from './sidebar.js'
 export { type GrowRequestResult, type GrowRequestDetail, type GrowActionDetail, type GrowPlacement, GrowCarousel, GrowSwipeAction, GrowPullRefresh, GrowInfiniteList, GrowBackTop, GrowTabBar, GrowSheet, GrowActionSheet, GrowPicker, GrowImageViewer } from './mobile.js'
 export { type AppbarIcon, type AppbarAction, type AppbarActionDetail, type KeypadCommand, type KeypadValue, GrowNavBar, GrowFab, GrowShareSheet, GrowKeypad } from './appbar.js'
 export { type SkuOption, type SkuVariant, type SkuChange, type OrderStep, GrowPrice, GrowCountdown, GrowCoupon, GrowProductCard, GrowSkuPicker, GrowCartBar, GrowAddressCard, GrowOrderStatus } from './commerce.js'
